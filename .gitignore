@@ -6,6 +6,8 @@ results/
 .deps/
 tmp_check/
 tmp_pgdata/
+.pgdata*/
+.pginstall/
 regression.diffs
 regression.out
 log/

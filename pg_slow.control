@@ -1,6 +1,6 @@
 # pg_slow extension
-comment = 'Show queries consuming the most PostgreSQL execution time'
-default_version = '0.1.0'
+comment = 'PostgreSQL performance diagnostics over pg_stat_statements'
+default_version = '0.2.0'
 relocatable = true
 requires = 'pg_stat_statements'
 superuser = false

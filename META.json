@@ -1,16 +1,16 @@
 {
    "name": "pg_slow",
-   "abstract": "Show which PostgreSQL queries consume the most total execution time",
-   "description": "Tiny read-only SQL utility that ranks pg_stat_statements by total_exec_time, with time share and impact labels.",
-   "version": "0.1.0",
+   "abstract": "PostgreSQL performance diagnostics over pg_stat_statements",
+   "description": "SQL-only toolkit that ranks statements, emits conservative diagnostic signals, and summarizes scoped workload impact using pg_stat_statements.",
+   "version": "0.2.0",
    "maintainer": ["pg_slow contributors"],
    "license": "apache_2_0",
    "release_status": "stable",
    "provides": {
       "pg_slow": {
-         "file": "sql/pg_slow--0.1.0.sql",
-         "version": "0.1.0",
-         "abstract": "Rank statements by total execution time"
+         "file": "sql/pg_slow--0.2.0.sql",
+         "version": "0.2.0",
+         "abstract": "Rank, diagnose, and summarize statements from pg_stat_statements"
       }
    },
    "prereqs": {
@@ -25,5 +25,5 @@
       "version": "1.0.0",
       "url": "https://pgxn.org/meta/spec.txt"
    },
-   "tags": ["monitoring", "performance", "pg_stat_statements", "utility"]
+   "tags": ["monitoring", "performance", "pg_stat_statements", "diagnostics", "utility"]
 }
