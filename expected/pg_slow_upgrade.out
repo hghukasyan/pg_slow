@@ -1,0 +1,60 @@
+-- Upgrade path: 0.1.0 -> 0.2.0
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+NOTICE:  extension "pg_stat_statements" already exists, skipping
+CREATE EXTENSION pg_slow VERSION '0.1.0';
+SELECT extversion AS installed_old
+FROM pg_extension
+WHERE extname = 'pg_slow';
+ installed_old 
+---------------
+ 0.1.0
+(1 row)
+
+-- Classic API works on 0.1.0
+SELECT count(*) >= 0 AS classic_works_on_010
+FROM pg_slow(5, 1);
+ classic_works_on_010 
+----------------------
+ t
+(1 row)
+
+ALTER EXTENSION pg_slow UPDATE TO '0.2.0';
+SELECT extversion AS upgraded_to
+FROM pg_extension
+WHERE extname = 'pg_slow';
+ upgraded_to 
+-------------
+ 0.2.0
+(1 row)
+
+-- Classic signature preserved
+SELECT count(*) >= 0 AS classic_works_after_upgrade
+FROM pg_slow(5, 1);
+ classic_works_after_upgrade 
+-----------------------------
+ t
+(1 row)
+
+-- New APIs available
+SELECT count(*) >= 0 AS extended_works
+FROM pg_slow(5, 1, 'total', 'current_database');
+ extended_works 
+----------------
+ t
+(1 row)
+
+SELECT count(*) >= 0 AS diagnose_works
+FROM pg_slow_diagnose(5, 1);
+ diagnose_works 
+----------------
+ t
+(1 row)
+
+SELECT tracked_entries >= 0 AS summary_works
+FROM pg_slow_summary();
+ summary_works 
+---------------
+ t
+(1 row)
+
+DROP EXTENSION pg_slow;
