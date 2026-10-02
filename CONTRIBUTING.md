@@ -6,9 +6,11 @@ Thanks for helping. `pg_slow` stays intentionally small: a read-only SQL utility
 
 - Prefer pure SQL / PLpgSQL and PGXS.
 - Do not add monitoring platforms, HTTP APIs, daemons, collectors, or auto-optimizers.
-- Keep the default API: `pg_slow()`, `pg_slow(limit)`, `pg_slow(limit, min_calls)`.
-- Ranking must remain by **total** execution time, not mean latency.
+- Keep the classic API working: `pg_slow()`, `pg_slow(limit)`, `pg_slow(limit, min_calls)`.
+- Classic ranking remains by **total** execution time across all databases.
+- New APIs should default to `current_database` scope.
 - Do not execute captured query text, change plans, or kill sessions.
+- Diagnostic suggestions must stay conservative and evidence-based.
 
 ## Development setup
 
@@ -35,7 +37,8 @@ Thanks for helping. `pg_slow` stays intentionally small: a read-only SQL utility
 ## Pull requests
 
 - Keep diffs focused and easy to review.
-- Update `expected/pg_slow.out` when intentional test output changes.
+- Update `expected/*.out` when intentional test output changes.
+- Keep `sql/pg_slow--0.2.0.sql` and `sql/pg_slow--0.1.0--0.2.0.sql` in sync (upgrade uses `CREATE OR REPLACE`).
 - Update `README.md` / `CHANGELOG.md` when behavior or docs change.
 - Add a short note explaining *why* the change is needed.
 

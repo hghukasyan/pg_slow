@@ -1,36 +1,16 @@
 # pg_slow
 
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Extension](https://img.shields.io/badge/extension-pure%20SQL%20%2F%20PGXS-2ea44f.svg)](sql/pg_slow--0.1.0.sql)
-[![Depends on](https://img.shields.io/badge/depends%20on-pg__stat__statements-orange.svg)](https://www.postgresql.org/docs/current/pgstatstatements.html)
+PostgreSQL performance diagnostics over [`pg_stat_statements`](https://www.postgresql.org/docs/current/pgstatstatements.html).
 
-> Show me which PostgreSQL queries are consuming most of my database execution time.
+`pg_slow` is a SQL-only extension for PostgreSQL 14+. It ranks statements by selectable metrics, emits conservative diagnostic signals, and summarizes scoped workload impact. It does not run background workers, store history, rewrite queries, or invent index recommendations.
 
-`pg_slow` is a tiny, production-friendly PostgreSQL extension. One function. No agents. No dashboards. Just a ranked view of what is spending your database time right now — powered by [`pg_stat_statements`](https://www.postgresql.org/docs/current/pgstatstatements.html).
+## Why total time matters
 
-<p align="center">
-  <img src="assets/screenshot-output.png" alt="Example: SELECT * FROM pg_slow(5) ranked by total execution time with CRITICAL, HIGH, and LOW impact scores" width="920" />
-</p>
-
-## What it does
-
-Call `pg_slow()` and get the statements that consume the most **total** PostgreSQL execution time.
-
-| You get | You do not get |
-|---|---|
-| Ranked list by `total_exec_time` | Historical monitoring / retention |
-| Share of observed time (`time_share_percent`) | Grafana / Prometheus / HTTP API |
-| Simple impact labels (CRITICAL → LOW) | Query rewriting or auto-tuning |
-| Zero overhead until you call it | Background workers or collectors |
-
-It is intentionally small: an experienced PostgreSQL developer can read the whole project in a few minutes.
+Mean latency alone is incomplete. A rare 8-second query can matter less than a 5 ms query executed millions of times. `pg_slow` emphasizes **total execution time share** within a chosen database scope, then adds supporting metrics (calls, buffers, temp blocks, WAL, planning) for investigation.
 
 ## Installation
 
 ### 1. Enable `pg_stat_statements`
-
-In `postgresql.conf` (normally required):
 
 ```conf
 shared_preload_libraries = 'pg_stat_statements'
@@ -38,9 +18,7 @@ shared_preload_libraries = 'pg_stat_statements'
 
 Restart PostgreSQL after changing that setting.
 
-### 2. Install the extension files
-
-From this repository (PGXS):
+### 2. Install extension files (PGXS)
 
 ```sh
 make
@@ -56,140 +34,203 @@ CREATE EXTENSION pg_stat_statements;
 CREATE EXTENSION pg_slow;
 ```
 
-## Usage
+Non-default schema:
 
 ```sql
--- Top 10 queries with at least 5 calls (defaults)
+CREATE SCHEMA slow_ext;
+CREATE EXTENSION pg_slow WITH SCHEMA slow_ext;
+```
+
+`pg_stat_statements` must remain resolvable via `search_path` (same requirement as querying it directly).
+
+## Quick start
+
+```sql
+-- Classic API (unchanged from 0.1.0): all databases, rank by total time
 SELECT * FROM pg_slow();
-
--- Top 20
-SELECT * FROM pg_slow(20);
-
--- Top 20, ignore statements with fewer than 5 calls
 SELECT * FROM pg_slow(20, 5);
+
+-- Extended ranking (defaults to current database)
+SELECT * FROM pg_slow(20, 5, 'total');
+SELECT * FROM pg_slow(20, 5, 'mean', 'current_database');
+SELECT * FROM pg_slow(20, 5, 'io', 'all_databases');
+
+-- Diagnostics
+SELECT * FROM pg_slow_diagnose(10);
+
+-- Workload summary
+SELECT * FROM pg_slow_summary();
 ```
 
-### Parameters
+## Query ranking
 
-| Argument | Meaning | Default |
-|---|---|---|
-| `result_limit` | Maximum rows returned | `10` |
-| `min_calls` | Ignore statements below this call count | `5` |
-
-### Return columns
-
-| Column | Description |
-|---|---|
-| `queryid` | `pg_stat_statements` query id |
-| `query` | Normalized query text |
-| `calls` | Number of executions |
-| `total_exec_time_ms` | Total execution time (ms) |
-| `mean_exec_time_ms` | Mean execution time (ms) |
-| `rows` | Total rows retrieved or affected |
-| `time_share_percent` | Share of eligible total time |
-| `impact_score` | `CRITICAL` / `HIGH` / `MEDIUM` / `LOW` |
-
-Useful projections:
+### Classic API
 
 ```sql
-SELECT left(query, 80) AS query,
-       calls,
-       round(total_exec_time_ms::numeric, 1) AS total_ms,
-       round(time_share_percent::numeric, 1) AS share_pct,
-       impact_score
-FROM pg_slow(10);
+pg_slow(result_limit integer DEFAULT 10, min_calls integer DEFAULT 5)
 ```
 
-## Example
+Preserves 0.1.0 behavior: scans **all databases**, ranks by total execution time, returns the compact column set.
 
-<p align="center">
-  <img src="assets/screenshot-queries.png" alt="pg_slow showing query text, calls, total time, share percent, and impact score" width="920" />
-</p>
+### Extended API
 
-Representative text output (columns abbreviated):
+```sql
+pg_slow(
+    result_limit integer,
+    min_calls integer,
+    rank_by text,
+    scope text DEFAULT 'current_database'
+)
+```
+
+`rank_by` values: `total`, `mean`, `max`, `calls`, `io`, `temp`, `wal`, `variance`, `planning`.
+
+`scope` values: `current_database`, `all_databases`.
+
+Workload percentages use the selected scope. Ordering is deterministic with tie-breakers `(metric, total_exec_time, calls, dbid, userid, queryid, toplevel)`.
+
+### Example (from a local test workload)
 
 ```text
-queryid | calls | total_exec_time_ms | mean_exec_time_ms | time_share_percent | impact_score
---------+-------+--------------------+-------------------+--------------------+-------------
-12345   | 18221 | 7543210            | 414.0             | 38.4               | CRITICAL
-99182   | 912   | 804221             | 881.8             | 12.7               | HIGH
-28371   | 44    | 360800             | 8200.0            | 2.1                | LOW
+ query                                                      | calls | total_ms | mean_ms | time_share_percent | impact_score
+------------------------------------------------------------+-------+----------+---------+--------------------+--------------
+ SELECT count(*) FROM (SELECT pg_sleep($1) FROM sample_a) s |     5 |    155.2 |    31.0 |               73.9 | CRITICAL
+ SELECT count(*) FROM (SELECT pg_sleep($1) FROM sample_b) s |     5 |     54.9 |    11.0 |               26.1 | CRITICAL
 ```
 
-Notice the third row has a high **mean** time but a low **share**. `pg_slow` still ranks by total time first — rare expensive queries matter less than frequent ones that burn most of the budget.
+## Diagnostics
 
-## How ranking works
+```sql
+SELECT query, signals, observations, investigations
+FROM pg_slow_diagnose(10, 5, 'current_database');
+```
 
-1. Filter `pg_stat_statements` to rows with `calls >= min_calls`.
-2. Rank by `total_exec_time` **descending** (never primarily by average latency).
-3. Compute each row’s share of the eligible total:
+Example (illustrative, from the same local workload):
 
 ```text
-time_share_percent =
-  query_total_exec_time /
-  total_exec_time_of_all_eligible_queries * 100
+ signals                 | investigations
+-------------------------+--------------------------------------------------
+ {HIGH_WORKLOAD_IMPACT}  | HIGH_WORKLOAD_IMPACT: this statement accounts...
 ```
 
-Division by zero (no eligible rows / zero total time) is safe: share is `0`, impact is `LOW`.
+A query may carry multiple signals. Signals are deterministic observations with documented thresholds; investigations suggest what to inspect, not what to conclude.
 
-| Share of eligible total time | `impact_score` |
+### Diagnostic signals and thresholds
+
+| Signal | Threshold |
 |---|---|
-| ≥ 25% | CRITICAL |
-| ≥ 10% | HIGH |
-| ≥ 3% | MEDIUM |
-| < 3% | LOW |
+| `HIGH_WORKLOAD_IMPACT` | `time_share_percent >= 10` |
+| `HIGH_MEAN_LATENCY` | `mean_exec_time_ms >= 1000` and `calls >= 5` |
+| `HIGH_BLOCK_READS` | `shared_blks_read >= 10000`, or (`calls >= 5` and reads/call `>= 100`) |
+| `LOW_SHARED_BUFFER_HIT_RATIO` | hit ratio `< 0.90` and `(hit+read) >= 1000` |
+| `TEMP_BLOCK_ACTIVITY` | `(temp_blks_read + temp_blks_written) >= 100` |
+| `HIGH_EXECUTION_FREQUENCY` | `calls >= 10000` |
+| `HIGH_LATENCY_VARIABILITY` | `calls >= 30`, `mean > 0`, and `stddev >= mean` |
+| `HIGH_WAL_GENERATION` | `wal_bytes >= 10485760` (10 MiB) |
+| `HIGH_PLANNING_OVERHEAD` | `total_plan_time_ms >= 100` and `>= 20%` of total exec time |
 
-> **Important:** `impact_score` does **not** mean the query is bad. It only shows how much of the observed execution time that statement consumes.
+Shared block reads are buffer-manager reads, not guaranteed physical disk I/O. Execution time is not CPU time.
 
-Uses PostgreSQL 14+ column names (`total_exec_time`, `mean_exec_time`) — not the deprecated `total_time` / `mean_time`.
+Signals never assert that an index is required, that a sequential scan is wrong, that `work_mem` must change, or that a specific plan problem exists without plan evidence.
 
-## Requirements
+## Workload summary
 
-- PostgreSQL **14+**
-- Extension **`pg_stat_statements`**
-- `shared_preload_libraries` normally includes `pg_stat_statements`
+```sql
+SELECT * FROM pg_slow_summary('current_database');
+```
 
-## Limitations
+Example (illustrative):
 
-- `pg_slow` analyzes the **current** `pg_stat_statements` statistics window. Statistics may have been reset manually or after restart depending on PostgreSQL configuration, so this is **not** historical monitoring.
-- Only statements tracked by `pg_stat_statements` are visible (see `pg_stat_statements.track` and related settings).
-- Non-superusers see the same limited view of `pg_stat_statements` that PostgreSQL already enforces.
-- The function is read-only: it never executes captured SQL, never changes plans, never kills sessions, and never starts background workers.
-- Runtime overhead is effectively zero unless you call `pg_slow()` itself.
+```text
+ tracked_entries | total_calls | total_ms | weighted_mean_ms | top1 | top5 | top10
+-----------------+-------------+----------+------------------+------+------+------
+              10 |          18 |    224.5 |            12.47 | 69.1 | 98.7 |  100
+```
+
+`weighted_mean_exec_time_ms` is `sum(total_exec_time) / sum(calls)`, not the average of per-query means.
+
+Cumulative execution time may exceed elapsed wall-clock time because statements can run concurrently. `stats_reset` is the `pg_stat_statements` reset timestamp; it is not a guarantee that every tracked statement was observed for the full interval since that time.
+
+## Query identity
+
+Each `pg_stat_statements` entry is identified by `(dbid, userid, queryid, toplevel)`.
+
+`queryid` alone is **not** globally unique. Extended APIs expose `datname`, `userid`, and `toplevel` so rows are not accidentally merged across databases, users, or nested execution contexts.
+
+## Metric definitions
+
+| Metric | Meaning |
+|---|---|
+| `total_exec_time_ms` | Cumulative execution time (ms) |
+| `mean_exec_time_ms` / `min` / `max` / `stddev` | Per-statement execution-time stats |
+| `time_share_percent` | Share of scoped eligible total execution time |
+| `shared_blks_*` | Shared buffer hits/reads/dirtied/written |
+| `shared_blks_hit_ratio` | `hit / (hit + read)`; NULL when denominator is 0 |
+| `temp_blks_*` | Temporary file block activity |
+| `wal_bytes` / `wal_records` | WAL volume generated by the statement |
+| `total_plan_time_ms` / `mean_plan_time_ms` | Planning time (0 when planning stats are disabled) |
+| `*_per_call` | Counter divided by `calls` (NULL when `calls = 0`) |
+| `impact_score` | CRITICAL ≥25%, HIGH ≥10%, MEDIUM ≥3%, else LOW |
+
+Planning statistics and I/O timing depend on PostgreSQL configuration. Measured zeros cannot always be distinguished from disabled instrumentation.
+
+## Required permissions
+
+- Functions are `SECURITY INVOKER`.
+- Execute is granted to `PUBLIC` on the public API functions.
+- Visibility of query text follows PostgreSQL’s existing `pg_stat_statements` rules; `pg_slow` does not grant additional access to restricted text.
+- No elevated privileges are required beyond those already needed to read `pg_stat_statements`.
+
+## PostgreSQL compatibility
+
+| Version | Status |
+|---|---|
+| 14 | Verified (`make installcheck` via Docker) |
+| 15 | Verified (`make installcheck` via Docker) |
+| 16 | Verified (`make installcheck` via Docker) |
+| 17 | Verified (`make installcheck` locally) |
+| 18 | Verified (`make installcheck` locally) |
+
+## Configuration limitations
+
+- Requires `shared_preload_libraries = 'pg_stat_statements'` (normally).
+- Only statements tracked by `pg_stat_statements` are visible (`track`, `max`, `track_utility`, etc.).
+- Planning metrics require planning tracking to be enabled in `pg_stat_statements`.
+- I/O timing columns from `pg_stat_statements` remain 0 unless `track_io_timing` is on; `pg_slow` does not fabricate timings.
+
+## Known limitations
+
+- No historical snapshots or regression detection in v0.2.0.
+- No automatic EXPLAIN, index advice, or query rewriting.
+- Classic `pg_slow(limit, min_calls)` still aggregates across all databases for backward compatibility; use the extended API for current-database scope.
+- Percentiles are not estimated from min/mean/max/stddev.
+- Extension overhead grows with the number of tracked statements; see [`bench/RESULTS.md`](bench/RESULTS.md).
+
+## Upgrade
+
+From 0.1.0:
+
+```sql
+ALTER EXTENSION pg_slow UPDATE TO '0.2.0';
+```
+
+Existing `SELECT * FROM pg_slow();` and `SELECT * FROM pg_slow(limit, min_calls);` calls remain valid.
 
 ## Development
 
 ```sh
 make
 make install
-```
-
-Regression tests need a running PostgreSQL with `pg_stat_statements` preloaded (see [`test/pg_slow.conf`](test/pg_slow.conf)):
-
-```sh
 make installcheck
 ```
 
-Layout:
+Regression tests: `sql/pg_slow.sql`, `sql/pg_slow_upgrade.sql`, `sql/pg_slow_schema.sql`.
 
-```text
-pg_slow/
-├── LICENSE
-├── Makefile
-├── README.md
-├── pg_slow.control
-├── sql/pg_slow--0.1.0.sql   # extension
-├── sql/pg_slow.sql          # regression tests
-├── expected/pg_slow.out
-├── test/pg_slow.conf
-└── assets/                  # README screenshots
+Benchmark:
+
+```sh
+./bench/run_bench.sh 1000
 ```
-
-## Contributing
-
-Bug reports and small, focused improvements are welcome. Please keep the project intentionally minimal — this is a utility, not a monitoring platform.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
