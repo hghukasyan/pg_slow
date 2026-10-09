@@ -1,6 +1,6 @@
 # pg_slow extension
-comment = 'PostgreSQL performance diagnostics over pg_stat_statements'
-default_version = '0.2.0'
+comment = 'PostgreSQL performance diagnostics with workload snapshots'
+default_version = '0.3.0'
 relocatable = true
 requires = 'pg_stat_statements'
 superuser = false

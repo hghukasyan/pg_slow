@@ -1,16 +1,18 @@
 {
    "name": "pg_slow",
-   "abstract": "PostgreSQL performance diagnostics over pg_stat_statements",
-   "description": "SQL-only toolkit that ranks statements, emits conservative diagnostic signals, and summarizes scoped workload impact using pg_stat_statements.",
-   "version": "0.2.0",
-   "maintainer": ["pg_slow contributors"],
+   "abstract": "PostgreSQL performance diagnostics with workload snapshots",
+   "description": "SQL-only toolkit that ranks statements, diagnoses workload signals, captures manual snapshots, and detects interval regressions using pg_stat_statements.",
+   "version": "0.3.0",
+   "maintainer": [
+      "pg_slow contributors"
+   ],
    "license": "apache_2_0",
    "release_status": "stable",
    "provides": {
       "pg_slow": {
-         "file": "sql/pg_slow--0.2.0.sql",
-         "version": "0.2.0",
-         "abstract": "Rank, diagnose, and summarize statements from pg_stat_statements"
+         "file": "sql/pg_slow--0.3.0.sql",
+         "version": "0.3.0",
+         "abstract": "Rank, diagnose, snapshot, and compare pg_stat_statements workloads"
       }
    },
    "prereqs": {
@@ -25,5 +27,13 @@
       "version": "1.0.0",
       "url": "https://pgxn.org/meta/spec.txt"
    },
-   "tags": ["monitoring", "performance", "pg_stat_statements", "diagnostics", "utility"]
+   "tags": [
+      "monitoring",
+      "performance",
+      "pg_stat_statements",
+      "diagnostics",
+      "snapshots",
+      "regressions",
+      "utility"
+   ]
 }
