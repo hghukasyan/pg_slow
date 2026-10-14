@@ -9,7 +9,7 @@ JOIN pg_namespace n ON n.oid = e.extnamespace
 WHERE e.extname = 'pg_slow';
  ext_schema | extversion 
 ------------+------------
- slow_ext   | 0.2.0
+ slow_ext   | 0.3.0
 (1 row)
 
 SELECT count(*) >= 0 AS classic_in_schema
@@ -30,6 +30,18 @@ SELECT tracked_entries >= 0 AS summary_in_schema
 FROM slow_ext.pg_slow_summary();
  summary_in_schema 
 -------------------
+ t
+(1 row)
+
+SELECT slow_ext.pg_slow_snapshot('schema_snap') > 0 AS snap_in_schema;
+ snap_in_schema 
+----------------
+ t
+(1 row)
+
+SELECT slow_ext.pg_slow_delete_snapshot('schema_snap') > 0 AS deleted_schema_snap;
+ deleted_schema_snap 
+---------------------
  t
 (1 row)
 

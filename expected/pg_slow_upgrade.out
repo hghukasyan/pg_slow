@@ -1,59 +1,78 @@
--- Upgrade path: 0.1.0 -> 0.2.0
+-- Upgrade path: 0.1.0 -> 0.2.0 -> 0.3.0 and direct 0.2.0 -> 0.3.0
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 NOTICE:  extension "pg_stat_statements" already exists, skipping
+-- Path A: 0.1.0 -> 0.2.0 -> 0.3.0
 CREATE EXTENSION pg_slow VERSION '0.1.0';
-SELECT extversion AS installed_old
-FROM pg_extension
-WHERE extname = 'pg_slow';
- installed_old 
----------------
+SELECT extversion AS v010 FROM pg_extension WHERE extname = 'pg_slow';
+ v010  
+-------
  0.1.0
 (1 row)
 
--- Classic API works on 0.1.0
-SELECT count(*) >= 0 AS classic_works_on_010
-FROM pg_slow(5, 1);
- classic_works_on_010 
-----------------------
+SELECT count(*) >= 0 AS classic_on_010 FROM pg_slow(5, 1);
+ classic_on_010 
+----------------
  t
 (1 row)
 
 ALTER EXTENSION pg_slow UPDATE TO '0.2.0';
-SELECT extversion AS upgraded_to
-FROM pg_extension
-WHERE extname = 'pg_slow';
- upgraded_to 
--------------
+SELECT extversion AS v020 FROM pg_extension WHERE extname = 'pg_slow';
+ v020  
+-------
  0.2.0
 (1 row)
 
--- Classic signature preserved
-SELECT count(*) >= 0 AS classic_works_after_upgrade
-FROM pg_slow(5, 1);
- classic_works_after_upgrade 
------------------------------
- t
-(1 row)
-
--- New APIs available
-SELECT count(*) >= 0 AS extended_works
+SELECT count(*) >= 0 AS extended_on_020
 FROM pg_slow(5, 1, 'total', 'current_database');
- extended_works 
-----------------
+ extended_on_020 
+-----------------
  t
 (1 row)
 
-SELECT count(*) >= 0 AS diagnose_works
-FROM pg_slow_diagnose(5, 1);
- diagnose_works 
-----------------
+ALTER EXTENSION pg_slow UPDATE TO '0.3.0';
+SELECT extversion AS v030_from_chain FROM pg_extension WHERE extname = 'pg_slow';
+ v030_from_chain 
+-----------------
+ 0.3.0
+(1 row)
+
+SELECT pg_slow_snapshot('upgrade_chain_snap') > 0 AS snap_after_chain;
+ snap_after_chain 
+------------------
  t
 (1 row)
 
-SELECT tracked_entries >= 0 AS summary_works
-FROM pg_slow_summary();
- summary_works 
+SELECT pg_slow_delete_snapshot('upgrade_chain_snap') > 0 AS deleted_chain_snap;
+ deleted_chain_snap 
+--------------------
+ t
+(1 row)
+
+DROP EXTENSION pg_slow;
+-- Path B: fresh 0.2.0 -> 0.3.0
+CREATE EXTENSION pg_slow VERSION '0.2.0';
+SELECT extversion AS v020_fresh FROM pg_extension WHERE extname = 'pg_slow';
+ v020_fresh 
+------------
+ 0.2.0
+(1 row)
+
+ALTER EXTENSION pg_slow UPDATE TO '0.3.0';
+SELECT extversion AS v030_from_020 FROM pg_extension WHERE extname = 'pg_slow';
+ v030_from_020 
 ---------------
+ 0.3.0
+(1 row)
+
+SELECT count(*) >= 0 AS classic_after_020_upgrade FROM pg_slow(5, 1);
+ classic_after_020_upgrade 
+---------------------------
+ t
+(1 row)
+
+SELECT snapshot_count >= 0 AS storage_ok FROM pg_slow_storage();
+ storage_ok 
+------------
  t
 (1 row)
 

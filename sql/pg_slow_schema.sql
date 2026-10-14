@@ -17,5 +17,8 @@ FROM slow_ext.pg_slow(5, 1, 'total', 'current_database');
 SELECT tracked_entries >= 0 AS summary_in_schema
 FROM slow_ext.pg_slow_summary();
 
+SELECT slow_ext.pg_slow_snapshot('schema_snap') > 0 AS snap_in_schema;
+SELECT slow_ext.pg_slow_delete_snapshot('schema_snap') > 0 AS deleted_schema_snap;
+
 DROP EXTENSION pg_slow;
 DROP SCHEMA slow_ext;

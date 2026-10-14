@@ -1,4 +1,4 @@
--- Regression tests for pg_slow 0.2.0
+-- Regression tests for pg_slow 0.3.0 (classic/extended APIs)
 -- Requires: shared_preload_libraries = 'pg_stat_statements'
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 CREATE EXTENSION pg_slow;
@@ -16,7 +16,7 @@ SELECT
 FROM pg_proc p
 JOIN pg_namespace n ON n.oid = p.pronamespace
 JOIN pg_extension e ON e.extname = 'pg_slow' AND p.pronamespace = e.extnamespace
-WHERE p.proname IN ('pg_slow', 'pg_slow_diagnose', 'pg_slow_summary')
+WHERE p.proname IN ('pg_slow', 'pg_slow_diagnose', 'pg_slow_summary', 'pg_slow_snapshot')
 ORDER BY p.proname, args;
 
 -- ---------------------------------------------------------------------------
