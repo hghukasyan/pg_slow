@@ -11,6 +11,9 @@ Thanks for helping. `pg_slow` stays intentionally small: a read-only SQL utility
 - New APIs should default to `current_database` scope.
 - Do not execute captured query text, change plans, or kill sessions.
 - Diagnostic suggestions must stay conservative and evidence-based.
+- Snapshot tables must not grant PUBLIC read access to historical query text.
+- Prefer `SECURITY INVOKER` over `SECURITY DEFINER` for snapshot APIs.
+- Keep `sql/pg_slow--0.3.0-additions.sql` in sync when changing snapshot features; regenerate `0.3.0` and `0.2.0--0.3.0` scripts.
 
 ## Development setup
 

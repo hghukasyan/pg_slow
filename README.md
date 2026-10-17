@@ -2,11 +2,17 @@
 
 PostgreSQL performance diagnostics over [`pg_stat_statements`](https://www.postgresql.org/docs/current/pgstatstatements.html).
 
-`pg_slow` is a SQL-only extension for PostgreSQL 14+. It ranks statements by selectable metrics, emits conservative diagnostic signals, and summarizes scoped workload impact. It does not run background workers, store history, rewrite queries, or invent index recommendations.
+`pg_slow` is a SQL-only extension for PostgreSQL 14+. It ranks statements, emits conservative diagnostic signals, captures **manual** workload snapshots, and compares independent intervals for regressions. It does not run background workers, schedule jobs, rewrite queries, or invent index recommendations.
 
-## Why total time matters
+## Why cumulative averages are not enough
 
-Mean latency alone is incomplete. A rare 8-second query can matter less than a 5 ms query executed millions of times. `pg_slow` emphasizes **total execution time share** within a chosen database scope, then adds supporting metrics (calls, buffers, temp blocks, WAL, planning) for investigation.
+Mean latency from a single cumulative snapshot mixes old and new behavior. Interval analysis subtracts additive counters between two snapshots:
+
+```text
+interval_mean_exec_time = delta_total_exec_time / delta_calls
+```
+
+Never subtract cumulative means, minima, maxima, or standard deviations. Workload volume (calls/sec) and latency must be separated: twice the traffic with unchanged mean latency is not a latency regression.
 
 ## Installation
 
@@ -25,8 +31,6 @@ make
 sudo make install
 ```
 
-`pg_config` must be on your `PATH` (or pass `PG_CONFIG=/path/to/pg_config`).
-
 ### 3. Create the extensions
 
 ```sql
@@ -41,194 +45,163 @@ CREATE SCHEMA slow_ext;
 CREATE EXTENSION pg_slow WITH SCHEMA slow_ext;
 ```
 
-`pg_stat_statements` must remain resolvable via `search_path` (same requirement as querying it directly).
-
 ## Quick start
 
 ```sql
--- Classic API (unchanged from 0.1.0): all databases, rank by total time
-SELECT * FROM pg_slow();
-SELECT * FROM pg_slow(20, 5);
-
--- Extended ranking (defaults to current database)
-SELECT * FROM pg_slow(20, 5, 'total');
-SELECT * FROM pg_slow(20, 5, 'mean', 'current_database');
-SELECT * FROM pg_slow(20, 5, 'io', 'all_databases');
-
--- Diagnostics
+SELECT * FROM pg_slow();                          -- classic ranking
+SELECT * FROM pg_slow(20, 5, 'total');            -- scoped ranking
 SELECT * FROM pg_slow_diagnose(10);
-
--- Workload summary
 SELECT * FROM pg_slow_summary();
+
+SELECT pg_slow_snapshot('before');
+-- run workload
+SELECT pg_slow_snapshot('after');
+SELECT * FROM pg_slow_delta('before', 'after');
 ```
 
-## Query ranking
+## Snapshot workflow (regression detection)
 
-### Classic API
+1. Capture baseline start  
+2. Run representative workload  
+3. Capture baseline end  
+4. Deploy / optimize  
+5. Capture current start  
+6. Run a comparable workload  
+7. Capture current end  
+8. Compare intervals  
+9. Investigate high-impact changes  
+10. Prune old snapshots  
 
 ```sql
-pg_slow(result_limit integer DEFAULT 10, min_calls integer DEFAULT 5)
+SELECT pg_slow_snapshot('base_start');
+-- baseline workload
+SELECT pg_slow_snapshot('base_end');
+
+-- deploy change
+
+SELECT pg_slow_snapshot('curr_start');
+-- current workload
+SELECT pg_slow_snapshot('curr_end');
+
+SELECT queryid, classifications, estimated_latency_impact_ms
+FROM pg_slow_regressions('base_start', 'base_end', 'curr_start', 'curr_end');
+
+SELECT * FROM pg_slow_compare_summary('base_start', 'base_end', 'curr_start', 'curr_end');
 ```
 
-Preserves 0.1.0 behavior: scans **all databases**, ranks by total execution time, returns the compact column set.
+Adjacent intervals may share a boundary snapshot (three snapshots total).
 
-### Extended API
-
-```sql
-pg_slow(
-    result_limit integer,
-    min_calls integer,
-    rank_by text,
-    scope text DEFAULT 'current_database'
-)
-```
-
-`rank_by` values: `total`, `mean`, `max`, `calls`, `io`, `temp`, `wal`, `variance`, `planning`.
-
-`scope` values: `current_database`, `all_databases`.
-
-Workload percentages use the selected scope. Ordering is deterministic with tie-breakers `(metric, total_exec_time, calls, dbid, userid, queryid, toplevel)`.
-
-### Example (from a local test workload)
+### Example (deterministic fixture output)
 
 ```text
- query                                                      | calls | total_ms | mean_ms | time_share_percent | impact_score
-------------------------------------------------------------+-------+----------+---------+--------------------+--------------
- SELECT count(*) FROM (SELECT pg_sleep($1) FROM sample_a) s |     5 |    155.2 |    31.0 |               73.9 | CRITICAL
- SELECT count(*) FROM (SELECT pg_sleep($1) FROM sample_b) s |     5 |     54.9 |    11.0 |               26.1 | CRITICAL
+ queryid | comparison_status | classifications      | b_mean | c_mean | impact
+---------+-------------------+----------------------+--------+--------+--------
+     101 | VALID             | {STABLE}             |   10.0 |   10.0 |    0.0
+     102 | VALID             | {LATENCY_REGRESSION} |   10.0 |   50.0 | 4000.0
+     104 | NEW_ENTRY         | {NEWLY_OBSERVED}     |        |        |
 ```
-
-## Diagnostics
-
-```sql
-SELECT query, signals, observations, investigations
-FROM pg_slow_diagnose(10, 5, 'current_database');
-```
-
-Example (illustrative, from the same local workload):
 
 ```text
- signals                 | investigations
--------------------------+--------------------------------------------------
- {HIGH_WORKLOAD_IMPACT}  | HIGH_WORKLOAD_IMPACT: this statement accounts...
+ queryid | classifications   | b_cps | c_cps | b_mean | c_mean
+---------+-------------------+-------+-------+--------+--------
+     201 | {VOLUME_INCREASE} |  1.00 |  2.00 |   10.0 |   10.0
 ```
 
-A query may carry multiple signals. Signals are deterministic observations with documented thresholds; investigations suggest what to inspect, not what to conclude.
+Illustrative: estimated impact uses `(current_mean - baseline_mean) * current_calls`. It is not CPU time, wall-clock savings, or proof of causation.
 
-### Diagnostic signals and thresholds
+## Snapshot API
 
-| Signal | Threshold |
+```sql
+pg_slow_snapshot(snapshot_name text DEFAULT NULL, scope text DEFAULT 'current_database')
+  RETURNS bigint
+
+pg_slow_snapshots()
+pg_slow_delete_snapshot(snapshot_ref text)   -- name or numeric id text
+pg_slow_delta(start_ref text, end_ref text, result_limit integer DEFAULT 100)
+pg_slow_regressions(baseline_start, baseline_end, current_start, current_end,
+                    result_limit integer DEFAULT 50,
+                    min_calls integer DEFAULT 20,
+                    relative_latency_threshold float8 DEFAULT 0.20,
+                    absolute_latency_threshold_ms float8 DEFAULT 1.0)
+pg_slow_compare_summary(...)
+pg_slow_storage()
+pg_slow_prune_snapshots(keep_last integer, dry_run boolean DEFAULT false)
+```
+
+Default regression thresholds: ≥20 calls/interval, ≥20% relative and ≥1 ms absolute latency change. Tiny absolute changes are not treated as important solely because the percentage is large.
+
+### Continuity statuses (`pg_slow_delta`)
+
+| Status | Meaning |
 |---|---|
-| `HIGH_WORKLOAD_IMPACT` | `time_share_percent >= 10` |
-| `HIGH_MEAN_LATENCY` | `mean_exec_time_ms >= 1000` and `calls >= 5` |
-| `HIGH_BLOCK_READS` | `shared_blks_read >= 10000`, or (`calls >= 5` and reads/call `>= 100`) |
-| `LOW_SHARED_BUFFER_HIT_RATIO` | hit ratio `< 0.90` and `(hit+read) >= 1000` |
-| `TEMP_BLOCK_ACTIVITY` | `(temp_blks_read + temp_blks_written) >= 100` |
-| `HIGH_EXECUTION_FREQUENCY` | `calls >= 10000` |
-| `HIGH_LATENCY_VARIABILITY` | `calls >= 30`, `mean > 0`, and `stddev >= mean` |
-| `HIGH_WAL_GENERATION` | `wal_bytes >= 10485760` (10 MiB) |
-| `HIGH_PLANNING_OVERHEAD` | `total_plan_time_ms >= 100` and `>= 20%` of total exec time |
+| `VALID` | Monotonic counters; safe interval metrics |
+| `NEW_ENTRY` | Present only in the end snapshot |
+| `MISSING_ENTRY` | Present only in the start snapshot |
+| `COUNTER_RESET` | Counter decreased or `stats_reset` changed |
+| `UNCERTAIN` | Likely eviction/reappearance (`dealloc` increased) or reset ambiguity |
+| `INCOMPARABLE` | Scope/identity mismatch or unsafe comparison |
 
-Shared block reads are buffer-manager reads, not guaranteed physical disk I/O. Execution time is not CPU time.
+Negative counter differences are preserved on `COUNTER_RESET` rows (not silently zeroed). A newly observed entry is not necessarily a new application query; it may have been evicted and tracked again.
 
-Signals never assert that an index is required, that a sequential scan is wrong, that `work_mem` must change, or that a specific plan problem exists without plan evidence.
+Capture is transactional for a single snapshot function call, but `pg_stat_statements` is not a perfectly atomic workload-wide snapshot under concurrency.
 
-## Workload summary
+## Ranking and diagnostics (v0.2.0)
 
-```sql
-SELECT * FROM pg_slow_summary('current_database');
-```
-
-Example (illustrative):
-
-```text
- tracked_entries | total_calls | total_ms | weighted_mean_ms | top1 | top5 | top10
------------------+-------------+----------+------------------+------+------+------
-              10 |          18 |    224.5 |            12.47 | 69.1 | 98.7 |  100
-```
-
-`weighted_mean_exec_time_ms` is `sum(total_exec_time) / sum(calls)`, not the average of per-query means.
-
-Cumulative execution time may exceed elapsed wall-clock time because statements can run concurrently. `stats_reset` is the `pg_stat_statements` reset timestamp; it is not a guarantee that every tracked statement was observed for the full interval since that time.
-
-## Query identity
-
-Each `pg_stat_statements` entry is identified by `(dbid, userid, queryid, toplevel)`.
-
-`queryid` alone is **not** globally unique. Extended APIs expose `datname`, `userid`, and `toplevel` so rows are not accidentally merged across databases, users, or nested execution contexts.
-
-## Metric definitions
-
-| Metric | Meaning |
-|---|---|
-| `total_exec_time_ms` | Cumulative execution time (ms) |
-| `mean_exec_time_ms` / `min` / `max` / `stddev` | Per-statement execution-time stats |
-| `time_share_percent` | Share of scoped eligible total execution time |
-| `shared_blks_*` | Shared buffer hits/reads/dirtied/written |
-| `shared_blks_hit_ratio` | `hit / (hit + read)`; NULL when denominator is 0 |
-| `temp_blks_*` | Temporary file block activity |
-| `wal_bytes` / `wal_records` | WAL volume generated by the statement |
-| `total_plan_time_ms` / `mean_plan_time_ms` | Planning time (0 when planning stats are disabled) |
-| `*_per_call` | Counter divided by `calls` (NULL when `calls = 0`) |
-| `impact_score` | CRITICAL ≥25%, HIGH ≥10%, MEDIUM ≥3%, else LOW |
-
-Planning statistics and I/O timing depend on PostgreSQL configuration. Measured zeros cannot always be distinguished from disabled instrumentation.
+Classic `pg_slow(limit, min_calls)` still ranks **all databases** by total execution time. Extended ranking, diagnose, and summary APIs are unchanged from 0.2.0. See metric and diagnostic-signal tables in prior release notes / source comments.
 
 ## Required permissions
 
-- Functions are `SECURITY INVOKER`.
-- Execute is granted to `PUBLIC` on the public API functions.
-- Visibility of query text follows PostgreSQL’s existing `pg_stat_statements` rules; `pg_slow` does not grant additional access to restricted text.
-- No elevated privileges are required beyond those already needed to read `pg_stat_statements`.
+- Ranking/diagnose/summary: `EXECUTE` granted to `PUBLIC`; visibility follows `pg_stat_statements`.
+- Snapshot tables: **no PUBLIC grants**. The extension owner can use snapshot APIs. Monitoring roles need explicit grants:
+
+```sql
+GRANT SELECT, INSERT, DELETE ON pg_slow_snapshot, pg_slow_snapshot_stmt TO monitor_role;
+GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO monitor_role;
+```
+
+Historical query text is potentially sensitive. Do not grant table `SELECT` broadly.
+
+## Storage
+
+```sql
+SELECT * FROM pg_slow_storage();
+SELECT * FROM pg_slow_prune_snapshots(keep_last => 10, dry_run => true);
+SELECT * FROM pg_slow_prune_snapshots(10, false);
+```
+
+Sizes come from `pg_total_relation_size` (physical relation size, not a logical row estimate). Cleanup is manual only. `DROP EXTENSION pg_slow` removes snapshot tables. Snapshot data is registered with `pg_extension_config_dump` for extension-aware dumps.
 
 ## PostgreSQL compatibility
 
 | Version | Status |
 |---|---|
-| 14 | Verified (`make installcheck` via Docker) |
-| 15 | Verified (`make installcheck` via Docker) |
-| 16 | Verified (`make installcheck` via Docker) |
-| 17 | Verified (`make installcheck` locally) |
-| 18 | Verified (`make installcheck` locally) |
-
-## Configuration limitations
-
-- Requires `shared_preload_libraries = 'pg_stat_statements'` (normally).
-- Only statements tracked by `pg_stat_statements` are visible (`track`, `max`, `track_utility`, etc.).
-- Planning metrics require planning tracking to be enabled in `pg_stat_statements`.
-- I/O timing columns from `pg_stat_statements` remain 0 unless `track_io_timing` is on; `pg_slow` does not fabricate timings.
-
-## Known limitations
-
-- No historical snapshots or regression detection in v0.2.0.
-- No automatic EXPLAIN, index advice, or query rewriting.
-- Classic `pg_slow(limit, min_calls)` still aggregates across all databases for backward compatibility; use the extended API for current-database scope.
-- Percentiles are not estimated from min/mean/max/stddev.
-- Extension overhead grows with the number of tracked statements; see [`bench/RESULTS.md`](bench/RESULTS.md).
+| 14 | Verified (`installcheck`, Docker) |
+| 15 | Verified (`installcheck`, Docker) |
+| 16 | **BLOCKED** on this host (Docker I/O failure; not an SQL failure). CI matrix still targets 16. |
+| 17 | Verified (`installcheck`, local) |
+| 18 | Verified (`installcheck`, local) |
 
 ## Upgrade
 
-From 0.1.0:
-
 ```sql
-ALTER EXTENSION pg_slow UPDATE TO '0.2.0';
+ALTER EXTENSION pg_slow UPDATE TO '0.3.0';
 ```
 
-Existing `SELECT * FROM pg_slow();` and `SELECT * FROM pg_slow(limit, min_calls);` calls remain valid.
+Supported paths: `0.1.0 → 0.2.0 → 0.3.0` and `0.2.0 → 0.3.0`. Existing `pg_slow()` calls remain valid.
+
+## Known limitations
+
+- Manual snapshots only; no schedulers or background collectors.
+- Selective resets and eviction cannot always be proven; uncertain rows are marked explicitly.
+- No automatic EXPLAIN, plan capture, or index advice.
+- Estimated latency impact is not wall-clock or CPU savings.
+- Shared block reads are buffer-manager reads, not guaranteed physical disk I/O.
 
 ## Development
 
 ```sh
-make
 make install
 make installcheck
-```
-
-Regression tests: `sql/pg_slow.sql`, `sql/pg_slow_upgrade.sql`, `sql/pg_slow_schema.sql`.
-
-Benchmark:
-
-```sh
 ./bench/run_bench.sh 1000
 ```
 

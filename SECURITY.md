@@ -4,12 +4,18 @@
 
 | Version | Supported |
 |---|---|
-| 0.2.x | Yes |
+| 0.3.x | Yes |
+| 0.2.x | Security fixes only |
 | 0.1.x | Security fixes only |
 
 ## Scope
 
-`pg_slow` is a read-only SQL helper over `pg_stat_statements`. It must never execute captured query text, modify plans, or terminate sessions. Functions are `SECURITY INVOKER` and do not expand query-text visibility beyond PostgreSQL’s existing `pg_stat_statements` rules.
+`pg_slow` is a read-only diagnostic helper over `pg_stat_statements`, plus optional **manual** snapshot storage.
+
+- Functions are `SECURITY INVOKER`.
+- Ranking/diagnose/summary APIs do not expand query-text visibility beyond PostgreSQL’s existing `pg_stat_statements` rules.
+- Snapshot tables (`pg_slow_snapshot`, `pg_slow_snapshot_stmt`) have **no PUBLIC grants**. Historical query text is potentially sensitive.
+- Snapshot APIs require table privileges; prefer granting access to dedicated monitoring roles rather than PUBLIC.
 
 ## Reporting a vulnerability
 

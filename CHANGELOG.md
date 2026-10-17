@@ -5,7 +5,29 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0] — 2026-12-10
+## [0.3.0] — 2026-12-10
+
+### Added
+
+- Manual workload snapshots: `pg_slow_snapshot`, `pg_slow_snapshots`, `pg_slow_delete_snapshot`.
+- Persistent extension-owned tables `pg_slow_snapshot` and `pg_slow_snapshot_stmt` (no PUBLIC table grants).
+- Interval analysis: `pg_slow_delta` with continuity statuses (`VALID`, `NEW_ENTRY`, `MISSING_ENTRY`, `COUNTER_RESET`, `UNCERTAIN`, `INCOMPARABLE`).
+- Four-point regression comparison: `pg_slow_regressions` and `pg_slow_compare_summary`.
+- Storage helpers: `pg_slow_storage`, `pg_slow_prune_snapshots` (manual retention, dry-run supported).
+- Upgrade script `sql/pg_slow--0.2.0--0.3.0.sql`.
+- Deterministic snapshot/regression fixtures in `sql/pg_slow_snapshots.sql`.
+
+### Security
+
+- Snapshot tables revoke PUBLIC access; historical query text is not exposed through PUBLIC grants.
+- Snapshot APIs remain `SECURITY INVOKER` and require explicit table privileges for non-owners.
+
+### Changed
+
+- Extension metadata/description updated for snapshot and regression workflows.
+- Documentation covers interval math, volume vs latency separation, and capture consistency limits.
+
+## [0.2.0] — 2026-10-02
 
 ### Added
 
