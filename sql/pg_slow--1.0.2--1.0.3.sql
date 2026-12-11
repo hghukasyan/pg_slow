@@ -1806,15 +1806,11 @@ COMMENT ON COLUMN pg_slow_snapshot.ownership_system_identifier IS
 COMMENT ON COLUMN pg_slow_snapshot.cluster_system_identifier IS
     'Historical capture provenance (pg_control_system().system_identifier). NULL = unknown; comparisons must not treat as verified compatible. Not used for row management authorization.';
 
--- Same-cluster upgrade continuity: bind VERIFIED owners to THIS cluster without
--- inventing historical capture provenance.
-UPDATE pg_slow_snapshot AS s
-SET ownership_system_identifier = (
-        SELECT cs.system_identifier FROM pg_catalog.pg_control_system() AS cs
-    )
-WHERE s.ownership_state = 'VERIFIED'
-  AND s.created_by_oid IS NOT NULL
-  AND s.ownership_system_identifier IS NULL;
+-- Do NOT auto-bind ownership_system_identifier during upgrade.
+-- Restore-into-another-cluster + UPDATE is indistinguishable from same-cluster
+-- upgrade; automatic binding would authorize a destination role that merely
+-- reuses the stored created_by_oid. Ambiguous rows stay admin-only until an
+-- administrator runs pg_slow_bind_local_snapshot_ownership() or reassign.
 
 -- New captures / admin inserts: bind ownership; fill historical id only when NULL on INSERT
 CREATE OR REPLACE FUNCTION pg_slow_snapshot_owner_guard()
@@ -2030,6 +2026,65 @@ COMMENT ON FUNCTION pg_slow_reassign_snapshot_owner(text, name) IS
 
 REVOKE ALL ON FUNCTION pg_slow_reassign_snapshot_owner(text, name) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION pg_slow_reassign_snapshot_owner(text, name) TO PUBLIC;
+
+-- Same-cluster upgrade recovery: bind unbound VERIFIED rows to THIS cluster only
+-- after an administrator confirms the database was not restored from elsewhere.
+CREATE OR REPLACE FUNCTION pg_slow_bind_local_snapshot_ownership(
+    snapshot_ref text DEFAULT NULL
+)
+RETURNS bigint
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path FROM CURRENT
+AS $$
+DECLARE
+    v_sysid bigint;
+    v_id bigint;
+    v_count bigint := 0;
+BEGIN
+    IF NOT (pg_slow_effective_is_superuser() OR pg_slow_is_snapshot_table_owner()) THEN
+        RAISE EXCEPTION 'pg_slow_bind_local_snapshot_ownership: permission denied'
+            USING ERRCODE = '42501';
+    END IF;
+
+    SELECT cs.system_identifier INTO v_sysid
+    FROM pg_catalog.pg_control_system() AS cs;
+
+    IF snapshot_ref IS NULL THEN
+        UPDATE pg_slow_snapshot AS s
+        SET ownership_system_identifier = v_sysid
+        WHERE s.ownership_state = 'VERIFIED'
+          AND s.created_by_oid IS NOT NULL
+          AND s.ownership_system_identifier IS NULL;
+        GET DIAGNOSTICS v_count = ROW_COUNT;
+        RETURN v_count;
+    END IF;
+
+    v_id := pg_slow_resolve_snapshot(snapshot_ref);
+
+    UPDATE pg_slow_snapshot AS s
+    SET ownership_system_identifier = v_sysid
+    WHERE s.snapshot_id = v_id
+      AND s.ownership_state = 'VERIFIED'
+      AND s.created_by_oid IS NOT NULL
+      AND s.ownership_system_identifier IS NULL;
+
+    GET DIAGNOSTICS v_count = ROW_COUNT;
+    IF v_count = 0 THEN
+        RAISE EXCEPTION
+            'pg_slow_bind_local_snapshot_ownership: snapshot % is not an unbound VERIFIED row',
+            v_id;
+    END IF;
+    RETURN v_count;
+END;
+$$;
+
+COMMENT ON FUNCTION pg_slow_bind_local_snapshot_ownership(text) IS
+    'Admin-only: after a confirmed same-cluster upgrade, bind ownership_system_identifier for unbound VERIFIED snapshots to this cluster. Does not alter historical cluster_system_identifier. Do not run after restore from another cluster without reviewing ownership.';
+
+REVOKE ALL ON FUNCTION pg_slow_bind_local_snapshot_ownership(text) FROM PUBLIC;
+-- No GRANT TO PUBLIC: extension owner / superuser execute by default as owner.
 
 -- Capture sets both identifiers (management + historical)
 CREATE OR REPLACE FUNCTION pg_slow_snapshot(
@@ -2801,7 +2856,8 @@ BEGIN
                   'pg_slow_pss_regclass',
                   'pg_slow_current_role_oid',
                   'pg_slow_require_owner_write',
-                  'pg_slow_snapshot_owner_guard'
+                  'pg_slow_snapshot_owner_guard',
+                  'pg_slow_bind_local_snapshot_ownership'
               )
           )
     LOOP

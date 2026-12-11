@@ -43,12 +43,17 @@ REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON pg_slow_snapshot FROM monitor_role;
 - `LEGACY_UNVERIFIED` or NULL ownership binding ⇒ admin-only until `pg_slow_reassign_snapshot_owner`
 - Historical `cluster_system_identifier` is **not** used for manage/delete authorization
 - Cross-cluster compares are rejected when both historical ids are known and differ; missing historical id marks comparison `UNCERTAIN` (never auto-VALID)
-- Upgrade from 1.0.2 backfills **ownership** binding for `VERIFIED` rows on the upgrading cluster; it does **not** fabricate historical `cluster_system_identifier`
+- Upgrade from 1.0.2 does **not** auto-bind ownership (restore-into-another-cluster is indistinguishable from same-cluster upgrade). Unbound `VERIFIED` rows stay admin-only until recovery.
+- Upgrade does **not** fabricate historical `cluster_system_identifier`
 
 ### Administrative recovery
 
 ```sql
--- After restore into another cluster, or for LEGACY_UNVERIFIED / unbound rows:
+-- Same-cluster upgrade only (admin confirms DB was not restored from elsewhere):
+SELECT pg_slow_bind_local_snapshot_ownership();           -- all unbound VERIFIED rows
+SELECT pg_slow_bind_local_snapshot_ownership('snap_id'); -- one row
+
+-- After restore into another cluster, or for LEGACY_UNVERIFIED / wrong owner:
 SELECT pg_slow_reassign_snapshot_owner('snap_name_or_id', 'intended_owner_role');
 -- Sets VERIFIED + ownership_system_identifier = this cluster.
 -- Does not rewrite historical cluster_system_identifier.

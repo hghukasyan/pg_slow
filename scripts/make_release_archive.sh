@@ -9,6 +9,7 @@ mkdir -p "$STAGE"
 rsync -a --exclude '.git' --exclude '.pgdata*' --exclude 'results' --exclude 'tmp_check*' \
   --exclude 'log' --exclude '__pycache__' --exclude 'dist' --exclude '.DS_Store' \
   --exclude 'regression.diffs' --exclude 'regression.out' \
+  --exclude '.audit*' --exclude 'AUDIT_FINAL.md' --exclude 'agent-transcripts' \
   "$ROOT"/ "$STAGE"/
 find "$STAGE" -exec touch -t 202612101900.00 {} +
 COPYFILE_DISABLE=1 tar -C "$TMP" -czf "$ROOT/dist/pg_slow-$VERSION.tar.gz" "pg_slow-$VERSION"

@@ -204,23 +204,44 @@ SELECT NOT has_table_privilege('public', 'pg_slow_snapshot_stmt', 'SELECT')
  t
 (1 row)
 
--- Ownership binding backfilled; historical cluster id not fabricated
-SELECT bool_and(ownership_system_identifier IS NOT NULL) AS ownership_bound_after_upgrade,
+-- After upgrade, ownership stays unbound (safe for restore); historical id not fabricated
+SELECT bool_and(ownership_system_identifier IS NULL) AS ownership_unbound_after_upgrade,
        bool_and(cluster_system_identifier IS NULL) AS historical_sysid_not_fabricated
 FROM pg_slow_snapshot WHERE snapshot_name LIKE 'from_102_%';
- ownership_bound_after_upgrade | historical_sysid_not_fabricated 
--------------------------------+---------------------------------
- t                             | t
+ ownership_unbound_after_upgrade | historical_sysid_not_fabricated 
+---------------------------------+---------------------------------
+ t                               | t
 (1 row)
 
--- Re-grant EXECUTE after upgrade revoke-from-PUBLIC
+-- Writer cannot manage until admin binds local ownership (same-cluster recovery)
 GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_upg_writer;
 GRANT EXECUTE ON FUNCTION pg_slow_delete_snapshot(text) TO pslow_upg_writer;
 GRANT EXECUTE ON FUNCTION pg_slow_delta(text, text, integer) TO pslow_upg_writer;
 SET ROLE pslow_upg_writer;
-SELECT count(*) = 2 AS writer_sees_own_after_upgrade FROM pg_slow_snapshot;
- writer_sees_own_after_upgrade 
--------------------------------
+SELECT count(*) = 0 AS writer_blocked_before_bind FROM pg_slow_snapshot;
+ writer_blocked_before_bind 
+----------------------------
+ t
+(1 row)
+
+RESET ROLE;
+SELECT pg_slow_bind_local_snapshot_ownership(NULL) = 2 AS admin_bound_local_ownership;
+ admin_bound_local_ownership 
+-----------------------------
+ t
+(1 row)
+
+SELECT bool_and(ownership_system_identifier IS NOT NULL) AS ownership_bound_after_admin
+FROM pg_slow_snapshot WHERE snapshot_name LIKE 'from_102_%';
+ ownership_bound_after_admin 
+-----------------------------
+ t
+(1 row)
+
+SET ROLE pslow_upg_writer;
+SELECT count(*) = 2 AS writer_sees_own_after_bind FROM pg_slow_snapshot;
+ writer_sees_own_after_bind 
+----------------------------
  t
 (1 row)
 
@@ -232,9 +253,9 @@ FROM pg_slow_delta('from_102_a', 'from_102_b', 20);
 (1 row)
 
 SELECT pg_slow_delete_snapshot('from_102_a') > 0
-   AND pg_slow_delete_snapshot('from_102_b') > 0 AS writer_deleted_after_upgrade;
- writer_deleted_after_upgrade 
-------------------------------
+   AND pg_slow_delete_snapshot('from_102_b') > 0 AS writer_deleted_after_bind;
+ writer_deleted_after_bind 
+---------------------------
  t
 (1 row)
 
@@ -351,7 +372,7 @@ JOIN pg_extension e ON e.extname = 'pg_slow' AND p.pronamespace = e.extnamespace
 WHERE p.prosecdef AND p.proname LIKE 'pg_slow%';
  fresh_definer_count 
 ---------------------
-                   5
+                   6
 (1 row)
 
 DROP EXTENSION pg_slow;

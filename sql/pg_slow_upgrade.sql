@@ -75,20 +75,26 @@ SELECT NOT has_function_privilege('public', 'pg_slow_snapshot(text,text)', 'EXEC
     AS upgrade_public_no_snapshot_execute;
 SELECT NOT has_table_privilege('public', 'pg_slow_snapshot_stmt', 'SELECT')
     AS upgrade_public_no_stmt_select;
--- Ownership binding backfilled; historical cluster id not fabricated
-SELECT bool_and(ownership_system_identifier IS NOT NULL) AS ownership_bound_after_upgrade,
+-- After upgrade, ownership stays unbound (safe for restore); historical id not fabricated
+SELECT bool_and(ownership_system_identifier IS NULL) AS ownership_unbound_after_upgrade,
        bool_and(cluster_system_identifier IS NULL) AS historical_sysid_not_fabricated
 FROM pg_slow_snapshot WHERE snapshot_name LIKE 'from_102_%';
--- Re-grant EXECUTE after upgrade revoke-from-PUBLIC
+-- Writer cannot manage until admin binds local ownership (same-cluster recovery)
 GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_upg_writer;
 GRANT EXECUTE ON FUNCTION pg_slow_delete_snapshot(text) TO pslow_upg_writer;
 GRANT EXECUTE ON FUNCTION pg_slow_delta(text, text, integer) TO pslow_upg_writer;
 SET ROLE pslow_upg_writer;
-SELECT count(*) = 2 AS writer_sees_own_after_upgrade FROM pg_slow_snapshot;
+SELECT count(*) = 0 AS writer_blocked_before_bind FROM pg_slow_snapshot;
+RESET ROLE;
+SELECT pg_slow_bind_local_snapshot_ownership(NULL) = 2 AS admin_bound_local_ownership;
+SELECT bool_and(ownership_system_identifier IS NOT NULL) AS ownership_bound_after_admin
+FROM pg_slow_snapshot WHERE snapshot_name LIKE 'from_102_%';
+SET ROLE pslow_upg_writer;
+SELECT count(*) = 2 AS writer_sees_own_after_bind FROM pg_slow_snapshot;
 SELECT bool_and(status = 'UNCERTAIN') AS upgraded_compare_uncertain_without_hist_sysid
 FROM pg_slow_delta('from_102_a', 'from_102_b', 20);
 SELECT pg_slow_delete_snapshot('from_102_a') > 0
-   AND pg_slow_delete_snapshot('from_102_b') > 0 AS writer_deleted_after_upgrade;
+   AND pg_slow_delete_snapshot('from_102_b') > 0 AS writer_deleted_after_bind;
 RESET ROLE;
 -- Ambiguous LEGACY remains non-claimable; admin reassign restores manage
 SET ROLE pslow_upg_writer;

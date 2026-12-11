@@ -267,7 +267,7 @@ Full model: [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md) · [`SECURITY.md`
 | Version | Status |
 |---|---|
 | 14–18 | Supported target |
-| 14–16 | Docker smoke: fresh install + `1.0.2→1.0.3` ownership backfill (full `installcheck` not run in containers on this pass) |
+| 14–16 | Docker full `installcheck` **12/12** (correctness, security, ownership, upgrade, custom/dependency schemas) |
 | 17 | Locally verified 1.0.3 (`make installcheck`, **12/12**) |
 | 18 | Locally verified 1.0.3 (`make installcheck`, **12/12**) |
 
