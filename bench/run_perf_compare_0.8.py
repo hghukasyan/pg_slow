@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import platform
 import statistics
 import subprocess
@@ -15,13 +16,22 @@ try:
 except ImportError:
     import psycopg2 as psycopg  # type: ignore
 
-DSN = "host=/Users/haykghukasyan/pg_slow/.pgdata17 port=55417 dbname=postgres"
-ITERS = 21
+ITERS = int(os.environ.get("PG_SLOW_BENCH_ITERS", "21"))
 ROOT = Path(__file__).resolve().parent
+RESULTS = ROOT / "results"
+
+
+def _dsn() -> str:
+    if os.environ.get("PG_SLOW_BENCH_DSN") or os.environ.get("DSN"):
+        return os.environ.get("PG_SLOW_BENCH_DSN") or os.environ["DSN"]
+    host = os.environ.get("PGHOST", "/tmp")
+    port = os.environ.get("PGPORT", "5432")
+    db = os.environ.get("PGDATABASE", "postgres")
+    return f"host={host} port={port} dbname={db}"
 
 
 def connect():
-    conn = psycopg.connect(DSN)
+    conn = psycopg.connect(_dsn())
     conn.autocommit = True
     return conn
 
@@ -79,7 +89,7 @@ def main() -> None:
     stmts = cur.fetchone()[0]
     conn.close()
 
-    baseline = json.loads((ROOT / "BASELINE_0.7.0_results.json").read_text())
+    baseline = json.loads((RESULTS / "BASELINE_0.7.0_results.json").read_text())
     base_b = baseline.get("benchmarks", {})
     cmp = {}
     for key, val in results.items():
@@ -126,52 +136,11 @@ def main() -> None:
             "config_report child budgets follow result_limit",
         ],
     }
-    (ROOT / "RESULTS_0.8.0.json").write_text(json.dumps(payload, indent=2) + "\n")
-
-    lines = [
-        "# pg_slow 0.8.0 performance results",
-        "",
-        f"Generated: {payload['generated_at']}",
-        f"PostgreSQL: {pg}",
-        f"Extension: {ver}",
-        "",
-        "## Optimized medians (ms)",
-        "",
-        "| API | median | p95 | rows |",
-        "|---|---:|---:|---:|",
-    ]
-    for name, r in results.items():
-        lines.append(
-            f"| `{name}` | {r['median_ms']} | {r['p95_ms']} | {r['result_rows']} |"
-        )
-    lines += [
-        "",
-        "## Comparison vs 0.7.0 baseline",
-        "",
-        "| API | baseline median | optimized median | Δ% | status |",
-        "|---|---:|---:|---:|---|",
-    ]
-    for name, c in cmp.items():
-        if c["status"] == "NEW":
-            lines.append(f"| `{name}` | — | {c['optimized_median_ms']} | — | NEW |")
-        else:
-            lines.append(
-                f"| `{name}` | {c['baseline_median_ms']} | {c['optimized_median_ms']} | "
-                f"{c['relative_change_pct']} | {c['status']} |"
-            )
-    lines += [
-        "",
-        "Optimizations: single-pass `pg_slow_report`; single blocking-tree in "
-        "`pg_slow_investigate`; bounded shared vacuum/statistics scans in "
-        "`pg_slow_config_autovacuum` / `pg_slow_config_planner`; "
-        "`pg_slow_config_report` child budgets follow `result_limit`.",
-        "",
-        "Baseline environment snapshot: `bench/BASELINE_0.7.0_env.json` (if present) "
-        "and `bench/BASELINE_0.7.0_results.json`.",
-        "",
-    ]
-    (ROOT / "RESULTS_0.8.0.md").write_text("\n".join(lines))
-    print((ROOT / "RESULTS_0.8.0.md").read_text())
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    out_json = RESULTS / "perf_compare.json"
+    out_json.write_text(json.dumps(payload, indent=2) + "\n")
+    print(json.dumps(payload, indent=2))
+    print(f"Wrote {out_json}", flush=True)
 
 
 if __name__ == "__main__":

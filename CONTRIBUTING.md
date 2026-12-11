@@ -1,21 +1,21 @@
 # Contributing to pg_slow
 
-Thanks for helping. `pg_slow` stays intentionally small: a read-only SQL utility on top of `pg_stat_statements`.
+Thanks for helping. `pg_slow` stays intentionally small: a SQL investigation toolkit on top of `pg_stat_statements` and catalogs.
 
 ## Ground rules
 
-- Prefer pure SQL / PLpgSQL and PGXS.
+- Prefer pure SQL / PL/pgSQL and PGXS.
 - Do not add monitoring platforms, HTTP APIs, daemons, collectors, or auto-optimizers.
 - Keep the classic API working: `pg_slow()`, `pg_slow(limit)`, `pg_slow(limit, min_calls)`.
 - Classic ranking remains by **total** execution time across all databases.
 - New APIs should default to `current_database` scope.
 - Do not execute captured query text, change plans, or kill sessions.
 - Diagnostic suggestions must stay conservative and evidence-based.
-- Snapshot tables must not grant PUBLIC read access to historical query text.
-- Prefer `SECURITY INVOKER` over `SECURITY DEFINER` for snapshot APIs.
-- Keep `sql/pg_slow--0.3.0-additions.sql` in sync when changing snapshot features; regenerate `0.3.0` and `0.2.0--0.3.0` scripts.
+- Snapshot tables must not grant PUBLIC access to historical query text.
+- Prefer `SECURITY INVOKER` for diagnostics; use narrowly scoped `SECURITY DEFINER` only for snapshot lifecycle that already requires it.
 - Update `tests/contracts/public-api.json` when changing public signatures; run `tests/contracts/check_public_api.py`.
-- Do not expand the public API in patch/RC releases unless required for a release blocker.
+- Do not expand the public API in patch releases unless required for a release blocker.
+- Preserve historical `sql/pg_slow--*.sql` install and upgrade scripts required by supported upgrade paths.
 
 ## Development setup
 
@@ -39,12 +39,21 @@ Thanks for helping. `pg_slow` stays intentionally small: a read-only SQL utility
    make installcheck
    ```
 
+5. Optional contract checks (after `CREATE EXTENSION` in the regression database):
+
+   ```sh
+   python3 tests/contracts/check_public_api.py
+   python3 tests/contracts/check_report_schema.py
+   ```
+
+Docker matrix helper: `./scripts/docker_installcheck.sh 17`.
+
 ## Pull requests
 
 - Keep diffs focused and easy to review.
 - Update `expected/*.out` when intentional test output changes.
-- Keep `sql/pg_slow--0.2.0.sql` and `sql/pg_slow--0.1.0--0.2.0.sql` in sync (upgrade uses `CREATE OR REPLACE`).
-- Update `README.md` / `CHANGELOG.md` when behavior or docs change.
+- Keep install SQL and matching `--from--to` upgrade scripts consistent.
+- Update `README.md` / `CHANGELOG.md` / `docs/` when behavior or docs change.
 - Add a short note explaining *why* the change is needed.
 
 ## Reporting bugs

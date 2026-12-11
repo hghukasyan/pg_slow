@@ -6,5 +6,5 @@
   "os": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
   "arch": "arm64",
   "cpu_cores": 8,
-  "notes": "Quiet local cluster; timings in BASELINE_0.7.0_results.json / RESULTS_0.7.0.md"
+  "notes": "Quiet local cluster; timings in BASELINE_0.7.0_results.json"
 }

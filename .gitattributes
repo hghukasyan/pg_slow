@@ -1,6 +1,4 @@
 # Packaging: git archive / scripts/make_release_archive.sh
-AUDIT_FINAL.md export-ignore
-.audit_final_pg17/ export-ignore
 .cursor/ export-ignore
 agent-transcripts/ export-ignore
 dist/ export-ignore
@@ -9,5 +7,8 @@ dist/ export-ignore
 *.pem export-ignore
 credentials.json export-ignore
 **/credentials.json export-ignore
-docs/RELEASE_GATE_*.md export-ignore
-docs/V1_CANDIDATE_BASE.txt export-ignore
+
+# Local-only / non-distribution paths
+.audit*/ export-ignore
+.pgdata*/ export-ignore
+results/ export-ignore

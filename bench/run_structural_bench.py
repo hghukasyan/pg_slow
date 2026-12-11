@@ -143,7 +143,7 @@ def main() -> int:
     ap.add_argument("--tables", default="100,500,1000")
     ap.add_argument("--indexes-per-table", type=int, default=3)
     ap.add_argument("--iterations", type=int, default=11)
-    ap.add_argument("--json-out", default="bench/RESULTS_0.5.0.json")
+    ap.add_argument("--json-out", default="bench/results/structural_bench.json")
     args = ap.parse_args()
 
     conn = connect(args.dsn)

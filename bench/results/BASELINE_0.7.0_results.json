@@ -7,7 +7,7 @@
     "client_sessions": 1,
     "user_relations": 2,
     "iters": 21,
-    "dsn_hint": "host=/Users/haykghukasyan/pg_slow/.pgdata17"
+    "dsn_hint": "local unix socket (redacted)"
   },
   "benchmarks": {
     "investigate_default": {

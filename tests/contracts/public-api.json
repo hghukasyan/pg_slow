@@ -1,7 +1,7 @@
 {
   "extension": "pg_slow",
   "manifest_version": 1,
-  "extension_version": "1.0.1",
+  "extension_version": "1.0.3",
   "postgres_versions": [
     "14",
     "15",
@@ -53,7 +53,9 @@
       "pg_slow_snapshot(text,text)",
       "pg_slow_delete_snapshot(text)",
       "pg_slow_prune_snapshots(integer,boolean)",
-      "pg_slow_reassign_snapshot_owner(text,name)"
+      "pg_slow_reassign_snapshot_owner(text,name)",
+      "pg_slow_delta(text,text,integer)",
+      "pg_slow_bind_local_snapshot_ownership(text)"
     ],
     "search_path_policy": "DEFINER: pg_catalog, <extschema>, pg_temp",
     "snapshot_tables_public_grants": "none",
@@ -261,6 +263,21 @@
       "result_columns": null
     },
     {
+      "function_name": "pg_slow_bind_local_snapshot_ownership",
+      "identity_args": "snapshot_ref text",
+      "full_args": "snapshot_ref text DEFAULT NULL::text",
+      "result": "bigint",
+      "volatility": "VOLATILE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": true,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY DEFINER",
+      "deprecation": null,
+      "introduced_version": "1.0.3",
+      "result_columns": null
+    },
+    {
       "function_name": "pg_slow_blocking",
       "identity_args": "scope text",
       "full_args": "scope text DEFAULT 'current_database'::text",
@@ -445,8 +462,8 @@
     },
     {
       "function_name": "pg_slow_can_manage_snapshot_row",
-      "identity_args": "created_by_oid oid, ownership_state text",
-      "full_args": "created_by_oid oid, ownership_state text",
+      "identity_args": "created_by_oid oid, ownership_state text, ownership_system_identifier bigint",
+      "full_args": "created_by_oid oid, ownership_state text, ownership_system_identifier bigint DEFAULT NULL::bigint",
       "result": "boolean",
       "volatility": "STABLE",
       "parallel_safety": "PARALLEL SAFE",
@@ -455,7 +472,7 @@
       "api_class": "internal",
       "security_mode": "SECURITY INVOKER",
       "deprecation": null,
-      "introduced_version": "1.0.2",
+      "introduced_version": "1.0.3",
       "result_columns": null
     },
     {
@@ -1532,6 +1549,21 @@
       "result_columns": null
     },
     {
+      "function_name": "pg_slow_current_system_identifier",
+      "identity_args": "",
+      "full_args": "",
+      "result": "bigint",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "1.0.3",
+      "result_columns": null
+    },
+    {
       "function_name": "pg_slow_delete_snapshot",
       "identity_args": "snapshot_ref text",
       "full_args": "snapshot_ref text",
@@ -1553,10 +1585,10 @@
       "result": "TABLE(dbid oid, userid oid, queryid bigint, toplevel boolean, query text, status text, delta_calls bigint, delta_total_exec_time_ms double precision, delta_total_plan_time_ms double precision, delta_plans bigint, delta_rows bigint, delta_shared_blks_hit bigint, delta_shared_blks_read bigint, delta_shared_blks_dirtied bigint, delta_shared_blks_written bigint, delta_temp_blks_read bigint, delta_temp_blks_written bigint, delta_wal_records bigint, delta_wal_bytes numeric, interval_mean_exec_time_ms double precision, interval_mean_plan_time_ms double precision, calls_per_sec double precision, rows_per_sec double precision, rows_per_call double precision, shared_blks_read_per_call double precision, temp_blks_per_call double precision, wal_bytes_per_call double precision, shared_blks_hit_ratio double precision, time_share_percent double precision, interval_seconds double precision)",
       "volatility": "STABLE",
       "parallel_safety": "PARALLEL UNSAFE",
-      "security_definer": false,
+      "security_definer": true,
       "is_strict": false,
       "api_class": "stable_public",
-      "security_mode": "SECURITY INVOKER",
+      "security_mode": "SECURITY DEFINER",
       "deprecation": null,
       "introduced_version": "0.3.0",
       "result_columns": [
@@ -2727,6 +2759,21 @@
           "type": "boolean"
         }
       ]
+    },
+    {
+      "function_name": "pg_slow_pss_regclass",
+      "identity_args": "relname text",
+      "full_args": "relname text",
+      "result": "regclass",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "1.0.3",
+      "result_columns": null
     },
     {
       "function_name": "pg_slow_reassign_snapshot_owner",

@@ -131,7 +131,8 @@ def main() -> None:
 
     run("DROP SCHEMA IF EXISTS slow_bench CASCADE;")
 
-    out = Path(__file__).with_name("RESULTS_0.3.0.md")
+    out = Path(__file__).resolve().parent / "results" / "snap_bench.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(
         f"""# pg_slow 0.3.0 benchmark results
 

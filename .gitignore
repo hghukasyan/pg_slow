@@ -1,3 +1,4 @@
+# Regression / build outputs
 results/
 *.o
 *.so
@@ -11,16 +12,31 @@ tmp_pgdata/
 regression.diffs
 regression.out
 log/
+
+# Editor / OS
 .DS_Store
+*~
+*.swp
+*.swo
+*.bak
+*.orig
 __pycache__/
 *.pyc
+.idea/
+.vscode/
 
-
-# release artifacts (rebuild locally)
+# Release artifacts (rebuild locally)
 dist/*.tar.gz
 dist/*.tar.gz.provenance.txt
 
-# local acceptance / audit workspaces
+# Local clusters / audit workspaces
 .audit*/
-.audit_final_pg17/
+*.log
+*.tmp
+.env
+.env.*
 
+# Benchmark scratch (keep tracked evidence under bench/results/)
+bench/tmp/
+bench/out/
+bench/__pycache__/

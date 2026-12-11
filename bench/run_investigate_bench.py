@@ -14,11 +14,16 @@ except ImportError:
     import psycopg2 as psycopg  # type: ignore
 
 
-DSN = os.environ.get(
-    "PG_SLOW_BENCH_DSN",
-    "host=/Users/haykghukasyan/pg_slow/.pgdata17 port=55417 dbname=postgres",
-)
+def _default_dsn() -> str:
+    host = os.environ.get("PGHOST", "/tmp")
+    port = os.environ.get("PGPORT", "5432")
+    db = os.environ.get("PGDATABASE", "postgres")
+    return f"host={host} port={port} dbname={db}"
+
+
+DSN = os.environ.get("PG_SLOW_BENCH_DSN") or os.environ.get("DSN") or _default_dsn()
 ITERS = int(os.environ.get("PG_SLOW_BENCH_ITERS", "21"))
+OUT_DIR = os.path.join(os.path.dirname(__file__), "results")
 
 
 def connect(dsn: str):
@@ -128,7 +133,7 @@ def main() -> None:
                     "client_sessions": sessions,
                     "user_relations": relations,
                     "iters": ITERS,
-                    "dsn_hint": DSN.split()[0],
+                    "dsn_hint": "PGHOST/PGPORT/PGDATABASE (local)",
                 },
                 "benchmarks": results,
                 "application_overhead": {
@@ -143,49 +148,13 @@ def main() -> None:
     finally:
         conn.close()
 
-    out_json = os.path.join(os.path.dirname(__file__), "RESULTS_0.7.0.json")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    out_json = os.path.join(OUT_DIR, "investigate_bench.json")
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
         f.write("\n")
-
-    lines = [
-        "# pg_slow 0.7.0 investigation benchmarks",
-        "",
-        f"Generated: {payload['generated_at']}",
-        f"PostgreSQL: {payload['postgres']}",
-        f"Extension: {payload['extension_version']}",
-        "",
-        "## Environment",
-        "",
-        f"- Tracked statements: {stmts}",
-        f"- Client sessions: {sessions}",
-        f"- User relations: {relations}",
-        f"- Iterations/sample: {ITERS}",
-        "",
-        "## Results (ms)",
-        "",
-        "| API | median | p95 | p99 | rows |",
-        "|---|---:|---:|---:|---:|",
-    ]
-    for name, r in results.items():
-        lines.append(
-            f"| `{name}` | {r['median_ms']} | {r['p95_ms']} | {r['p99_ms']} | {r['result_rows']} |"
-        )
-    lines += [
-        "",
-        "## Application overhead (sparse)",
-        "",
-        f"- Baseline loops / 1.5s: {base_tps}",
-        f"- With sparse investigate / 1.5s: {mixed}",
-        f"- Relative delta: {payload['application_overhead']['relative_delta_pct']}%",
-        "",
-        "Unified investigation collects mode-scoped evidence; full mode is explicitly opt-in.",
-        "",
-    ]
-    out_md = os.path.join(os.path.dirname(__file__), "RESULTS_0.7.0.md")
-    with open(out_md, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
     print(json.dumps(payload, indent=2))
+    print(f"Wrote {out_json}", flush=True)
 
 
 if __name__ == "__main__":
