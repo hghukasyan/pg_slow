@@ -51,15 +51,10 @@ OUT="$ROOT/dist/pg_slow-${VERSION}.tar.gz"
 export COPYFILE_DISABLE=1
 
 # Deterministic package: git archive (honors .gitattributes export-ignore) | gzip -n.
-# Pin mtime so checksum-only commits (export-ignored dist/) do not change the tarball.
-# Archive the tree OID so packaging is content-addressed for exportable paths.
+# Archive the tree OID and pin entry mtimes so packaging is content-stable.
 TREE=$(git rev-parse "${REV}^{tree}")
-if git archive -h 2>&1 | grep -q -- '--mtime'; then
-  git archive --format=tar --prefix="${PREFIX}/" --mtime='2026-12-10 19:00:00' "$TREE" \
-    | gzip -n > "$OUT"
-else
-  git archive --format=tar --prefix="${PREFIX}/" "$TREE" | gzip -n > "$OUT"
-fi
+git archive --format=tar --prefix="${PREFIX}/" --mtime='2026-12-10 19:00:00' "$TREE" \
+  | gzip -n > "$OUT"
 
 SUM="$ROOT/dist/pg_slow-${VERSION}.tar.gz.sha256"
 (
