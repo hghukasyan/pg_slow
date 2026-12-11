@@ -1,53 +1,31 @@
-# Security model (v1.0.2)
+# Security model (v1.0.3)
 
-## Execution model
+## Boundary (simplified)
 
-- Diagnostic APIs remain **SECURITY INVOKER**.
-- Snapshot lifecycle (`pg_slow_snapshot`, `pg_slow_delete_snapshot`, `pg_slow_prune_snapshots`, `pg_slow_reassign_snapshot_owner`) uses narrowly scoped **SECURITY DEFINER** plus a non-PUBLIC write-gate table.
-- Caller identity under DEFINER uses `current_setting('role')` when `SET ROLE` is active, otherwise `SESSION_USER`.
-- Functions set `search_path FROM CURRENT` (extension schema + `pg_temp` trailing).
-- Extension is **not relocatable** (`relocatable = false`); custom-schema install is supported.
+1. **Snapshot lifecycle** (`pg_slow_snapshot`, delete, prune, reassign) is narrowly scoped **SECURITY DEFINER**.
+2. DEFINER `search_path` is `pg_catalog, <extension schema>, pg_temp` (`pg_temp` last).
+3. **Caller identity** under DEFINER uses `current_setting('role')` when `SET ROLE` is active, else `SESSION_USER`.
+4. **Query text is redacted at capture** to the effective caller’s native visibility, and again on API read.
+5. **No persistent write-gate table.** Direct table mutation is blocked by an owner-write trigger (`CURRENT_USER` must be table owner/superuser) plus FORCE RLS and revoked DML/TRUNCATE for non-owners.
+6. Extension is **not relocatable**.
 
-## Privileges
+## Roles
 
-| Object | Default |
+| Role class | Intended privileges |
 |---|---|
-| Diagnostic functions | `EXECUTE` to `PUBLIC` |
-| Snapshot tables / sequence / write-gate | **no** `PUBLIC` grants |
-| Internal helpers | `EXECUTE` to `PUBLIC` where required for INVOKER nesting |
+| Read-only diagnostic consumer | `EXECUTE` on diagnostic APIs only |
+| Snapshot creator / owner | `EXECUTE` on `pg_slow_snapshot` / delete / prune (PUBLIC by default; may revoke) |
+| Snapshot administrator / extension owner | Table ownership; `pg_slow_reassign_snapshot_owner` |
+| Monitoring (`pg_read_all_stats`) | Broader live + historical query text where native rules allow |
 
-Recommended monitoring grants (EXECUTE-only for snapshots):
-
-```sql
--- Prefer no table DML. Lifecycle APIs are DEFINER + write-gated.
-GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO monitor_role; -- optional
--- Do not grant INSERT/UPDATE/DELETE on snapshot tables.
--- Optional SELECT may expose historical query text; prefer APIs.
-```
-
-Operators upgrading from 1.0.0/1.0.1 docs that granted table DML should:
+Do **not** grant `INSERT`/`UPDATE`/`DELETE`/`TRUNCATE` on snapshot tables to monitoring roles.
 
 ```sql
-REVOKE INSERT, UPDATE, DELETE ON pg_slow_snapshot, pg_slow_snapshot_stmt FROM monitor_role;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON pg_slow_snapshot, pg_slow_snapshot_stmt FROM monitor_role;
 ```
 
-Write-gate + FORCE RLS still block unauthorized mutation even if legacy grants remain.
+## Ownership
 
-## Snapshot ownership
-
-- `created_by_oid` + `ownership_state`:
-  - `VERIFIED` — captured under 1.0.2+; owner OID may manage
-  - `LEGACY_UNVERIFIED` — upgraded rows; only table owner/superuser until `pg_slow_reassign_snapshot_owner`
-- `created_by` is display-only
-- Role recreate with the same name does not inherit VERIFIED ownership of foreign OIDs
-- FORCE RLS on header + stmt tables; stmt policies qualify `pg_slow_snapshot_stmt.snapshot_id`
-
-## Query text
-
-- APIs redact via `pg_slow_visible_query` using **effective role** (SET ROLE aware)
-- Snapshot ownership does not grant query-text visibility
-- Direct `SELECT` on `pg_slow_snapshot_stmt.query` remains a residual risk if that privilege is granted
-
-## Production-safety contract
-
-Read-only diagnostics do not modify application data. Snapshot APIs write only extension-owned snapshot objects through the write-gate.
+- `VERIFIED` + matching `created_by_oid` ⇒ owner may manage
+- `LEGACY_UNVERIFIED` ⇒ table owner/superuser only until `pg_slow_reassign_snapshot_owner`
+- `cluster_system_identifier` recorded at capture; cross-cluster compares are rejected when both sides are known and differ

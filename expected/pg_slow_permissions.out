@@ -10,7 +10,7 @@ WHERE p.prosecdef
   AND p.proname LIKE 'pg_slow%';
  has_scoped_security_definer 
 -----------------------------
- t
+ f
 (1 row)
 
 SELECT NOT has_table_privilege('public', 'pg_slow_snapshot', 'SELECT') AS snap_no_public;

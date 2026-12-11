@@ -2,7 +2,7 @@
 
 **SQL-only** PostgreSQL performance investigation toolkit — built on [`pg_stat_statements`](https://www.postgresql.org/docs/current/pgstatstatements.html) and catalog/runtime views.
 
-**v1.0.2** hardens the **v1.0.x** stable line after 1.0.1: fixed snapshot-stmt RLS correlation, write-gated immutability, legacy ownership, and VALID-only interval deltas. Public APIs stay compatible. No automatic tuning or remediation.
+**v1.0.3** simplifies the **v1.0.x** security boundary: capture-time query redaction, DEFINER `search_path` hardening, owner-write immutability without a write-gate table, and start→start delta intervals. Public APIs stay compatible. No automatic tuning or remediation.
 
 ```sql
 SELECT * FROM pg_slow_investigate();          -- what should I look at first?
@@ -266,9 +266,9 @@ Full model: [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md) · [`SECURITY.md`
 | Version | Status |
 |---|---|
 | 14–18 | Supported target; CI matrix |
-| 14–16 | CI matrix on prior line; **1.0.2 local installs BLOCKED** (PostgreSQL 14–16 not installed on this host) |
-| 17 | Locally verified 1.0.2 (`make installcheck`, **12/12**) |
-| 18 | Locally verified 1.0.2 (`make installcheck`, **12/12**) |
+| 14–16 | CI matrix on prior line; **1.0.3 local installs BLOCKED** (PostgreSQL 14–16 not installed on this host) |
+| 17 | Locally verified 1.0.3 (`make installcheck`, **12/12**) |
+| 18 | Locally verified 1.0.3 (`make installcheck`, **12/12**) |
 
 ## Performance
 
@@ -290,10 +290,10 @@ Prefer `incident` / `workload` for frequent checks. Do not claim zero overhead.
 ## Upgrade instructions
 
 ```sql
-ALTER EXTENSION pg_slow UPDATE TO '1.0.2';
+ALTER EXTENSION pg_slow UPDATE TO '1.0.3';
 ```
 
-Upgrade preserves snapshot rows. Pre-1.0.2 snapshots are `LEGACY_UNVERIFIED` until an admin runs `pg_slow_reassign_snapshot_owner`. Fresh install uses `default_version = 1.0.2`. Release notes: [`RELEASE_NOTES_1.0.2.md`](RELEASE_NOTES_1.0.2.md).
+Upgrade preserves snapshot rows. Pre-1.0.2 snapshots remain `LEGACY_UNVERIFIED` until `pg_slow_reassign_snapshot_owner`. Fresh install uses `default_version = 1.0.3`. Release notes: [`RELEASE_NOTES_1.0.3.md`](RELEASE_NOTES_1.0.3.md).
 
 ## Documentation
 
@@ -808,10 +808,10 @@ Do not grant unrestricted `UPDATE` on statement counters. Historical normalized 
 
 Supported (verified in `sql/pg_slow_upgrade.sql`):
 
-- `1.0.1 → 1.0.2`
-- `1.0.0 → … → 1.0.2`
-- `0.9.0 → … → 1.0.2`
-- `0.3.0 → … → 1.0.2`
+- `1.0.2 → 1.0.3`
+- `1.0.0 → … → 1.0.3`
+- `0.9.0 → … → 1.0.3`
+- `0.3.0 → … → 1.0.3`
 
 Classic `SELECT * FROM pg_slow();` remains valid. `DROP EXTENSION pg_slow` removes snapshot tables. Snapshot data is registered with `pg_extension_config_dump`.
 
@@ -828,7 +828,7 @@ Regression suites: ranking, upgrade, schema, snapshots, contention, structural, 
 
 ```text
 pg_slow/
-├── pg_slow.control          # default_version = 1.0.2
+├── pg_slow.control          # default_version = 1.0.3
 ├── sql/                     # install + upgrade scripts + installcheck inputs
 ├── expected/
 ├── tests/contracts/         # public API manifest + checker

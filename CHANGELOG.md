@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] — 2026-12-10
+
+### Security
+
+- **P0-001:** Redact query text at snapshot capture to the effective caller (no DEFINER plaintext persistence)
+- **P0-002 / P0-004:** Revoke residual non-owner table DML/TRUNCATE; owner-write trigger blocks legacy grants
+- **P0-003:** DEFINER `search_path` fixed to `pg_catalog, <extschema>, pg_temp`
+- **P1-001:** Remove persistent write-gate table
+
+### Fixed
+
+- **P1-002:** Delta interval uses capture-start → capture-start
+- **P1-003:** Shared `stats_since` can remain VALID despite unrelated dealloc growth
+- **P1-004:** Unknown `capture_consistent` treated as uncertain
+- **P1-005:** `cluster_system_identifier` provenance on snapshots
+
+### Upgrade
+
+- `sql/pg_slow--1.0.2--1.0.3.sql`
+
 ## [1.0.2] — 2026-12-10
 
 ### Security

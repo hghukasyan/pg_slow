@@ -53,14 +53,11 @@
       "pg_slow_snapshot(text,text)",
       "pg_slow_delete_snapshot(text)",
       "pg_slow_prune_snapshots(integer,boolean)",
-      "pg_slow_reassign_snapshot_owner(text,name)",
-      "pg_slow_write_gate_open()",
-      "pg_slow_write_gate_close()",
-      "pg_slow_write_gate_is_open()"
+      "pg_slow_reassign_snapshot_owner(text,name)"
     ],
-    "search_path_policy": "SET search_path FROM CURRENT on extension functions",
+    "search_path_policy": "DEFINER: pg_catalog, <extschema>, pg_temp",
     "snapshot_tables_public_grants": "none",
-    "historical_query_text": "redacted via pg_slow_visible_query using effective role; ownership does not grant text visibility",
+    "historical_query_text": "redacted at capture and again on read using effective-role visibility",
     "snapshot_delete_policy": "VERIFIED owner OID, table owner, or superuser; LEGACY_UNVERIFIED admin-only until reassigned"
   },
   "functions": [
@@ -2939,6 +2936,21 @@
       "result_columns": null
     },
     {
+      "function_name": "pg_slow_require_owner_write",
+      "identity_args": "",
+      "full_args": "",
+      "result": "trigger",
+      "volatility": "VOLATILE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "1.0.3",
+      "result_columns": null
+    },
+    {
       "function_name": "pg_slow_resolve_snapshot",
       "identity_args": "snapshot_ref text",
       "full_args": "snapshot_ref text",
@@ -3169,21 +3181,6 @@
       "security_mode": "SECURITY INVOKER",
       "deprecation": null,
       "introduced_version": "1.0.1",
-      "result_columns": null
-    },
-    {
-      "function_name": "pg_slow_snapshot_write_guard",
-      "identity_args": "",
-      "full_args": "",
-      "result": "trigger",
-      "volatility": "VOLATILE",
-      "parallel_safety": "PARALLEL UNSAFE",
-      "security_definer": false,
-      "is_strict": false,
-      "api_class": "internal",
-      "security_mode": "SECURITY INVOKER",
-      "deprecation": null,
-      "introduced_version": "1.0.2",
       "result_columns": null
     },
     {
@@ -4240,51 +4237,6 @@
           "type": "text"
         }
       ]
-    },
-    {
-      "function_name": "pg_slow_write_gate_close",
-      "identity_args": "",
-      "full_args": "",
-      "result": "void",
-      "volatility": "VOLATILE",
-      "parallel_safety": "PARALLEL UNSAFE",
-      "security_definer": true,
-      "is_strict": false,
-      "api_class": "internal",
-      "security_mode": "SECURITY DEFINER",
-      "deprecation": null,
-      "introduced_version": "1.0.2",
-      "result_columns": null
-    },
-    {
-      "function_name": "pg_slow_write_gate_is_open",
-      "identity_args": "",
-      "full_args": "",
-      "result": "boolean",
-      "volatility": "STABLE",
-      "parallel_safety": "PARALLEL SAFE",
-      "security_definer": false,
-      "is_strict": false,
-      "api_class": "internal",
-      "security_mode": "SECURITY INVOKER",
-      "deprecation": null,
-      "introduced_version": "1.0.2",
-      "result_columns": null
-    },
-    {
-      "function_name": "pg_slow_write_gate_open",
-      "identity_args": "",
-      "full_args": "",
-      "result": "void",
-      "volatility": "VOLATILE",
-      "parallel_safety": "PARALLEL UNSAFE",
-      "security_definer": true,
-      "is_strict": false,
-      "api_class": "internal",
-      "security_mode": "SECURITY DEFINER",
-      "deprecation": null,
-      "introduced_version": "1.0.2",
-      "result_columns": null
     }
   ]
 }

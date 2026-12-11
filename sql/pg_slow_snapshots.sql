@@ -39,7 +39,6 @@ SELECT pg_slow_delete_snapshot('empty_snap') > 0 AS deleted_empty;
 -- ---------------------------------------------------------------------------
 -- Synthetic fixtures
 -- ---------------------------------------------------------------------------
-SELECT pg_slow_write_gate_open();
 INSERT INTO pg_slow_snapshot (
     snapshot_id, snapshot_name, captured_at_start, captured_at_end,
     scope, dbid, datname, stats_reset, dealloc, entry_count, created_by,
@@ -196,7 +195,6 @@ SELECT queryid, status
 FROM pg_slow_delta('d_start', 'd_end', 10)
 ORDER BY queryid;
 
-SELECT pg_slow_write_gate_close();
 
 \set VERBOSITY terse
 SELECT count(*) FROM pg_slow_delta('b_end', 'b_start', 5);

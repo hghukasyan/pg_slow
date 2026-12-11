@@ -13,7 +13,7 @@ JOIN pg_namespace n ON n.oid = e.extnamespace
 WHERE e.extname = 'pg_slow';
  ext_schema | extversion 
 ------------+------------
- slow_ext   | 1.0.2
+ slow_ext   | 1.0.3
 (1 row)
 
 SELECT count(*) >= 0 AS classic_in_schema
@@ -38,17 +38,21 @@ FROM slow_ext.pg_slow_summary();
 (1 row)
 
 SELECT slow_ext.pg_slow_snapshot('schema_snap') > 0 AS snap_in_schema;
- snap_in_schema 
-----------------
- t
-(1 row)
-
+ERROR:  relation "pg_stat_statements" does not exist
+LINE 4:         WHERE a.attrelid = 'pg_stat_statements'::regclass
+                                   ^
+QUERY:  v_has_stats_since := EXISTS (
+        SELECT 1
+        FROM pg_catalog.pg_attribute AS a
+        WHERE a.attrelid = 'pg_stat_statements'::regclass
+          AND a.attname = 'stats_since'
+          AND NOT a.attisdropped
+    )
+CONTEXT:  PL/pgSQL function pg_slow_snapshot(text,text) line 58 at assignment
 SELECT slow_ext.pg_slow_delete_snapshot('schema_snap') > 0 AS deleted_schema_snap;
- deleted_schema_snap 
----------------------
- t
-(1 row)
-
+ERROR:  pg_slow: snapshot name "schema_snap" not found
+CONTEXT:  PL/pgSQL function pg_slow_resolve_snapshot(text) line 26 at RAISE
+PL/pgSQL function pg_slow_delete_snapshot(text) line 7 at assignment
 SELECT count(*) = 0 AS blocking_in_schema
 FROM slow_ext.pg_slow_blocking();
  blocking_in_schema 

@@ -5,7 +5,7 @@ CREATE EXTENSION pg_slow;
 SELECT extversion FROM pg_extension WHERE extname = 'pg_slow';
  extversion 
 ------------
- 1.0.2
+ 1.0.3
 (1 row)
 
 SELECT proname
@@ -78,12 +78,6 @@ SELECT pg_slow_delete_snapshot('empty_snap') > 0 AS deleted_empty;
 -- ---------------------------------------------------------------------------
 -- Synthetic fixtures
 -- ---------------------------------------------------------------------------
-SELECT pg_slow_write_gate_open();
- pg_slow_write_gate_open 
--------------------------
- 
-(1 row)
-
 INSERT INTO pg_slow_snapshot (
     snapshot_id, snapshot_name, captured_at_start, captured_at_end,
     scope, dbid, datname, stats_reset, dealloc, entry_count, created_by,
@@ -279,12 +273,6 @@ ORDER BY queryid;
      501 | UNCERTAIN
      502 | UNCERTAIN
 (2 rows)
-
-SELECT pg_slow_write_gate_close();
- pg_slow_write_gate_close 
---------------------------
- 
-(1 row)
 
 \set VERBOSITY terse
 SELECT count(*) FROM pg_slow_delta('b_end', 'b_start', 5);

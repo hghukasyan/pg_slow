@@ -1,9 +1,9 @@
--- Adversarial / correctness tests for 1.0.2 (P0-001..004, P1 continuity)
+-- Adversarial / correctness tests for 1.0.3 security boundary + capture redaction
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 DROP EXTENSION IF EXISTS pg_slow CASCADE;
 CREATE EXTENSION pg_slow;
 
-SELECT extversion = '1.0.2' AS is_102 FROM pg_extension WHERE extname = 'pg_slow';
+SELECT extversion = '1.0.3' AS is_103 FROM pg_extension WHERE extname = 'pg_slow';
 
 -- P1-004: non-relocatable
 SELECT NOT e.extrelocatable AS not_relocatable
@@ -29,7 +29,7 @@ BEGIN
 END $$;
 
 SET client_min_messages = warning;
--- Legacy-style grants (INSERT/UPDATE/DELETE) — write-gate must still block abuse
+-- Legacy-style grants (INSERT/UPDATE/DELETE) — owner-write trigger + revoked DML must still block abuse
 GRANT SELECT, INSERT, UPDATE, DELETE ON pg_slow_snapshot TO pslow_fix_a, pslow_fix_b, pslow_fix_c;
 GRANT SELECT, INSERT, UPDATE, DELETE ON pg_slow_snapshot_stmt TO pslow_fix_a, pslow_fix_b, pslow_fix_c;
 GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO pslow_fix_a, pslow_fix_b, pslow_fix_c;
@@ -204,11 +204,9 @@ RESET ROLE;
 -- Force LEGACY_UNVERIFIED as table owner (simulates upgraded unverified rows)
 BEGIN;
 SELECT set_config('pg_slow.reassign', '1', true);
-SELECT pg_slow_write_gate_open();
 UPDATE pg_slow_snapshot
 SET ownership_state = 'LEGACY_UNVERIFIED'
 WHERE snapshot_name = 'fix_orphan';
-SELECT pg_slow_write_gate_close();
 COMMIT;
 SELECT ownership_state = 'LEGACY_UNVERIFIED' AS orphan_marked_legacy
 FROM pg_slow_snapshot WHERE snapshot_name = 'fix_orphan';
@@ -249,7 +247,6 @@ RESET ROLE;
 DROP TABLE pg_slow_fix003_old_oid;
 
 -- P1-003 / planning / dealloc fixtures (table owner + write gate)
-SELECT pg_slow_write_gate_open();
 INSERT INTO pg_slow_snapshot (
     snapshot_id, snapshot_name, captured_at_start, captured_at_end, scope,
     dbid, datname, stats_reset, dealloc, entry_count,
@@ -274,7 +271,6 @@ INSERT INTO pg_slow_snapshot_stmt (
      424242, true, 'SELECT 1', 10, 100, 20, 5, 10, 0,0,0,0,0,0,0,0, now() - interval '1 day'),
     (900002, (SELECT oid FROM pg_database WHERE datname = current_database()), pg_slow_effective_role_oid(),
      424242, true, 'SELECT 1', 25, 250, 50, 12, 25, 0,0,0,0,0,0,0,0, now() - interval '1 day');
-SELECT pg_slow_write_gate_close();
 
 SELECT status = 'UNCERTAIN' AS fix_dealloc_uncertain,
        delta_calls IS NULL AS uncertain_delta_nulled,
@@ -282,9 +278,7 @@ SELECT status = 'UNCERTAIN' AS fix_dealloc_uncertain,
 FROM pg_slow_delta('fix_c_start', 'fix_c_end', 10)
 WHERE queryid = 424242;
 
-SELECT pg_slow_write_gate_open();
 UPDATE pg_slow_snapshot SET dealloc = 1 WHERE snapshot_id = 900002;
-SELECT pg_slow_write_gate_close();
 
 SELECT status = 'VALID' AS plan_valid,
        round(interval_mean_plan_time_ms::numeric, 6) = round((30.0/7.0)::numeric, 6) AS plan_per_plans,
@@ -294,11 +288,9 @@ FROM pg_slow_delta('fix_c_start', 'fix_c_end', 10)
 WHERE queryid = 424242;
 
 -- P1-001: stats_since increase ⇒ COUNTER_RESET with nulled deltas
-SELECT pg_slow_write_gate_open();
 UPDATE pg_slow_snapshot_stmt
 SET stats_since = now(), calls = 40, total_exec_time = 400, total_plan_time = 80, plans = 20, rows = 40
 WHERE snapshot_id = 900002 AND queryid = 424242;
-SELECT pg_slow_write_gate_close();
 
 SELECT status = 'COUNTER_RESET' AS stats_since_reset,
        delta_calls IS NULL AS reset_delta_nulled
@@ -307,5 +299,101 @@ WHERE queryid = 424242;
 
 SELECT pg_slow_delete_snapshot('fix_c_start') > 0
    AND pg_slow_delete_snapshot('fix_c_end') > 0 AS fixtures_cleaned;
+
+
+-- ===========================================================================
+-- 1.0.3 P0-001: privileged capture must not persist restricted query text
+-- ===========================================================================
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'pslow_fix_app') THEN
+        CREATE ROLE pslow_fix_app LOGIN;
+    END IF;
+END $$;
+GRANT CREATE ON SCHEMA public TO pslow_fix_app;
+SET ROLE pslow_fix_app;
+CREATE TABLE IF NOT EXISTS pslow_app_secret(id int PRIMARY KEY, secret text);
+INSERT INTO pslow_app_secret VALUES (1, 'TOP_SECRET_PAYLOAD_XYZ') ON CONFLICT DO NOTHING;
+SELECT secret FROM pslow_app_secret WHERE id = 1;
+SELECT secret FROM pslow_app_secret WHERE id = 1;
+SELECT secret FROM pslow_app_secret WHERE id = 1;
+RESET ROLE;
+
+SET ROLE pslow_fix_b;
+SELECT pg_slow_snapshot('cap_redact') > 0 AS consumer_captured;
+SELECT count(*) FILTER (
+         WHERE userid = (SELECT oid FROM pg_roles WHERE rolname='pslow_fix_app')
+           AND query ILIKE '%pslow_app_secret%'
+       ) = 0 AS no_plaintext_persisted
+FROM pg_slow_snapshot_stmt
+WHERE snapshot_id = (SELECT snapshot_id FROM pg_slow_snapshot WHERE snapshot_name='cap_redact');
+SELECT count(*) FILTER (
+         WHERE userid = (SELECT oid FROM pg_roles WHERE rolname='pslow_fix_app')
+       ) > 0 AS app_rows_present_redacted
+FROM pg_slow_snapshot_stmt
+WHERE snapshot_id = (SELECT snapshot_id FROM pg_slow_snapshot WHERE snapshot_name='cap_redact');
+SELECT pg_slow_delete_snapshot('cap_redact') > 0 AS cap_cleaned;
+RESET ROLE;
+
+-- TRUNCATE denied for monitoring-style grants
+SET ROLE pslow_fix_b;
+DO $$
+BEGIN
+    BEGIN
+        EXECUTE 'TRUNCATE pg_slow_snapshot_stmt';
+        RAISE EXCEPTION 'truncate should fail';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    WHEN OTHERS THEN IF SQLSTATE = '42501' THEN NULL; ELSE RAISE; END IF;
+    END;
+END $$;
+SELECT 'truncate_blocked' AS p0004_trunc;
+RESET ROLE;
+
+-- DEFINER search_path has pg_catalog first and pg_temp last
+SELECT bool_and(proconfig::text LIKE '%pg_catalog%' AND proconfig::text LIKE '%pg_temp%') AS definer_search_path_ok
+FROM pg_proc p
+JOIN pg_extension e ON e.extname='pg_slow' AND p.pronamespace=e.extnamespace
+WHERE p.prosecdef AND p.proname LIKE 'pg_slow%';
+
+-- Temp function shadowing attempt against effective helpers
+SET ROLE pslow_fix_b;
+CREATE TEMP TABLE pg_slow_snapshot (snapshot_id bigint);
+DO $$
+BEGIN
+    PERFORM pg_slow_snapshot('shadow_test');
+EXCEPTION WHEN OTHERS THEN
+    RAISE NOTICE 'shadow_capture=%', SQLERRM;
+END $$;
+DROP TABLE pg_slow_snapshot;
+-- If capture succeeded despite temp shadow, delete
+SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_extension e ON e.extnamespace=n.oid AND e.extname='pg_slow' WHERE c.relname='pg_slow_snapshot')
+ THEN (SELECT count(*) >= 0 FROM pg_slow_snapshots()) ELSE true END AS shadow_did_not_break_catalog;
+RESET ROLE;
+DELETE FROM pg_slow_snapshot WHERE snapshot_name = 'shadow_test';
+
+-- Self-comparison / zero-duration rates
+SELECT pg_slow_snapshot('self_a') > 0 AS self_a;
+SELECT bool_and(interval_seconds = 0) AS self_zero_interval,
+       bool_and(calls_per_sec IS NULL) AS self_no_rates
+FROM pg_slow_delta('self_a', 'self_a', 5);
+SELECT pg_slow_delete_snapshot('self_a') > 0 AS self_cleaned;
+
+-- Write-gate table gone
+SELECT count(*) = 0 AS write_gate_removed
+FROM pg_catalog.pg_class c
+JOIN pg_namespace n ON n.oid = c.relnamespace
+JOIN pg_extension e ON e.extname = 'pg_slow' AND e.extnamespace = n.oid
+WHERE c.relname = 'pg_slow_internal_write_gate';
+
+-- Concurrent captures (same session sequential stand-in + advisory locks)
+SELECT pg_slow_snapshot('c1') > 0 AND pg_slow_snapshot('c2') > 0 AS concurrent_ok;
+SELECT pg_slow_delete_snapshot('c1') > 0 AND pg_slow_delete_snapshot('c2') > 0 AS concurrent_cleaned;
+
+-- cluster id present on new captures
+SELECT pg_slow_snapshot('sysid_check') > 0 AS sysid_cap;
+SELECT cluster_system_identifier IS NOT NULL AS has_sysid
+FROM pg_slow_snapshot WHERE snapshot_name = 'sysid_check';
+SELECT pg_slow_delete_snapshot('sysid_check') > 0 AS sysid_cleaned;
+
 
 DROP EXTENSION pg_slow;
