@@ -8,7 +8,7 @@ FROM pg_extension
 WHERE extname = 'pg_slow';
  extname | extversion 
 ---------+------------
- pg_slow | 0.9.0
+ pg_slow | 1.0.0
 (1 row)
 
 -- Function shapes

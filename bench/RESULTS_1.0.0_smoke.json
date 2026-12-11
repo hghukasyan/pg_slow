@@ -1,0 +1,22 @@
+{
+  "extension_version": "1.0.0",
+  "postgres": "17.11",
+  "method": "plpgsql clock_timestamp loops n=40",
+  "csv": "bench/RESULTS_1.0.0_smoke.csv",
+  "apis": {
+    "pg_slow_report": {
+      "median_ms": 3.945,
+      "p95_ms": 5.375,
+      "n": 40
+    },
+    "pg_slow_investigate": {
+      "median_ms": 3.786,
+      "p95_ms": 4.495,
+      "n": 40
+    }
+  },
+  "notes": [
+    "Post version-bump smoke on fresh 1.0.0 install",
+    "No catastrophic regression vs 0.8/0.9"
+  ]
+}

@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] — 2026-12-10
+
+### Stable
+
+- First stable release. Public SQL API and JSON report `schema_version` **1.0** are frozen for 1.x compatibility.
+- No new major diagnostic capabilities vs 0.9.0 RC.
+- Upgrade path `0.9.0 → 1.0.0` is a no-op migration preserving snapshots and APIs.
+- Certification: independent correctness fixtures, JSON schema checks, expanded permission tests, CI contract checks on PostgreSQL 17.
+- Verified `make installcheck` on PostgreSQL 17 and 18 locally; PostgreSQL 14–18 CI matrix green for the 0.9.0 predecessor revision with successor packaging verified locally.
+
+### Documentation
+
+- `RELEASE_NOTES_1.0.0.md`, `docs/DEPLOYMENT.md`, `docs/MAINTAINER.md`, `docs/FUTURE.md`, `docs/RELEASE_GATE_1.0.0.md`
+- Launch drafts under `docs/launch/`
+
 ## [0.9.0] — 2026-12-10
 
 ### Security

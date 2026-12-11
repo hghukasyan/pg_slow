@@ -51,6 +51,16 @@ jobs:
         run: |
           make installcheck PGHOST="$PGDATA" PGPORT=55432 PG_CONFIG="/usr/lib/postgresql/${{ matrix.pg }}/bin/pg_config"
 
+      - name: API contract and JSON schema checks
+        if: matrix.pg == '17'
+        run: |
+          export PGHOST="$PGDATA" PGPORT=55432 PGDATABASE=contrib_regression
+          psql -v ON_ERROR_STOP=1 -c "DROP EXTENSION IF EXISTS pg_slow CASCADE; CREATE EXTENSION pg_slow;"
+          python3 tests/contracts/check_public_api.py
+          python3 tests/contracts/check_report_schema.py
+          psql -v ON_ERROR_STOP=1 -f tests/independent_correctness.sql
+          psql -v ON_ERROR_STOP=1 -f tests/external_validation.sql
+
       - name: Show regression diffs on failure
         if: failure()
         run: |
@@ -65,4 +75,5 @@ jobs:
           cat results/pg_slow_investigate.out 2>/dev/null || true
           cat results/pg_slow_perf.out 2>/dev/null || true
           cat results/pg_slow_security.out 2>/dev/null || true
+          cat results/pg_slow_permissions.out 2>/dev/null || true
           cat "$PGDATA/logfile" 2>/dev/null || true

@@ -1,4 +1,4 @@
--- Performance / correctness smoke for pg_slow 0.9.0
+-- Performance / correctness smoke for pg_slow 1.0.0
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 NOTICE:  extension "pg_stat_statements" already exists, skipping
 CREATE EXTENSION IF NOT EXISTS pg_slow;
@@ -6,7 +6,7 @@ NOTICE:  extension "pg_slow" already exists, skipping
 SELECT extversion FROM pg_extension WHERE extname = 'pg_slow';
  extversion 
 ------------
- 0.9.0
+ 1.0.0
 (1 row)
 
 -- Modes remain callable

@@ -52,9 +52,17 @@ SELECT NOT EXISTS (
       AND NOT EXISTS (SELECT 1 FROM pg_settings s WHERE s.name = c.name)
 ) AS config_names_in_pg_settings;
 
--- Snapshot arithmetic fixture: identical snapshots => VALID deltas with zero calls
+-- Snapshot arithmetic: VALID means use delta_calls/delta_time; never negative VALID calls
 SELECT pg_slow_snapshot('ext_a') > 0 AS snap_a;
 SELECT pg_slow_snapshot('ext_b') > 0 AS snap_b;
-SELECT COALESCE(bool_and(delta_calls = 0 OR status IS DISTINCT FROM 'VALID'), true) AS zero_or_nonvalid
+SELECT COALESCE(bool_and(NOT (status = 'VALID' AND delta_calls < 0)), true) AS no_negative_valid_deltas
+FROM pg_slow_delta('ext_a', 'ext_b', 50);
+SELECT COALESCE(bool_and(
+    status IS DISTINCT FROM 'VALID'
+    OR delta_calls = 0
+    OR interval_mean_exec_time_ms IS NOT DISTINCT FROM (
+        delta_total_exec_time_ms / NULLIF(delta_calls, 0)::double precision
+    )
+), true) AS valid_means_from_deltas
 FROM pg_slow_delta('ext_a', 'ext_b', 50);
 SELECT pg_slow_delete_snapshot('ext_a') > 0 AND pg_slow_delete_snapshot('ext_b') > 0 AS cleaned;

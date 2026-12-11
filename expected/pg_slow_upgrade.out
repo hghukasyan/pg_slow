@@ -1,7 +1,7 @@
--- Upgrade path through 0.9.0
+-- Upgrade path through 1.0.0
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 NOTICE:  extension "pg_stat_statements" already exists, skipping
--- Path A: 0.4.0 -> ... -> 0.9.0
+-- Path A: 0.4.0 -> ... -> 1.0.0
 CREATE EXTENSION pg_slow VERSION '0.4.0';
 SELECT extversion AS v040 FROM pg_extension WHERE extname = 'pg_slow';
  v040  
@@ -9,7 +9,7 @@ SELECT extversion AS v040 FROM pg_extension WHERE extname = 'pg_slow';
  0.4.0
 (1 row)
 
-SELECT pg_slow_snapshot('up_090') > 0 AS snap_040;
+SELECT pg_slow_snapshot('up_100') > 0 AS snap_040;
  snap_040 
 ----------
  t
@@ -74,6 +74,13 @@ SELECT extversion AS v090 FROM pg_extension WHERE extname = 'pg_slow';
  0.9.0
 (1 row)
 
+ALTER EXTENSION pg_slow UPDATE TO '1.0.0';
+SELECT extversion AS v100 FROM pg_extension WHERE extname = 'pg_slow';
+ v100  
+-------
+ 1.0.0
+(1 row)
+
 SELECT pg_slow_report() ? 'schema_version' AS report_ok;
  report_ok 
 -----------
@@ -92,32 +99,32 @@ SELECT pg_slow_can_manage_snapshot(current_user) AS can_manage_self;
  t
 (1 row)
 
-SELECT pg_slow_delete_snapshot('up_090') > 0 AS snap_deleted;
+SELECT pg_slow_delete_snapshot('up_100') > 0 AS snap_deleted;
  snap_deleted 
 --------------
  t
 (1 row)
 
 DROP EXTENSION pg_slow;
--- Path B: fresh 0.8.0 -> 0.9.0
-CREATE EXTENSION pg_slow VERSION '0.8.0';
-SELECT extversion AS v080_fresh FROM pg_extension WHERE extname = 'pg_slow';
- v080_fresh 
+-- Path B: fresh 0.9.0 -> 1.0.0
+CREATE EXTENSION pg_slow VERSION '0.9.0';
+SELECT extversion AS v090_fresh FROM pg_extension WHERE extname = 'pg_slow';
+ v090_fresh 
 ------------
- 0.8.0
+ 0.9.0
 (1 row)
 
-SELECT pg_slow_snapshot('pre_090') > 0 AS snap_pre;
+SELECT pg_slow_snapshot('pre_100') > 0 AS snap_pre;
  snap_pre 
 ----------
  t
 (1 row)
 
-ALTER EXTENSION pg_slow UPDATE TO '0.9.0';
-SELECT extversion AS v090_from_080 FROM pg_extension WHERE extname = 'pg_slow';
- v090_from_080 
+ALTER EXTENSION pg_slow UPDATE TO '1.0.0';
+SELECT extversion AS v100_from_090 FROM pg_extension WHERE extname = 'pg_slow';
+ v100_from_090 
 ---------------
- 0.9.0
+ 1.0.0
 (1 row)
 
 SELECT snapshot_count >= 1 AS snap_intact FROM pg_slow_storage();
@@ -132,7 +139,7 @@ SELECT count(*) >= 0 AS full_ok FROM pg_slow_investigate(mode := 'full', result_
  t
 (1 row)
 
-SELECT pg_slow_delete_snapshot('pre_090') > 0 AS deleted_pre;
+SELECT pg_slow_delete_snapshot('pre_100') > 0 AS deleted_pre;
  deleted_pre 
 -------------
  t
@@ -147,10 +154,11 @@ ALTER EXTENSION pg_slow UPDATE TO '0.6.0';
 ALTER EXTENSION pg_slow UPDATE TO '0.7.0';
 ALTER EXTENSION pg_slow UPDATE TO '0.8.0';
 ALTER EXTENSION pg_slow UPDATE TO '0.9.0';
-SELECT extversion AS v090_from_030 FROM pg_extension WHERE extname = 'pg_slow';
- v090_from_030 
+ALTER EXTENSION pg_slow UPDATE TO '1.0.0';
+SELECT extversion AS v100_from_030 FROM pg_extension WHERE extname = 'pg_slow';
+ v100_from_030 
 ---------------
- 0.9.0
+ 1.0.0
 (1 row)
 
 SELECT count(*) >= 0 AS classic_ok FROM pg_slow(5,1);

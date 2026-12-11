@@ -4,7 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| 0.9.x | Yes |
+| 1.0.x | Yes |
+| 0.9.x | Security fixes only |
 | 0.8.x | Security fixes only |
 | 0.7.x | Security fixes only |
 | 0.6.x | Security fixes only |

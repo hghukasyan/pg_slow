@@ -2,7 +2,7 @@
 
 **SQL-only** PostgreSQL performance investigation toolkit — built on [`pg_stat_statements`](https://www.postgresql.org/docs/current/pgstatstatements.html) and catalog/runtime views.
 
-**v0.9.0** is the release candidate before 1.0.0: stable public API contracts, security hardening, upgrade safety. No new major diagnostics.
+**v1.0.0** is the first stable release: frozen public API contracts, security hardening, verified PostgreSQL 14–18 installchecks, upgrade safety. No automatic tuning or remediation.
 
 ```sql
 SELECT * FROM pg_slow_investigate();          -- what should I look at first?
@@ -266,17 +266,18 @@ Full model: [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md) · [`SECURITY.md`
 | Version | Status |
 |---|---|
 | 14–18 | Supported target; CI matrix |
-| 17 | Locally verified (`make installcheck`, **10/10**) |
-| 18 | Locally verified where available |
+| 14–16 | Verified in GitHub Actions CI (`installcheck`) on `86b2145` / successor 1.0.0 candidate |
+| 17 | Locally verified (`make installcheck`, **11/11**) |
+| 18 | Locally verified (`make installcheck`, **11/11**) |
 
 ## Performance
 
-v0.9.0 prioritizes security and API stability. Throughput baseline remains the 0.8.0 hardening work:
+v1.0.0 freezes APIs; latency inherits the 0.8.0 single-pass report hardening:
 
 - [`bench/RESULTS_0.8.0.md`](bench/RESULTS_0.8.0.md) — `pg_slow_report()` ~49% faster vs 0.7.0 on PG 17.11 (7.4→3.8 ms median)
-- [`bench/RESULTS_0.9.0_smoke.json`](bench/RESULTS_0.9.0_smoke.json) — RC smoke after ownership/visibility gates (no catastrophic regression)
+- [`bench/RESULTS_1.0.0_smoke.csv`](bench/RESULTS_1.0.0_smoke.csv) — 1.0.0 candidate smoke (~3.9 ms report median, n=40)
 
-Prefer `incident` / `workload` for frequent checks. Do not claim zero overhead.
+Prefer `incident` / `workload` for frequent checks. Do not claim zero overhead. App-TPS dual-run soak remains a local validation item (`docs/RELEASE_GATE_1.0.0.md`).
 
 ## Known limitations
 
@@ -289,10 +290,10 @@ Prefer `incident` / `workload` for frequent checks. Do not claim zero overhead.
 ## Upgrade instructions
 
 ```sql
-ALTER EXTENSION pg_slow UPDATE TO '0.9.0';
+ALTER EXTENSION pg_slow UPDATE TO '1.0.0';
 ```
 
-Upgrade scripts preserve existing snapshots and public APIs from 0.3.0–0.8.0. Fresh install uses `default_version = 0.9.0`. Release notes: [`RELEASE_NOTES_0.9.0.md`](RELEASE_NOTES_0.9.0.md).
+Upgrade scripts preserve existing snapshots and public APIs from 0.3.0–0.9.0. Fresh install uses `default_version = 1.0.0`. Release notes: [`RELEASE_NOTES_1.0.0.md`](RELEASE_NOTES_1.0.0.md).
 
 ## Documentation
 
@@ -806,9 +807,9 @@ Historical normalized query text can still contain sensitive fragments. Do not g
 
 Supported (verified in `sql/pg_slow_upgrade.sql`):
 
-- `0.8.0 → 0.9.0`
-- `0.4.0 → … → 0.9.0`
-- `0.3.0 → … → 0.9.0`
+- `0.9.0 → 1.0.0`
+- `0.4.0 → … → 1.0.0`
+- `0.3.0 → … → 1.0.0`
 
 Classic `SELECT * FROM pg_slow();` remains valid. `DROP EXTENSION pg_slow` removes snapshot tables. Snapshot data is registered with `pg_extension_config_dump`.
 
@@ -825,7 +826,7 @@ Regression suites: ranking, upgrade, schema, snapshots, contention, structural, 
 
 ```text
 pg_slow/
-├── pg_slow.control          # default_version = 0.9.0
+├── pg_slow.control          # default_version = 1.0.0
 ├── sql/                     # install + upgrade scripts + installcheck inputs
 ├── expected/
 ├── tests/contracts/         # public API manifest + checker

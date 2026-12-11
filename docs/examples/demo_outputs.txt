@@ -1,0 +1,36 @@
+DROP EXTENSION
+CREATE EXTENSION
+=== Scenario A: ranking ===
+                            query                             | calls | total_ms | impact_score 
+--------------------------------------------------------------+-------+----------+--------------
+ SELECT pg_slow_report(mode => $1, result_limit => $2)        |     5 |   228.19 | HIGH
+ SELECT count(*) >= $1 AS incident_ok FROM pg_slow_investigat |     8 |   199.83 | MEDIUM
+ SELECT count(*) >= $1 AS full_ok FROM pg_slow_investigate(mo |     2 |   153.83 | MEDIUM
+ SELECT COALESCE((                                           +|     1 |    90.14 | MEDIUM
+     SELECT bool_or(finding_id = $1                          +|       |          | 
+                                                              |       |          | 
+ SELECT overall_status IN (                                  +|     1 |    80.64 | MEDIUM
+   $1,                                                       +|       |          | 
+   $2,                                                       +|       |          | 
+   $3                                                        +|       |          | 
+ ) AS summary_sta                                             |       |          | 
+(5 rows)
+
+=== Scenario C: incident investigate ===
+           finding_id           | investigation_priority |             title              | observation_status 
+--------------------------------+------------------------+--------------------------------+--------------------
+ NO_SIGNIFICANT_SIGNAL_OBSERVED | INFO                   | No significant signal observed | DIRECTLY_OBSERVED
+(1 row)
+
+=== Scenario F: report summary ===
+                                                                                                                                                                                  summary                                                                                                                                                                                   
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"high_findings": 0, "info_findings": 1, "overall_status": "NO_SIGNIFICANT_SIGNAL_OBSERVED", "medium_findings": 0, "critical_findings": 0, "truncation_status": "NOT_TRUNCATED", "principal_findings": 1, "incomplete_observations": 0, "unsupported_observations": 0, "top_investigation_category": "NO_SIGNIFICANT_SIGNAL_OBSERVED", "suppressed_duplicate_findings": 0}
+(1 row)
+
+=== Scenario E: config summary ===
+         overall_status         
+--------------------------------
+ NO_SIGNIFICANT_SIGNAL_OBSERVED
+(1 row)
+
