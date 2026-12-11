@@ -14,6 +14,8 @@ Thanks for helping. `pg_slow` stays intentionally small: a read-only SQL utility
 - Snapshot tables must not grant PUBLIC read access to historical query text.
 - Prefer `SECURITY INVOKER` over `SECURITY DEFINER` for snapshot APIs.
 - Keep `sql/pg_slow--0.3.0-additions.sql` in sync when changing snapshot features; regenerate `0.3.0` and `0.2.0--0.3.0` scripts.
+- Update `tests/contracts/public-api.json` when changing public signatures; run `tests/contracts/check_public_api.py`.
+- Do not expand the public API in patch/RC releases unless required for a release blocker.
 
 ## Development setup
 

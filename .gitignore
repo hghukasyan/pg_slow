@@ -12,3 +12,6 @@ regression.diffs
 regression.out
 log/
 .DS_Store
+__pycache__/
+*.pyc
+

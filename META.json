@@ -1,8 +1,8 @@
 {
    "name": "pg_slow",
-   "abstract": "PostgreSQL performance diagnostics with workload snapshots",
-   "description": "SQL-only toolkit that ranks statements, diagnoses workload signals, captures manual snapshots, and detects interval regressions using pg_stat_statements.",
-   "version": "0.3.0",
+   "abstract": "PostgreSQL performance investigation and diagnostics toolkit",
+   "description": "SQL-only toolkit for unified investigation, statement ranking, snapshots, contention, structural health, and evidence-based configuration diagnostics.",
+   "version": "0.9.0",
    "maintainer": [
       "pg_slow contributors"
    ],
@@ -10,9 +10,9 @@
    "release_status": "stable",
    "provides": {
       "pg_slow": {
-         "file": "sql/pg_slow--0.3.0.sql",
-         "version": "0.3.0",
-         "abstract": "Rank, diagnose, snapshot, and compare pg_stat_statements workloads"
+         "file": "sql/pg_slow--0.9.0.sql",
+         "version": "0.9.0",
+         "abstract": "Release-candidate security and API stabilization"
       }
    },
    "prereqs": {
@@ -30,10 +30,10 @@
    "tags": [
       "monitoring",
       "performance",
+      "configuration",
       "pg_stat_statements",
       "diagnostics",
-      "snapshots",
-      "regressions",
-      "utility"
+      "investigation",
+      "security"
    ]
 }

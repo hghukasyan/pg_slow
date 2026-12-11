@@ -4,18 +4,30 @@
 
 | Version | Supported |
 |---|---|
-| 0.3.x | Yes |
+| 0.9.x | Yes |
+| 0.8.x | Security fixes only |
+| 0.7.x | Security fixes only |
+| 0.6.x | Security fixes only |
+| 0.5.x | Security fixes only |
+| 0.4.x | Security fixes only |
+| 0.3.x | Security fixes only |
 | 0.2.x | Security fixes only |
 | 0.1.x | Security fixes only |
 
 ## Scope
 
-`pg_slow` is a read-only diagnostic helper over `pg_stat_statements`, plus optional **manual** snapshot storage.
+`pg_slow` is a read-only diagnostic helper over `pg_stat_statements`, optional manual snapshots, contention views, structural catalog diagnostics, allowlisted configuration observations, and the unified investigation report.
 
-- Functions are `SECURITY INVOKER`.
-- Ranking/diagnose/summary APIs do not expand query-text visibility beyond PostgreSQL’s existing `pg_stat_statements` rules.
-- Snapshot tables (`pg_slow_snapshot`, `pg_slow_snapshot_stmt`) have **no PUBLIC grants**. Historical query text is potentially sensitive.
-- Snapshot APIs require table privileges; prefer granting access to dedicated monitoring roles rather than PUBLIC.
+- Functions are `SECURITY INVOKER` with `SET search_path FROM CURRENT`.
+- Configuration reporting uses an explicit parameter allowlist; passwords and unrelated secrets are not exposed.
+- The extension does not execute `ALTER SYSTEM`, configuration reload, or server restart.
+- The extension does not wrap terminate/cancel, DROP INDEX, VACUUM, ANALYZE, or REINDEX.
+- Snapshot tables have no PUBLIC grants.
+- Snapshot delete/prune is limited to creator, table owner, or superuser.
+- Historical query text via snapshot APIs is redacted without native statement-text visibility.
+- Monitoring roles are never auto-granted.
+
+See also [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md).
 
 ## Reporting a vulnerability
 

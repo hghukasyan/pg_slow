@@ -1,0 +1,4 @@
+api,n,median_ms,p95_ms,min_ms,max_ms
+pg_slow,40,0.458,0.581,0.423,0.689
+pg_slow_investigate,40,3.805,4.507,3.391,6.269
+pg_slow_report,40,4.224,6.733,3.566,14.402

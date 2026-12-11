@@ -1,0 +1,4102 @@
+{
+  "extension": "pg_slow",
+  "manifest_version": 1,
+  "extension_version": "0.9.0",
+  "postgres_versions": [
+    "14",
+    "15",
+    "16",
+    "17",
+    "18"
+  ],
+  "json_report_schema_version": "1.0",
+  "investigation_modes": [
+    "incident",
+    "workload",
+    "maintenance",
+    "configuration",
+    "full"
+  ],
+  "scopes": [
+    "current_database",
+    "all_databases"
+  ],
+  "priorities": [
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "INFO"
+  ],
+  "observation_statuses": [
+    "DIRECTLY_OBSERVED",
+    "SUPPORTED_HYPOTHESIS",
+    "PARTIAL_EVIDENCE",
+    "INCOMPARABLE",
+    "OBSERVATION_INCOMPLETE",
+    "INSUFFICIENT_EVIDENCE"
+  ],
+  "delta_statuses": [
+    "VALID",
+    "NEW_ENTRY",
+    "MISSING_ENTRY",
+    "COUNTER_RESET",
+    "UNCERTAIN",
+    "INCOMPARABLE"
+  ],
+  "api_classes": {
+    "stable_public": "Supported through v1.0.0 without breaking changes in MINOR/PATCH",
+    "advanced_public": "Public but may gain columns or optional params in MINOR releases",
+    "internal": "Implementation helpers; may change without notice"
+  },
+  "security": {
+    "security_definer_functions": [],
+    "search_path_policy": "SET search_path FROM CURRENT on extension functions",
+    "snapshot_tables_public_grants": "none",
+    "historical_query_text": "redacted via pg_slow_visible_query unless caller has native visibility",
+    "snapshot_delete_policy": "creator, table owner, or superuser"
+  },
+  "functions": [
+    {
+      "function_name": "pg_slow",
+      "identity_args": "result_limit integer, min_calls integer",
+      "full_args": "result_limit integer DEFAULT 10, min_calls integer DEFAULT 5",
+      "result": "TABLE(queryid bigint, query text, calls bigint, total_exec_time_ms double precision, mean_exec_time_ms double precision, rows bigint, time_share_percent double precision, impact_score text)",
+      "volatility": "VOLATILE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.1.0",
+      "result_columns": [
+        {
+          "name": "queryid",
+          "type": "bigint"
+        },
+        {
+          "name": "query",
+          "type": "text"
+        },
+        {
+          "name": "calls",
+          "type": "bigint"
+        },
+        {
+          "name": "total_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "mean_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "rows",
+          "type": "bigint"
+        },
+        {
+          "name": "time_share_percent double",
+          "type": "precision"
+        },
+        {
+          "name": "impact_score",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow",
+      "identity_args": "result_limit integer, min_calls integer, rank_by text, scope text",
+      "full_args": "result_limit integer, min_calls integer, rank_by text, scope text DEFAULT 'current_database'::text",
+      "result": "TABLE(datname name, queryid bigint, userid oid, toplevel boolean, query text, calls bigint, total_exec_time_ms double precision, mean_exec_time_ms double precision, min_exec_time_ms double precision, max_exec_time_ms double precision, stddev_exec_time_ms double precision, time_share_percent double precision, rows bigint, rows_per_call double precision, shared_blks_hit bigint, shared_blks_read bigint, shared_blks_dirtied bigint, shared_blks_written bigint, shared_blks_read_per_call double precision, shared_blks_hit_ratio double precision, temp_blks_read bigint, temp_blks_written bigint, temp_blks_per_call double precision, wal_records bigint, wal_bytes numeric, wal_bytes_per_call double precision, total_plan_time_ms double precision, mean_plan_time_ms double precision, stats_reset timestamp with time zone, impact_score text)",
+      "volatility": "VOLATILE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.1.0",
+      "result_columns": [
+        {
+          "name": "datname",
+          "type": "name"
+        },
+        {
+          "name": "queryid",
+          "type": "bigint"
+        },
+        {
+          "name": "userid",
+          "type": "oid"
+        },
+        {
+          "name": "toplevel",
+          "type": "boolean"
+        },
+        {
+          "name": "query",
+          "type": "text"
+        },
+        {
+          "name": "calls",
+          "type": "bigint"
+        },
+        {
+          "name": "total_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "mean_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "min_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "max_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "stddev_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "time_share_percent double",
+          "type": "precision"
+        },
+        {
+          "name": "rows",
+          "type": "bigint"
+        },
+        {
+          "name": "rows_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "shared_blks_hit",
+          "type": "bigint"
+        },
+        {
+          "name": "shared_blks_read",
+          "type": "bigint"
+        },
+        {
+          "name": "shared_blks_dirtied",
+          "type": "bigint"
+        },
+        {
+          "name": "shared_blks_written",
+          "type": "bigint"
+        },
+        {
+          "name": "shared_blks_read_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "shared_blks_hit_ratio double",
+          "type": "precision"
+        },
+        {
+          "name": "temp_blks_read",
+          "type": "bigint"
+        },
+        {
+          "name": "temp_blks_written",
+          "type": "bigint"
+        },
+        {
+          "name": "temp_blks_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "wal_records",
+          "type": "bigint"
+        },
+        {
+          "name": "wal_bytes",
+          "type": "numeric"
+        },
+        {
+          "name": "wal_bytes_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "total_plan_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "mean_plan_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "stats_reset timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "impact_score",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_activity_scope_ok",
+      "identity_args": "activity_datname name, scope text",
+      "full_args": "activity_datname name, scope text",
+      "result": "boolean",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_blocking",
+      "identity_args": "scope text",
+      "full_args": "scope text DEFAULT 'current_database'::text",
+      "result": "TABLE(datname name, blocked_pid integer, blocking_pid integer, blocked_user name, blocking_user name, blocked_application_name text, blocking_application_name text, blocked_query text, blocking_query text, blocked_state text, blocking_state text, wait_event_type text, wait_event text, blocked_query_age interval, blocking_xact_age interval, lock_wait_age interval, blocked_backend_type text, blocking_backend_type text, relation_name text, locktype text, lock_mode text, observation_status text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.4.0",
+      "result_columns": [
+        {
+          "name": "datname",
+          "type": "name"
+        },
+        {
+          "name": "blocked_pid",
+          "type": "integer"
+        },
+        {
+          "name": "blocking_pid",
+          "type": "integer"
+        },
+        {
+          "name": "blocked_user",
+          "type": "name"
+        },
+        {
+          "name": "blocking_user",
+          "type": "name"
+        },
+        {
+          "name": "blocked_application_name",
+          "type": "text"
+        },
+        {
+          "name": "blocking_application_name",
+          "type": "text"
+        },
+        {
+          "name": "blocked_query",
+          "type": "text"
+        },
+        {
+          "name": "blocking_query",
+          "type": "text"
+        },
+        {
+          "name": "blocked_state",
+          "type": "text"
+        },
+        {
+          "name": "blocking_state",
+          "type": "text"
+        },
+        {
+          "name": "wait_event_type",
+          "type": "text"
+        },
+        {
+          "name": "wait_event",
+          "type": "text"
+        },
+        {
+          "name": "blocked_query_age",
+          "type": "interval"
+        },
+        {
+          "name": "blocking_xact_age",
+          "type": "interval"
+        },
+        {
+          "name": "lock_wait_age",
+          "type": "interval"
+        },
+        {
+          "name": "blocked_backend_type",
+          "type": "text"
+        },
+        {
+          "name": "blocking_backend_type",
+          "type": "text"
+        },
+        {
+          "name": "relation_name",
+          "type": "text"
+        },
+        {
+          "name": "locktype",
+          "type": "text"
+        },
+        {
+          "name": "lock_mode",
+          "type": "text"
+        },
+        {
+          "name": "observation_status",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_blocking_tree",
+      "identity_args": "scope text, max_depth integer",
+      "full_args": "scope text DEFAULT 'current_database'::text, max_depth integer DEFAULT 16",
+      "result": "TABLE(root_blocking_pid integer, blocking_pid integer, blocked_pid integer, chain_depth integer, blocking_path text, direct_blocked_count bigint, transitive_blocked_count bigint, root_state text, root_xact_age interval, longest_lock_wait interval, blocking_classification text, observation_status text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.4.0",
+      "result_columns": [
+        {
+          "name": "root_blocking_pid",
+          "type": "integer"
+        },
+        {
+          "name": "blocking_pid",
+          "type": "integer"
+        },
+        {
+          "name": "blocked_pid",
+          "type": "integer"
+        },
+        {
+          "name": "chain_depth",
+          "type": "integer"
+        },
+        {
+          "name": "blocking_path",
+          "type": "text"
+        },
+        {
+          "name": "direct_blocked_count",
+          "type": "bigint"
+        },
+        {
+          "name": "transitive_blocked_count",
+          "type": "bigint"
+        },
+        {
+          "name": "root_state",
+          "type": "text"
+        },
+        {
+          "name": "root_xact_age",
+          "type": "interval"
+        },
+        {
+          "name": "longest_lock_wait",
+          "type": "interval"
+        },
+        {
+          "name": "blocking_classification",
+          "type": "text"
+        },
+        {
+          "name": "observation_status",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_can_manage_snapshot",
+      "identity_args": "created_by name",
+      "full_args": "created_by name",
+      "result": "boolean",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.9.0",
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_can_see_statement_query",
+      "identity_args": "stmt_userid oid",
+      "full_args": "stmt_userid oid",
+      "result": "boolean",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": true,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.9.0",
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_compare_summary",
+      "identity_args": "baseline_start text, baseline_end text, current_start text, current_end text, min_calls integer, relative_latency_threshold double precision, absolute_latency_threshold_ms double precision",
+      "full_args": "baseline_start text, baseline_end text, current_start text, current_end text, min_calls integer DEFAULT 20, relative_latency_threshold double precision DEFAULT 0.20, absolute_latency_threshold_ms double precision DEFAULT 1.0",
+      "result": "TABLE(baseline_interval_seconds double precision, current_interval_seconds double precision, baseline_total_calls bigint, current_total_calls bigint, baseline_calls_per_sec double precision, current_calls_per_sec double precision, baseline_weighted_mean_exec_time_ms double precision, current_weighted_mean_exec_time_ms double precision, baseline_exec_time_per_sec double precision, current_exec_time_per_sec double precision, comparable_statements bigint, regressions bigint, improvements bigint, newly_observed bigint, missing_entries bigint, uncertain_or_incomparable bigint, estimated_latency_impact_ms double precision)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.3.0",
+      "result_columns": [
+        {
+          "name": "baseline_interval_seconds double",
+          "type": "precision"
+        },
+        {
+          "name": "current_interval_seconds double",
+          "type": "precision"
+        },
+        {
+          "name": "baseline_total_calls",
+          "type": "bigint"
+        },
+        {
+          "name": "current_total_calls",
+          "type": "bigint"
+        },
+        {
+          "name": "baseline_calls_per_sec double",
+          "type": "precision"
+        },
+        {
+          "name": "current_calls_per_sec double",
+          "type": "precision"
+        },
+        {
+          "name": "baseline_weighted_mean_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "current_weighted_mean_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "baseline_exec_time_per_sec double",
+          "type": "precision"
+        },
+        {
+          "name": "current_exec_time_per_sec double",
+          "type": "precision"
+        },
+        {
+          "name": "comparable_statements",
+          "type": "bigint"
+        },
+        {
+          "name": "regressions",
+          "type": "bigint"
+        },
+        {
+          "name": "improvements",
+          "type": "bigint"
+        },
+        {
+          "name": "newly_observed",
+          "type": "bigint"
+        },
+        {
+          "name": "missing_entries",
+          "type": "bigint"
+        },
+        {
+          "name": "uncertain_or_incomparable",
+          "type": "bigint"
+        },
+        {
+          "name": "estimated_latency_impact_ms double",
+          "type": "precision"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config",
+      "identity_args": "category_filter text, name_filter text, changed_from_default boolean, pending_restart_only boolean, result_limit integer",
+      "full_args": "category_filter text DEFAULT NULL::text, name_filter text DEFAULT NULL::text, changed_from_default boolean DEFAULT NULL::boolean, pending_restart_only boolean DEFAULT false, result_limit integer DEFAULT 200",
+      "result": "TABLE(name text, setting text, unit text, category text, vartype text, min_val text, max_val text, boot_val text, reset_val text, source text, context text, pending_restart boolean, short_desc text, sourcefile text, sourceline integer, differs_from_boot boolean)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.6.0",
+      "result_columns": [
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "setting",
+          "type": "text"
+        },
+        {
+          "name": "unit",
+          "type": "text"
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "vartype",
+          "type": "text"
+        },
+        {
+          "name": "min_val",
+          "type": "text"
+        },
+        {
+          "name": "max_val",
+          "type": "text"
+        },
+        {
+          "name": "boot_val",
+          "type": "text"
+        },
+        {
+          "name": "reset_val",
+          "type": "text"
+        },
+        {
+          "name": "source",
+          "type": "text"
+        },
+        {
+          "name": "context",
+          "type": "text"
+        },
+        {
+          "name": "pending_restart",
+          "type": "boolean"
+        },
+        {
+          "name": "short_desc",
+          "type": "text"
+        },
+        {
+          "name": "sourcefile",
+          "type": "text"
+        },
+        {
+          "name": "sourceline",
+          "type": "integer"
+        },
+        {
+          "name": "differs_from_boot",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_autovacuum",
+      "identity_args": "result_limit integer",
+      "full_args": "result_limit integer DEFAULT 50",
+      "result": "TABLE(category text, signal text, parameter_name text, parameter_value text, supporting_metric text, metric_scope text, observation_period interval, priority text, evidence text, completeness text, investigations text, related_function text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": [
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "parameter_name",
+          "type": "text"
+        },
+        {
+          "name": "parameter_value",
+          "type": "text"
+        },
+        {
+          "name": "supporting_metric",
+          "type": "text"
+        },
+        {
+          "name": "metric_scope",
+          "type": "text"
+        },
+        {
+          "name": "observation_period",
+          "type": "interval"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "completeness",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "related_function",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_checkpoints",
+      "identity_args": "result_limit integer",
+      "full_args": "result_limit integer DEFAULT 50",
+      "result": "TABLE(category text, signal text, parameter_name text, parameter_value text, supporting_metric text, metric_scope text, observation_period interval, priority text, evidence text, completeness text, investigations text, related_function text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": [
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "parameter_name",
+          "type": "text"
+        },
+        {
+          "name": "parameter_value",
+          "type": "text"
+        },
+        {
+          "name": "supporting_metric",
+          "type": "text"
+        },
+        {
+          "name": "metric_scope",
+          "type": "text"
+        },
+        {
+          "name": "observation_period",
+          "type": "interval"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "completeness",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "related_function",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_connections",
+      "identity_args": "result_limit integer",
+      "full_args": "result_limit integer DEFAULT 50",
+      "result": "TABLE(category text, signal text, parameter_name text, parameter_value text, supporting_metric text, metric_scope text, observation_period interval, priority text, evidence text, completeness text, investigations text, related_function text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": [
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "parameter_name",
+          "type": "text"
+        },
+        {
+          "name": "parameter_value",
+          "type": "text"
+        },
+        {
+          "name": "supporting_metric",
+          "type": "text"
+        },
+        {
+          "name": "metric_scope",
+          "type": "text"
+        },
+        {
+          "name": "observation_period",
+          "type": "interval"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "completeness",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "related_function",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_consistency",
+      "identity_args": "result_limit integer",
+      "full_args": "result_limit integer DEFAULT 50",
+      "result": "TABLE(category text, signal text, parameter_name text, parameter_value text, supporting_metric text, metric_scope text, observation_period interval, priority text, evidence text, completeness text, investigations text, related_function text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": [
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "parameter_name",
+          "type": "text"
+        },
+        {
+          "name": "parameter_value",
+          "type": "text"
+        },
+        {
+          "name": "supporting_metric",
+          "type": "text"
+        },
+        {
+          "name": "metric_scope",
+          "type": "text"
+        },
+        {
+          "name": "observation_period",
+          "type": "interval"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "completeness",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "related_function",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_io",
+      "identity_args": "result_limit integer",
+      "full_args": "result_limit integer DEFAULT 50",
+      "result": "TABLE(category text, signal text, parameter_name text, parameter_value text, supporting_metric text, metric_scope text, observation_period interval, priority text, evidence text, completeness text, investigations text, related_function text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": [
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "parameter_name",
+          "type": "text"
+        },
+        {
+          "name": "parameter_value",
+          "type": "text"
+        },
+        {
+          "name": "supporting_metric",
+          "type": "text"
+        },
+        {
+          "name": "metric_scope",
+          "type": "text"
+        },
+        {
+          "name": "observation_period",
+          "type": "interval"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "completeness",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "related_function",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_memory",
+      "identity_args": "available_memory_bytes bigint, available_cpu_count integer, workload_class text, result_limit integer",
+      "full_args": "available_memory_bytes bigint DEFAULT NULL::bigint, available_cpu_count integer DEFAULT NULL::integer, workload_class text DEFAULT 'UNKNOWN'::text, result_limit integer DEFAULT 50",
+      "result": "TABLE(category text, signal text, parameter_name text, parameter_value text, supporting_metric text, metric_scope text, observation_period interval, priority text, evidence text, completeness text, investigations text, related_function text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": [
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "parameter_name",
+          "type": "text"
+        },
+        {
+          "name": "parameter_value",
+          "type": "text"
+        },
+        {
+          "name": "supporting_metric",
+          "type": "text"
+        },
+        {
+          "name": "metric_scope",
+          "type": "text"
+        },
+        {
+          "name": "observation_period",
+          "type": "interval"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "completeness",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "related_function",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_observability",
+      "identity_args": "result_limit integer",
+      "full_args": "result_limit integer DEFAULT 50",
+      "result": "TABLE(category text, signal text, parameter_name text, parameter_value text, supporting_metric text, metric_scope text, observation_period interval, priority text, evidence text, completeness text, investigations text, related_function text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": [
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "parameter_name",
+          "type": "text"
+        },
+        {
+          "name": "parameter_value",
+          "type": "text"
+        },
+        {
+          "name": "supporting_metric",
+          "type": "text"
+        },
+        {
+          "name": "metric_scope",
+          "type": "text"
+        },
+        {
+          "name": "observation_period",
+          "type": "interval"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "completeness",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "related_function",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_parallel",
+      "identity_args": "result_limit integer",
+      "full_args": "result_limit integer DEFAULT 50",
+      "result": "TABLE(category text, signal text, parameter_name text, parameter_value text, supporting_metric text, metric_scope text, observation_period interval, priority text, evidence text, completeness text, investigations text, related_function text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": [
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "parameter_name",
+          "type": "text"
+        },
+        {
+          "name": "parameter_value",
+          "type": "text"
+        },
+        {
+          "name": "supporting_metric",
+          "type": "text"
+        },
+        {
+          "name": "metric_scope",
+          "type": "text"
+        },
+        {
+          "name": "observation_period",
+          "type": "interval"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "completeness",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "related_function",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_param_allowed",
+      "identity_args": "param_name text",
+      "full_args": "param_name text",
+      "result": "boolean",
+      "volatility": "IMMUTABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_config_planner",
+      "identity_args": "result_limit integer",
+      "full_args": "result_limit integer DEFAULT 50",
+      "result": "TABLE(category text, signal text, parameter_name text, parameter_value text, supporting_metric text, metric_scope text, observation_period interval, priority text, evidence text, completeness text, investigations text, related_function text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": [
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "parameter_name",
+          "type": "text"
+        },
+        {
+          "name": "parameter_value",
+          "type": "text"
+        },
+        {
+          "name": "supporting_metric",
+          "type": "text"
+        },
+        {
+          "name": "metric_scope",
+          "type": "text"
+        },
+        {
+          "name": "observation_period",
+          "type": "interval"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "completeness",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "related_function",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_report",
+      "identity_args": "category_filter text, min_priority text, result_limit integer",
+      "full_args": "category_filter text DEFAULT NULL::text, min_priority text DEFAULT 'INFO'::text, result_limit integer DEFAULT 100",
+      "result": "TABLE(category text, signal text, priority text, parameter_name text, parameter_value text, supporting_metric text, evidence text, metric_scope text, completeness text, investigations text, related_function text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.6.0",
+      "result_columns": [
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "parameter_name",
+          "type": "text"
+        },
+        {
+          "name": "parameter_value",
+          "type": "text"
+        },
+        {
+          "name": "supporting_metric",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "metric_scope",
+          "type": "text"
+        },
+        {
+          "name": "completeness",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "related_function",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_summary",
+      "identity_args": "",
+      "full_args": "",
+      "result": "TABLE(postgres_version text, observed_at timestamp with time zone, inspected_parameters bigint, high_findings bigint, medium_findings bigint, info_findings bigint, incomplete_observations bigint, pending_restart_settings bigint, io_timing_enabled boolean, wal_timing_enabled boolean, hardware_context_available boolean, database_name name, overall_status text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.6.0",
+      "result_columns": [
+        {
+          "name": "postgres_version",
+          "type": "text"
+        },
+        {
+          "name": "observed_at timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "inspected_parameters",
+          "type": "bigint"
+        },
+        {
+          "name": "high_findings",
+          "type": "bigint"
+        },
+        {
+          "name": "medium_findings",
+          "type": "bigint"
+        },
+        {
+          "name": "info_findings",
+          "type": "bigint"
+        },
+        {
+          "name": "incomplete_observations",
+          "type": "bigint"
+        },
+        {
+          "name": "pending_restart_settings",
+          "type": "bigint"
+        },
+        {
+          "name": "io_timing_enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "wal_timing_enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "hardware_context_available",
+          "type": "boolean"
+        },
+        {
+          "name": "database_name",
+          "type": "name"
+        },
+        {
+          "name": "overall_status",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_config_wal",
+      "identity_args": "result_limit integer",
+      "full_args": "result_limit integer DEFAULT 50",
+      "result": "TABLE(category text, signal text, parameter_name text, parameter_value text, supporting_metric text, metric_scope text, observation_period interval, priority text, evidence text, completeness text, investigations text, related_function text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": [
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "parameter_name",
+          "type": "text"
+        },
+        {
+          "name": "parameter_value",
+          "type": "text"
+        },
+        {
+          "name": "supporting_metric",
+          "type": "text"
+        },
+        {
+          "name": "metric_scope",
+          "type": "text"
+        },
+        {
+          "name": "observation_period",
+          "type": "interval"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "completeness",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "related_function",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_connections",
+      "identity_args": "",
+      "full_args": "",
+      "result": "TABLE(max_connections integer, superuser_reserved_connections integer, reserved_connections integer, observed_client_backends bigint, active_client_backends bigint, idle_client_backends bigint, idle_in_transaction_backends bigint, aborted_idle_in_transaction_backends bigint, waiting_active_client_backends bigint, connection_utilization_pct numeric, nonclient_backends bigint, parallel_workers bigint, autovacuum_workers bigint, wal_senders bigint, background_workers bigint, by_database jsonb, by_application jsonb, by_user jsonb, signals text[], investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.4.0",
+      "result_columns": [
+        {
+          "name": "max_connections",
+          "type": "integer"
+        },
+        {
+          "name": "superuser_reserved_connections",
+          "type": "integer"
+        },
+        {
+          "name": "reserved_connections",
+          "type": "integer"
+        },
+        {
+          "name": "observed_client_backends",
+          "type": "bigint"
+        },
+        {
+          "name": "active_client_backends",
+          "type": "bigint"
+        },
+        {
+          "name": "idle_client_backends",
+          "type": "bigint"
+        },
+        {
+          "name": "idle_in_transaction_backends",
+          "type": "bigint"
+        },
+        {
+          "name": "aborted_idle_in_transaction_backends",
+          "type": "bigint"
+        },
+        {
+          "name": "waiting_active_client_backends",
+          "type": "bigint"
+        },
+        {
+          "name": "connection_utilization_pct",
+          "type": "numeric"
+        },
+        {
+          "name": "nonclient_backends",
+          "type": "bigint"
+        },
+        {
+          "name": "parallel_workers",
+          "type": "bigint"
+        },
+        {
+          "name": "autovacuum_workers",
+          "type": "bigint"
+        },
+        {
+          "name": "wal_senders",
+          "type": "bigint"
+        },
+        {
+          "name": "background_workers",
+          "type": "bigint"
+        },
+        {
+          "name": "by_database",
+          "type": "jsonb"
+        },
+        {
+          "name": "by_application",
+          "type": "jsonb"
+        },
+        {
+          "name": "by_user",
+          "type": "jsonb"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_delete_snapshot",
+      "identity_args": "snapshot_ref text",
+      "full_args": "snapshot_ref text",
+      "result": "bigint",
+      "volatility": "VOLATILE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": true,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.3.0",
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_delta",
+      "identity_args": "start_ref text, end_ref text, result_limit integer",
+      "full_args": "start_ref text, end_ref text, result_limit integer DEFAULT 100",
+      "result": "TABLE(dbid oid, userid oid, queryid bigint, toplevel boolean, query text, status text, delta_calls bigint, delta_total_exec_time_ms double precision, delta_total_plan_time_ms double precision, delta_plans bigint, delta_rows bigint, delta_shared_blks_hit bigint, delta_shared_blks_read bigint, delta_shared_blks_dirtied bigint, delta_shared_blks_written bigint, delta_temp_blks_read bigint, delta_temp_blks_written bigint, delta_wal_records bigint, delta_wal_bytes numeric, interval_mean_exec_time_ms double precision, interval_mean_plan_time_ms double precision, calls_per_sec double precision, rows_per_sec double precision, rows_per_call double precision, shared_blks_read_per_call double precision, temp_blks_per_call double precision, wal_bytes_per_call double precision, shared_blks_hit_ratio double precision, time_share_percent double precision, interval_seconds double precision)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.3.0",
+      "result_columns": [
+        {
+          "name": "dbid",
+          "type": "oid"
+        },
+        {
+          "name": "userid",
+          "type": "oid"
+        },
+        {
+          "name": "queryid",
+          "type": "bigint"
+        },
+        {
+          "name": "toplevel",
+          "type": "boolean"
+        },
+        {
+          "name": "query",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "delta_calls",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_total_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "delta_total_plan_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "delta_plans",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_rows",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_shared_blks_hit",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_shared_blks_read",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_shared_blks_dirtied",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_shared_blks_written",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_temp_blks_read",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_temp_blks_written",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_wal_records",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_wal_bytes",
+          "type": "numeric"
+        },
+        {
+          "name": "interval_mean_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "interval_mean_plan_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "calls_per_sec double",
+          "type": "precision"
+        },
+        {
+          "name": "rows_per_sec double",
+          "type": "precision"
+        },
+        {
+          "name": "rows_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "shared_blks_read_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "temp_blks_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "wal_bytes_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "shared_blks_hit_ratio double",
+          "type": "precision"
+        },
+        {
+          "name": "time_share_percent double",
+          "type": "precision"
+        },
+        {
+          "name": "interval_seconds double",
+          "type": "precision"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_diagnose",
+      "identity_args": "result_limit integer, min_calls integer, scope text",
+      "full_args": "result_limit integer DEFAULT 10, min_calls integer DEFAULT 5, scope text DEFAULT 'current_database'::text",
+      "result": "TABLE(datname name, queryid bigint, userid oid, toplevel boolean, query text, calls bigint, total_exec_time_ms double precision, mean_exec_time_ms double precision, stddev_exec_time_ms double precision, time_share_percent double precision, shared_blks_read bigint, shared_blks_hit_ratio double precision, temp_blks_total bigint, wal_bytes numeric, total_plan_time_ms double precision, signals text[], observations text, investigations text, stats_reset timestamp with time zone)",
+      "volatility": "VOLATILE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.2.0",
+      "result_columns": [
+        {
+          "name": "datname",
+          "type": "name"
+        },
+        {
+          "name": "queryid",
+          "type": "bigint"
+        },
+        {
+          "name": "userid",
+          "type": "oid"
+        },
+        {
+          "name": "toplevel",
+          "type": "boolean"
+        },
+        {
+          "name": "query",
+          "type": "text"
+        },
+        {
+          "name": "calls",
+          "type": "bigint"
+        },
+        {
+          "name": "total_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "mean_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "stddev_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "time_share_percent double",
+          "type": "precision"
+        },
+        {
+          "name": "shared_blks_read",
+          "type": "bigint"
+        },
+        {
+          "name": "shared_blks_hit_ratio double",
+          "type": "precision"
+        },
+        {
+          "name": "temp_blks_total",
+          "type": "bigint"
+        },
+        {
+          "name": "wal_bytes",
+          "type": "numeric"
+        },
+        {
+          "name": "total_plan_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "observations",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "stats_reset timestamp with time",
+          "type": "zone"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_duplicate_indexes",
+      "identity_args": "schema_name text, result_limit integer, include_system boolean",
+      "full_args": "schema_name text DEFAULT NULL::text, result_limit integer DEFAULT 50, include_system boolean DEFAULT false",
+      "result": "TABLE(nspname name, relname name, index_a name, index_b name, index_a_bytes bigint, index_b_bytes bigint, amname name, classification text, evidence text, investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "nspname",
+          "type": "name"
+        },
+        {
+          "name": "relname",
+          "type": "name"
+        },
+        {
+          "name": "index_a",
+          "type": "name"
+        },
+        {
+          "name": "index_b",
+          "type": "name"
+        },
+        {
+          "name": "index_a_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "index_b_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "amname",
+          "type": "name"
+        },
+        {
+          "name": "classification",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_foreign_keys",
+      "identity_args": "schema_name text, result_limit integer, include_system boolean",
+      "full_args": "schema_name text DEFAULT NULL::text, result_limit integer DEFAULT 50, include_system boolean DEFAULT false",
+      "result": "TABLE(referencing_schema name, referencing_table name, referenced_schema name, referenced_table name, constraint_name name, referencing_columns name[], referenced_columns name[], referencing_table_bytes bigint, referencing_modifications bigint, constraint_validated boolean, candidate_indexes text[], coverage_classification text, evidence text, investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "referencing_schema",
+          "type": "name"
+        },
+        {
+          "name": "referencing_table",
+          "type": "name"
+        },
+        {
+          "name": "referenced_schema",
+          "type": "name"
+        },
+        {
+          "name": "referenced_table",
+          "type": "name"
+        },
+        {
+          "name": "constraint_name",
+          "type": "name"
+        },
+        {
+          "name": "referencing_columns",
+          "type": "name[]"
+        },
+        {
+          "name": "referenced_columns",
+          "type": "name[]"
+        },
+        {
+          "name": "referencing_table_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "referencing_modifications",
+          "type": "bigint"
+        },
+        {
+          "name": "constraint_validated",
+          "type": "boolean"
+        },
+        {
+          "name": "candidate_indexes",
+          "type": "text[]"
+        },
+        {
+          "name": "coverage_classification",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_hot_updates",
+      "identity_args": "schema_name text, min_updates bigint, max_hot_ratio double precision, result_limit integer, include_system boolean",
+      "full_args": "schema_name text DEFAULT NULL::text, min_updates bigint DEFAULT 1000, max_hot_ratio double precision DEFAULT 0.50, result_limit integer DEFAULT 50, include_system boolean DEFAULT false",
+      "result": "TABLE(nspname name, relname name, n_tup_upd bigint, n_tup_hot_upd bigint, n_tup_nonhot_upd bigint, hot_update_ratio numeric, fillfactor double precision, n_live_tup bigint, n_dead_tup bigint, table_bytes bigint, index_bytes bigint, index_count bigint, signals text[], investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "nspname",
+          "type": "name"
+        },
+        {
+          "name": "relname",
+          "type": "name"
+        },
+        {
+          "name": "n_tup_upd",
+          "type": "bigint"
+        },
+        {
+          "name": "n_tup_hot_upd",
+          "type": "bigint"
+        },
+        {
+          "name": "n_tup_nonhot_upd",
+          "type": "bigint"
+        },
+        {
+          "name": "hot_update_ratio",
+          "type": "numeric"
+        },
+        {
+          "name": "fillfactor double",
+          "type": "precision"
+        },
+        {
+          "name": "n_live_tup",
+          "type": "bigint"
+        },
+        {
+          "name": "n_dead_tup",
+          "type": "bigint"
+        },
+        {
+          "name": "table_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "index_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "index_count",
+          "type": "bigint"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_incident",
+      "identity_args": "scope text",
+      "full_args": "scope text DEFAULT 'current_database'::text",
+      "result": "TABLE(observed_at timestamp with time zone, analysis_scope text, client_sessions bigint, active_sessions bigint, idle_sessions bigint, waiting_active_sessions bigint, lock_waiting_sessions bigint, blocking_relationships bigint, root_blockers bigint, blocked_sessions bigint, long_running_transactions bigint, idle_in_transaction_sessions bigint, aborted_idle_in_transaction_sessions bigint, old_xmin_candidates bigint, connection_utilization_pct numeric, dominant_wait_event_types text[], signals text[], investigations text[], observation_status text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.4.0",
+      "result_columns": [
+        {
+          "name": "observed_at timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "analysis_scope",
+          "type": "text"
+        },
+        {
+          "name": "client_sessions",
+          "type": "bigint"
+        },
+        {
+          "name": "active_sessions",
+          "type": "bigint"
+        },
+        {
+          "name": "idle_sessions",
+          "type": "bigint"
+        },
+        {
+          "name": "waiting_active_sessions",
+          "type": "bigint"
+        },
+        {
+          "name": "lock_waiting_sessions",
+          "type": "bigint"
+        },
+        {
+          "name": "blocking_relationships",
+          "type": "bigint"
+        },
+        {
+          "name": "root_blockers",
+          "type": "bigint"
+        },
+        {
+          "name": "blocked_sessions",
+          "type": "bigint"
+        },
+        {
+          "name": "long_running_transactions",
+          "type": "bigint"
+        },
+        {
+          "name": "idle_in_transaction_sessions",
+          "type": "bigint"
+        },
+        {
+          "name": "aborted_idle_in_transaction_sessions",
+          "type": "bigint"
+        },
+        {
+          "name": "old_xmin_candidates",
+          "type": "bigint"
+        },
+        {
+          "name": "connection_utilization_pct",
+          "type": "numeric"
+        },
+        {
+          "name": "dominant_wait_event_types",
+          "type": "text[]"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "investigations",
+          "type": "text[]"
+        },
+        {
+          "name": "observation_status",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_index_health",
+      "identity_args": "schema_name text, result_limit integer, include_system boolean",
+      "full_args": "schema_name text DEFAULT NULL::text, result_limit integer DEFAULT 50, include_system boolean DEFAULT false",
+      "result": "TABLE(nspname name, relname name, indexrelname name, index_bytes bigint, amname name, indisvalid boolean, indisready boolean, indislive boolean, indcheckxmin boolean, constraint_names text[], replica_identity text, index_build_in_progress boolean, signals text[], investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "nspname",
+          "type": "name"
+        },
+        {
+          "name": "relname",
+          "type": "name"
+        },
+        {
+          "name": "indexrelname",
+          "type": "name"
+        },
+        {
+          "name": "index_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "amname",
+          "type": "name"
+        },
+        {
+          "name": "indisvalid",
+          "type": "boolean"
+        },
+        {
+          "name": "indisready",
+          "type": "boolean"
+        },
+        {
+          "name": "indislive",
+          "type": "boolean"
+        },
+        {
+          "name": "indcheckxmin",
+          "type": "boolean"
+        },
+        {
+          "name": "constraint_names",
+          "type": "text[]"
+        },
+        {
+          "name": "replica_identity",
+          "type": "text"
+        },
+        {
+          "name": "index_build_in_progress",
+          "type": "boolean"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_index_key_atts",
+      "identity_args": "index_oid oid",
+      "full_args": "index_oid oid",
+      "result": "smallint[]",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_indexes",
+      "identity_args": "schema_name text, table_name text, min_index_bytes bigint, result_limit integer, include_system boolean",
+      "full_args": "schema_name text DEFAULT NULL::text, table_name text DEFAULT NULL::text, min_index_bytes bigint DEFAULT 0, result_limit integer DEFAULT 100, include_system boolean DEFAULT false",
+      "result": "TABLE(nspname name, relname name, indexrelname name, reloid oid, indexrelid oid, amname name, index_bytes bigint, table_bytes bigint, index_to_table_ratio numeric, idx_scan bigint, idx_tup_read bigint, idx_tup_fetch bigint, idx_blks_read bigint, idx_blks_hit bigint, shared_hit_ratio numeric, is_unique boolean, is_primary boolean, is_exclusion boolean, is_partial boolean, is_expression boolean, has_include boolean, indisvalid boolean, indisready boolean, constraint_names text[], replica_identity text, is_partitioned_index boolean, stats_reset timestamp with time zone)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "nspname",
+          "type": "name"
+        },
+        {
+          "name": "relname",
+          "type": "name"
+        },
+        {
+          "name": "indexrelname",
+          "type": "name"
+        },
+        {
+          "name": "reloid",
+          "type": "oid"
+        },
+        {
+          "name": "indexrelid",
+          "type": "oid"
+        },
+        {
+          "name": "amname",
+          "type": "name"
+        },
+        {
+          "name": "index_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "table_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "index_to_table_ratio",
+          "type": "numeric"
+        },
+        {
+          "name": "idx_scan",
+          "type": "bigint"
+        },
+        {
+          "name": "idx_tup_read",
+          "type": "bigint"
+        },
+        {
+          "name": "idx_tup_fetch",
+          "type": "bigint"
+        },
+        {
+          "name": "idx_blks_read",
+          "type": "bigint"
+        },
+        {
+          "name": "idx_blks_hit",
+          "type": "bigint"
+        },
+        {
+          "name": "shared_hit_ratio",
+          "type": "numeric"
+        },
+        {
+          "name": "is_unique",
+          "type": "boolean"
+        },
+        {
+          "name": "is_primary",
+          "type": "boolean"
+        },
+        {
+          "name": "is_exclusion",
+          "type": "boolean"
+        },
+        {
+          "name": "is_partial",
+          "type": "boolean"
+        },
+        {
+          "name": "is_expression",
+          "type": "boolean"
+        },
+        {
+          "name": "has_include",
+          "type": "boolean"
+        },
+        {
+          "name": "indisvalid",
+          "type": "boolean"
+        },
+        {
+          "name": "indisready",
+          "type": "boolean"
+        },
+        {
+          "name": "constraint_names",
+          "type": "text[]"
+        },
+        {
+          "name": "replica_identity",
+          "type": "text"
+        },
+        {
+          "name": "is_partitioned_index",
+          "type": "boolean"
+        },
+        {
+          "name": "stats_reset timestamp with time",
+          "type": "zone"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_interval_rows",
+      "identity_args": "start_ref text, end_ref text",
+      "full_args": "start_ref text, end_ref text",
+      "result": "TABLE(dbid oid, userid oid, queryid bigint, toplevel boolean, query text, status text, delta_calls bigint, delta_total_exec_time_ms double precision, delta_total_plan_time_ms double precision, delta_plans bigint, delta_rows bigint, delta_shared_blks_hit bigint, delta_shared_blks_read bigint, delta_shared_blks_dirtied bigint, delta_shared_blks_written bigint, delta_temp_blks_read bigint, delta_temp_blks_written bigint, delta_wal_records bigint, delta_wal_bytes numeric, interval_mean_exec_time_ms double precision, interval_seconds double precision)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": [
+        {
+          "name": "dbid",
+          "type": "oid"
+        },
+        {
+          "name": "userid",
+          "type": "oid"
+        },
+        {
+          "name": "queryid",
+          "type": "bigint"
+        },
+        {
+          "name": "toplevel",
+          "type": "boolean"
+        },
+        {
+          "name": "query",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "delta_calls",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_total_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "delta_total_plan_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "delta_plans",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_rows",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_shared_blks_hit",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_shared_blks_read",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_shared_blks_dirtied",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_shared_blks_written",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_temp_blks_read",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_temp_blks_written",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_wal_records",
+          "type": "bigint"
+        },
+        {
+          "name": "delta_wal_bytes",
+          "type": "numeric"
+        },
+        {
+          "name": "interval_mean_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "interval_seconds double",
+          "type": "precision"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_investigate",
+      "identity_args": "mode text, scope text, min_priority text, result_limit integer, baseline_start text, baseline_end text, current_start text, current_end text, include_query_text boolean",
+      "full_args": "mode text DEFAULT 'incident'::text, scope text DEFAULT 'current_database'::text, min_priority text DEFAULT 'INFO'::text, result_limit integer DEFAULT 50, baseline_start text DEFAULT NULL::text, baseline_end text DEFAULT NULL::text, current_start text DEFAULT NULL::text, current_end text DEFAULT NULL::text, include_query_text boolean DEFAULT false",
+      "result": "TABLE(finding_id text, finding_category text, investigation_priority text, title text, observation_status text, entity_type text, entity_id text, supporting_evidence text, related_observations text[], evidence_relationships text[], possible_explanation text, investigation_steps text, diagnostic_functions text[], known_limitations text, observed_at timestamp with time zone, observation_start timestamp with time zone, observation_end timestamp with time zone, impact_metric_name text, impact_metric_value double precision, impact_metric_unit text, investigation_mode text, analysis_scope text, truncated boolean)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.7.0",
+      "result_columns": [
+        {
+          "name": "finding_id",
+          "type": "text"
+        },
+        {
+          "name": "finding_category",
+          "type": "text"
+        },
+        {
+          "name": "investigation_priority",
+          "type": "text"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "observation_status",
+          "type": "text"
+        },
+        {
+          "name": "entity_type",
+          "type": "text"
+        },
+        {
+          "name": "entity_id",
+          "type": "text"
+        },
+        {
+          "name": "supporting_evidence",
+          "type": "text"
+        },
+        {
+          "name": "related_observations",
+          "type": "text[]"
+        },
+        {
+          "name": "evidence_relationships",
+          "type": "text[]"
+        },
+        {
+          "name": "possible_explanation",
+          "type": "text"
+        },
+        {
+          "name": "investigation_steps",
+          "type": "text"
+        },
+        {
+          "name": "diagnostic_functions",
+          "type": "text[]"
+        },
+        {
+          "name": "known_limitations",
+          "type": "text"
+        },
+        {
+          "name": "observed_at timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "observation_start timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "observation_end timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "impact_metric_name",
+          "type": "text"
+        },
+        {
+          "name": "impact_metric_value double",
+          "type": "precision"
+        },
+        {
+          "name": "impact_metric_unit",
+          "type": "text"
+        },
+        {
+          "name": "investigation_mode",
+          "type": "text"
+        },
+        {
+          "name": "analysis_scope",
+          "type": "text"
+        },
+        {
+          "name": "truncated",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_investigation_summary",
+      "identity_args": "mode text, scope text, min_priority text, result_limit integer, baseline_start text, baseline_end text, current_start text, current_end text",
+      "full_args": "mode text DEFAULT 'incident'::text, scope text DEFAULT 'current_database'::text, min_priority text DEFAULT 'INFO'::text, result_limit integer DEFAULT 50, baseline_start text DEFAULT NULL::text, baseline_end text DEFAULT NULL::text, current_start text DEFAULT NULL::text, current_end text DEFAULT NULL::text",
+      "result": "TABLE(investigation_timestamp timestamp with time zone, investigation_mode text, database_scope text, observation_completeness text, principal_findings bigint, critical_findings bigint, high_findings bigint, medium_findings bigint, info_findings bigint, unsupported_observations bigint, incomplete_observations bigint, suppressed_duplicate_findings bigint, top_investigation_category text, observation_period text, truncation_status text, overall_status text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.7.0",
+      "result_columns": [
+        {
+          "name": "investigation_timestamp timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "investigation_mode",
+          "type": "text"
+        },
+        {
+          "name": "database_scope",
+          "type": "text"
+        },
+        {
+          "name": "observation_completeness",
+          "type": "text"
+        },
+        {
+          "name": "principal_findings",
+          "type": "bigint"
+        },
+        {
+          "name": "critical_findings",
+          "type": "bigint"
+        },
+        {
+          "name": "high_findings",
+          "type": "bigint"
+        },
+        {
+          "name": "medium_findings",
+          "type": "bigint"
+        },
+        {
+          "name": "info_findings",
+          "type": "bigint"
+        },
+        {
+          "name": "unsupported_observations",
+          "type": "bigint"
+        },
+        {
+          "name": "incomplete_observations",
+          "type": "bigint"
+        },
+        {
+          "name": "suppressed_duplicate_findings",
+          "type": "bigint"
+        },
+        {
+          "name": "top_investigation_category",
+          "type": "text"
+        },
+        {
+          "name": "observation_period",
+          "type": "text"
+        },
+        {
+          "name": "truncation_status",
+          "type": "text"
+        },
+        {
+          "name": "overall_status",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_is_system_namespace",
+      "identity_args": "nsp name",
+      "full_args": "nsp name",
+      "result": "boolean",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_normalize_investigation_mode",
+      "identity_args": "mode text",
+      "full_args": "mode text",
+      "result": "text",
+      "volatility": "IMMUTABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_normalize_min_priority",
+      "identity_args": "min_priority text",
+      "full_args": "min_priority text",
+      "result": "text",
+      "volatility": "IMMUTABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_priority_passes",
+      "identity_args": "priority text, min_priority text",
+      "full_args": "priority text, min_priority text",
+      "result": "boolean",
+      "volatility": "IMMUTABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_priority_rank",
+      "identity_args": "priority text",
+      "full_args": "priority text",
+      "result": "integer",
+      "volatility": "IMMUTABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_prune_snapshots",
+      "identity_args": "keep_last integer, dry_run boolean",
+      "full_args": "keep_last integer, dry_run boolean DEFAULT false",
+      "result": "TABLE(deleted_count bigint, deleted_snapshot_ids bigint[], dry_run_mode boolean)",
+      "volatility": "VOLATILE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.3.0",
+      "result_columns": [
+        {
+          "name": "deleted_count",
+          "type": "bigint"
+        },
+        {
+          "name": "deleted_snapshot_ids",
+          "type": "bigint[]"
+        },
+        {
+          "name": "dry_run_mode",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_regressions",
+      "identity_args": "baseline_start text, baseline_end text, current_start text, current_end text, result_limit integer, min_calls integer, relative_latency_threshold double precision, absolute_latency_threshold_ms double precision",
+      "full_args": "baseline_start text, baseline_end text, current_start text, current_end text, result_limit integer DEFAULT 50, min_calls integer DEFAULT 20, relative_latency_threshold double precision DEFAULT 0.20, absolute_latency_threshold_ms double precision DEFAULT 1.0",
+      "result": "TABLE(dbid oid, userid oid, queryid bigint, toplevel boolean, query text, comparison_status text, classifications text[], resource_signals text[], baseline_calls bigint, current_calls bigint, baseline_mean_exec_time_ms double precision, current_mean_exec_time_ms double precision, abs_latency_diff_ms double precision, rel_latency_diff double precision, baseline_calls_per_sec double precision, current_calls_per_sec double precision, baseline_exec_time_per_sec double precision, current_exec_time_per_sec double precision, estimated_latency_impact_ms double precision, baseline_shared_blks_read_per_call double precision, current_shared_blks_read_per_call double precision, baseline_temp_blks_per_call double precision, current_temp_blks_per_call double precision, baseline_wal_bytes_per_call double precision, current_wal_bytes_per_call double precision, baseline_hit_ratio double precision, current_hit_ratio double precision, baseline_interval_seconds double precision, current_interval_seconds double precision)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.3.0",
+      "result_columns": [
+        {
+          "name": "dbid",
+          "type": "oid"
+        },
+        {
+          "name": "userid",
+          "type": "oid"
+        },
+        {
+          "name": "queryid",
+          "type": "bigint"
+        },
+        {
+          "name": "toplevel",
+          "type": "boolean"
+        },
+        {
+          "name": "query",
+          "type": "text"
+        },
+        {
+          "name": "comparison_status",
+          "type": "text"
+        },
+        {
+          "name": "classifications",
+          "type": "text[]"
+        },
+        {
+          "name": "resource_signals",
+          "type": "text[]"
+        },
+        {
+          "name": "baseline_calls",
+          "type": "bigint"
+        },
+        {
+          "name": "current_calls",
+          "type": "bigint"
+        },
+        {
+          "name": "baseline_mean_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "current_mean_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "abs_latency_diff_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "rel_latency_diff double",
+          "type": "precision"
+        },
+        {
+          "name": "baseline_calls_per_sec double",
+          "type": "precision"
+        },
+        {
+          "name": "current_calls_per_sec double",
+          "type": "precision"
+        },
+        {
+          "name": "baseline_exec_time_per_sec double",
+          "type": "precision"
+        },
+        {
+          "name": "current_exec_time_per_sec double",
+          "type": "precision"
+        },
+        {
+          "name": "estimated_latency_impact_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "baseline_shared_blks_read_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "current_shared_blks_read_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "baseline_temp_blks_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "current_temp_blks_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "baseline_wal_bytes_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "current_wal_bytes_per_call double",
+          "type": "precision"
+        },
+        {
+          "name": "baseline_hit_ratio double",
+          "type": "precision"
+        },
+        {
+          "name": "current_hit_ratio double",
+          "type": "precision"
+        },
+        {
+          "name": "baseline_interval_seconds double",
+          "type": "precision"
+        },
+        {
+          "name": "current_interval_seconds double",
+          "type": "precision"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_relation_label",
+      "identity_args": "lock_database oid, lock_relation oid",
+      "full_args": "lock_database oid, lock_relation oid",
+      "result": "text",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_reloptions_bool",
+      "identity_args": "reloptions text[], opt_name text, default_value boolean",
+      "full_args": "reloptions text[], opt_name text, default_value boolean",
+      "result": "boolean",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_reloptions_float",
+      "identity_args": "reloptions text[], opt_name text, default_value double precision",
+      "full_args": "reloptions text[], opt_name text, default_value double precision",
+      "result": "double precision",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_report",
+      "identity_args": "mode text, scope text, min_priority text, result_limit integer, baseline_start text, baseline_end text, current_start text, current_end text, include_query_text boolean",
+      "full_args": "mode text DEFAULT 'incident'::text, scope text DEFAULT 'current_database'::text, min_priority text DEFAULT 'INFO'::text, result_limit integer DEFAULT 50, baseline_start text DEFAULT NULL::text, baseline_end text DEFAULT NULL::text, current_start text DEFAULT NULL::text, current_end text DEFAULT NULL::text, include_query_text boolean DEFAULT false",
+      "result": "jsonb",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.7.0",
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_resolve_snapshot",
+      "identity_args": "snapshot_ref text",
+      "full_args": "snapshot_ref text",
+      "result": "bigint",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": true,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_root_blockers",
+      "identity_args": "scope text",
+      "full_args": "scope text DEFAULT 'current_database'::text",
+      "result": "TABLE(blocking_pid integer, datname name, usename name, application_name text, backend_type text, state text, xact_age interval, query_age interval, direct_blocked_sessions bigint, transitive_blocked_sessions bigint, longest_downstream_lock_wait interval, query text, signals text[], investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.4.0",
+      "result_columns": [
+        {
+          "name": "blocking_pid",
+          "type": "integer"
+        },
+        {
+          "name": "datname",
+          "type": "name"
+        },
+        {
+          "name": "usename",
+          "type": "name"
+        },
+        {
+          "name": "application_name",
+          "type": "text"
+        },
+        {
+          "name": "backend_type",
+          "type": "text"
+        },
+        {
+          "name": "state",
+          "type": "text"
+        },
+        {
+          "name": "xact_age",
+          "type": "interval"
+        },
+        {
+          "name": "query_age",
+          "type": "interval"
+        },
+        {
+          "name": "direct_blocked_sessions",
+          "type": "bigint"
+        },
+        {
+          "name": "transitive_blocked_sessions",
+          "type": "bigint"
+        },
+        {
+          "name": "longest_downstream_lock_wait",
+          "type": "interval"
+        },
+        {
+          "name": "query",
+          "type": "text"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_safe_ratio",
+      "identity_args": "numer double precision, denom double precision",
+      "full_args": "numer double precision, denom double precision",
+      "result": "double precision",
+      "volatility": "IMMUTABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_scan_candidates",
+      "identity_args": "schema_name text, min_table_bytes bigint, min_seq_scan bigint, min_avg_seq_tup_read double precision, result_limit integer, include_system boolean",
+      "full_args": "schema_name text DEFAULT NULL::text, min_table_bytes bigint DEFAULT 10485760, min_seq_scan bigint DEFAULT 50, min_avg_seq_tup_read double precision DEFAULT 10000, result_limit integer DEFAULT 50, include_system boolean DEFAULT false",
+      "result": "TABLE(nspname name, relname name, table_bytes bigint, seq_scan bigint, seq_tup_read bigint, avg_seq_tup_read numeric, idx_scan bigint, signals text[], evidence text, investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "nspname",
+          "type": "name"
+        },
+        {
+          "name": "relname",
+          "type": "name"
+        },
+        {
+          "name": "table_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "seq_scan",
+          "type": "bigint"
+        },
+        {
+          "name": "seq_tup_read",
+          "type": "bigint"
+        },
+        {
+          "name": "avg_seq_tup_read",
+          "type": "numeric"
+        },
+        {
+          "name": "idx_scan",
+          "type": "bigint"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_setting_bool",
+      "identity_args": "param_name text",
+      "full_args": "param_name text",
+      "result": "boolean",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_setting_num",
+      "identity_args": "param_name text",
+      "full_args": "param_name text",
+      "result": "double precision",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_setting_text",
+      "identity_args": "param_name text",
+      "full_args": "param_name text",
+      "result": "text",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": null,
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_snapshot",
+      "identity_args": "snapshot_name text, scope text",
+      "full_args": "snapshot_name text DEFAULT NULL::text, scope text DEFAULT 'current_database'::text",
+      "result": "bigint",
+      "volatility": "VOLATILE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.3.0",
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_snapshots",
+      "identity_args": "",
+      "full_args": "",
+      "result": "TABLE(snapshot_id bigint, snapshot_name text, captured_at_start timestamp with time zone, captured_at_end timestamp with time zone, scope text, dbid oid, datname name, stats_reset timestamp with time zone, dealloc bigint, entry_count bigint, created_by name)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.3.0",
+      "result_columns": [
+        {
+          "name": "snapshot_id",
+          "type": "bigint"
+        },
+        {
+          "name": "snapshot_name",
+          "type": "text"
+        },
+        {
+          "name": "captured_at_start timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "captured_at_end timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "scope",
+          "type": "text"
+        },
+        {
+          "name": "dbid",
+          "type": "oid"
+        },
+        {
+          "name": "datname",
+          "type": "name"
+        },
+        {
+          "name": "stats_reset timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "dealloc",
+          "type": "bigint"
+        },
+        {
+          "name": "entry_count",
+          "type": "bigint"
+        },
+        {
+          "name": "created_by",
+          "type": "name"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_statistics",
+      "identity_args": "schema_name text, result_limit integer, include_system boolean",
+      "full_args": "schema_name text DEFAULT NULL::text, result_limit integer DEFAULT 50, include_system boolean DEFAULT false",
+      "result": "TABLE(nspname name, relname name, n_live_tup bigint, n_mod_since_analyze bigint, last_analyze timestamp with time zone, last_autoanalyze timestamp with time zone, analyze_count bigint, autoanalyze_count bigint, effective_analyze_threshold double precision, effective_analyze_scale_factor double precision, estimated_analyze_trigger_threshold double precision, default_statistics_target integer, has_extended_stats boolean, is_partitioned boolean, signals text[], investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "nspname",
+          "type": "name"
+        },
+        {
+          "name": "relname",
+          "type": "name"
+        },
+        {
+          "name": "n_live_tup",
+          "type": "bigint"
+        },
+        {
+          "name": "n_mod_since_analyze",
+          "type": "bigint"
+        },
+        {
+          "name": "last_analyze timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "last_autoanalyze timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "analyze_count",
+          "type": "bigint"
+        },
+        {
+          "name": "autoanalyze_count",
+          "type": "bigint"
+        },
+        {
+          "name": "effective_analyze_threshold double",
+          "type": "precision"
+        },
+        {
+          "name": "effective_analyze_scale_factor double",
+          "type": "precision"
+        },
+        {
+          "name": "estimated_analyze_trigger_threshold double",
+          "type": "precision"
+        },
+        {
+          "name": "default_statistics_target",
+          "type": "integer"
+        },
+        {
+          "name": "has_extended_stats",
+          "type": "boolean"
+        },
+        {
+          "name": "is_partitioned",
+          "type": "boolean"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_storage",
+      "identity_args": "",
+      "full_args": "",
+      "result": "TABLE(snapshot_count bigint, statement_row_count bigint, snapshots_bytes bigint, statements_bytes bigint, total_bytes bigint, snapshots_pretty text, statements_pretty text, total_pretty text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.3.0",
+      "result_columns": [
+        {
+          "name": "snapshot_count",
+          "type": "bigint"
+        },
+        {
+          "name": "statement_row_count",
+          "type": "bigint"
+        },
+        {
+          "name": "snapshots_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "statements_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "total_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "snapshots_pretty",
+          "type": "text"
+        },
+        {
+          "name": "statements_pretty",
+          "type": "text"
+        },
+        {
+          "name": "total_pretty",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_storage_health",
+      "identity_args": "schema_name text, result_limit integer, include_system boolean",
+      "full_args": "schema_name text DEFAULT NULL::text, result_limit integer DEFAULT 50, include_system boolean DEFAULT false",
+      "result": "TABLE(nspname name, relname name, table_bytes bigint, index_bytes bigint, toast_bytes bigint, total_bytes bigint, n_live_tup bigint, n_dead_tup bigint, dead_tuple_ratio numeric, relpages bigint, index_to_table_ratio numeric, bytes_per_live_tup numeric, fillfactor double precision, signals text[], investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "nspname",
+          "type": "name"
+        },
+        {
+          "name": "relname",
+          "type": "name"
+        },
+        {
+          "name": "table_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "index_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "toast_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "total_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "n_live_tup",
+          "type": "bigint"
+        },
+        {
+          "name": "n_dead_tup",
+          "type": "bigint"
+        },
+        {
+          "name": "dead_tuple_ratio",
+          "type": "numeric"
+        },
+        {
+          "name": "relpages",
+          "type": "bigint"
+        },
+        {
+          "name": "index_to_table_ratio",
+          "type": "numeric"
+        },
+        {
+          "name": "bytes_per_live_tup",
+          "type": "numeric"
+        },
+        {
+          "name": "fillfactor double",
+          "type": "precision"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_structural",
+      "identity_args": "schema_name text, result_limit integer",
+      "full_args": "schema_name text DEFAULT NULL::text, result_limit integer DEFAULT 100",
+      "result": "TABLE(object_type text, nspname name, object_name name, object_oid oid, related_table name, signal text, priority text, observed_metric text, threshold text, evidence text, investigations text, observation_status text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "object_type",
+          "type": "text"
+        },
+        {
+          "name": "nspname",
+          "type": "name"
+        },
+        {
+          "name": "object_name",
+          "type": "name"
+        },
+        {
+          "name": "object_oid",
+          "type": "oid"
+        },
+        {
+          "name": "related_table",
+          "type": "name"
+        },
+        {
+          "name": "signal",
+          "type": "text"
+        },
+        {
+          "name": "priority",
+          "type": "text"
+        },
+        {
+          "name": "observed_metric",
+          "type": "text"
+        },
+        {
+          "name": "threshold",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        },
+        {
+          "name": "observation_status",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_structural_summary",
+      "identity_args": "schema_name text",
+      "full_args": "schema_name text DEFAULT NULL::text",
+      "result": "TABLE(user_tables bigint, leaf_partitions bigint, partitioned_parents bigint, physical_indexes bigint, total_table_bytes bigint, total_index_bytes bigint, total_toast_bytes bigint, total_live_tup bigint, total_dead_tup bigint, weighted_hot_update_ratio numeric, invalid_index_candidates bigint, low_usage_index_candidates bigint, structurally_equivalent_pairs bigint, foreign_key_coverage_candidates bigint, vacuum_investigation_candidates bigint, statistics_freshness_candidates bigint, incomplete_observations bigint)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "user_tables",
+          "type": "bigint"
+        },
+        {
+          "name": "leaf_partitions",
+          "type": "bigint"
+        },
+        {
+          "name": "partitioned_parents",
+          "type": "bigint"
+        },
+        {
+          "name": "physical_indexes",
+          "type": "bigint"
+        },
+        {
+          "name": "total_table_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "total_index_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "total_toast_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "total_live_tup",
+          "type": "bigint"
+        },
+        {
+          "name": "total_dead_tup",
+          "type": "bigint"
+        },
+        {
+          "name": "weighted_hot_update_ratio",
+          "type": "numeric"
+        },
+        {
+          "name": "invalid_index_candidates",
+          "type": "bigint"
+        },
+        {
+          "name": "low_usage_index_candidates",
+          "type": "bigint"
+        },
+        {
+          "name": "structurally_equivalent_pairs",
+          "type": "bigint"
+        },
+        {
+          "name": "foreign_key_coverage_candidates",
+          "type": "bigint"
+        },
+        {
+          "name": "vacuum_investigation_candidates",
+          "type": "bigint"
+        },
+        {
+          "name": "statistics_freshness_candidates",
+          "type": "bigint"
+        },
+        {
+          "name": "incomplete_observations",
+          "type": "bigint"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_summary",
+      "identity_args": "scope text",
+      "full_args": "scope text DEFAULT 'current_database'::text",
+      "result": "TABLE(tracked_entries bigint, total_calls bigint, total_exec_time_ms double precision, total_plan_time_ms double precision, weighted_mean_exec_time_ms double precision, shared_blks_hit_ratio double precision, shared_blks_read bigint, temp_blks_total bigint, wal_bytes numeric, top1_time_share_percent double precision, top5_time_share_percent double precision, top10_time_share_percent double precision, stats_reset timestamp with time zone)",
+      "volatility": "VOLATILE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.2.0",
+      "result_columns": [
+        {
+          "name": "tracked_entries",
+          "type": "bigint"
+        },
+        {
+          "name": "total_calls",
+          "type": "bigint"
+        },
+        {
+          "name": "total_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "total_plan_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "weighted_mean_exec_time_ms double",
+          "type": "precision"
+        },
+        {
+          "name": "shared_blks_hit_ratio double",
+          "type": "precision"
+        },
+        {
+          "name": "shared_blks_read",
+          "type": "bigint"
+        },
+        {
+          "name": "temp_blks_total",
+          "type": "bigint"
+        },
+        {
+          "name": "wal_bytes",
+          "type": "numeric"
+        },
+        {
+          "name": "top1_time_share_percent double",
+          "type": "precision"
+        },
+        {
+          "name": "top5_time_share_percent double",
+          "type": "precision"
+        },
+        {
+          "name": "top10_time_share_percent double",
+          "type": "precision"
+        },
+        {
+          "name": "stats_reset timestamp with time",
+          "type": "zone"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_tables",
+      "identity_args": "schema_name text, result_limit integer, include_system boolean",
+      "full_args": "schema_name text DEFAULT NULL::text, result_limit integer DEFAULT 100, include_system boolean DEFAULT false",
+      "result": "TABLE(nspname name, relname name, relkind \"char\", n_live_tup bigint, n_dead_tup bigint, seq_scan bigint, seq_tup_read bigint, idx_scan bigint, idx_tup_fetch bigint, n_tup_ins bigint, n_tup_upd bigint, n_tup_del bigint, n_tup_hot_upd bigint, n_tup_nonhot_upd bigint, heap_blks_read bigint, heap_blks_hit bigint, shared_hit_ratio numeric, table_bytes bigint, index_bytes bigint, toast_bytes bigint, total_bytes bigint, last_vacuum timestamp with time zone, last_autovacuum timestamp with time zone, last_analyze timestamp with time zone, last_autoanalyze timestamp with time zone, n_mod_since_analyze bigint, vacuum_count bigint, autovacuum_count bigint, analyze_count bigint, autoanalyze_count bigint, is_partitioned boolean, is_partition boolean, seq_scan_share numeric, avg_seq_tup_read numeric, hot_update_ratio numeric, dead_tuple_ratio numeric, index_to_table_ratio numeric, mods_to_live_ratio numeric)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "nspname",
+          "type": "name"
+        },
+        {
+          "name": "relname",
+          "type": "name"
+        },
+        {
+          "name": "relkind",
+          "type": "\"char\""
+        },
+        {
+          "name": "n_live_tup",
+          "type": "bigint"
+        },
+        {
+          "name": "n_dead_tup",
+          "type": "bigint"
+        },
+        {
+          "name": "seq_scan",
+          "type": "bigint"
+        },
+        {
+          "name": "seq_tup_read",
+          "type": "bigint"
+        },
+        {
+          "name": "idx_scan",
+          "type": "bigint"
+        },
+        {
+          "name": "idx_tup_fetch",
+          "type": "bigint"
+        },
+        {
+          "name": "n_tup_ins",
+          "type": "bigint"
+        },
+        {
+          "name": "n_tup_upd",
+          "type": "bigint"
+        },
+        {
+          "name": "n_tup_del",
+          "type": "bigint"
+        },
+        {
+          "name": "n_tup_hot_upd",
+          "type": "bigint"
+        },
+        {
+          "name": "n_tup_nonhot_upd",
+          "type": "bigint"
+        },
+        {
+          "name": "heap_blks_read",
+          "type": "bigint"
+        },
+        {
+          "name": "heap_blks_hit",
+          "type": "bigint"
+        },
+        {
+          "name": "shared_hit_ratio",
+          "type": "numeric"
+        },
+        {
+          "name": "table_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "index_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "toast_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "total_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "last_vacuum timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "last_autovacuum timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "last_analyze timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "last_autoanalyze timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "n_mod_since_analyze",
+          "type": "bigint"
+        },
+        {
+          "name": "vacuum_count",
+          "type": "bigint"
+        },
+        {
+          "name": "autovacuum_count",
+          "type": "bigint"
+        },
+        {
+          "name": "analyze_count",
+          "type": "bigint"
+        },
+        {
+          "name": "autoanalyze_count",
+          "type": "bigint"
+        },
+        {
+          "name": "is_partitioned",
+          "type": "boolean"
+        },
+        {
+          "name": "is_partition",
+          "type": "boolean"
+        },
+        {
+          "name": "seq_scan_share",
+          "type": "numeric"
+        },
+        {
+          "name": "avg_seq_tup_read",
+          "type": "numeric"
+        },
+        {
+          "name": "hot_update_ratio",
+          "type": "numeric"
+        },
+        {
+          "name": "dead_tuple_ratio",
+          "type": "numeric"
+        },
+        {
+          "name": "index_to_table_ratio",
+          "type": "numeric"
+        },
+        {
+          "name": "mods_to_live_ratio",
+          "type": "numeric"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_transactions",
+      "identity_args": "min_xact_age interval, scope text",
+      "full_args": "min_xact_age interval DEFAULT '00:05:00'::interval, scope text DEFAULT 'current_database'::text",
+      "result": "TABLE(pid integer, datname name, usename name, application_name text, state text, xact_start timestamp with time zone, xact_age interval, query_start timestamp with time zone, query_age interval, state_change timestamp with time zone, state_age interval, backend_xid xid, backend_xmin xid, backend_xid_age integer, backend_xmin_age integer, wait_event_type text, wait_event text, is_blocked boolean, affected_sessions bigint, query text, signals text[], investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.4.0",
+      "result_columns": [
+        {
+          "name": "pid",
+          "type": "integer"
+        },
+        {
+          "name": "datname",
+          "type": "name"
+        },
+        {
+          "name": "usename",
+          "type": "name"
+        },
+        {
+          "name": "application_name",
+          "type": "text"
+        },
+        {
+          "name": "state",
+          "type": "text"
+        },
+        {
+          "name": "xact_start timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "xact_age",
+          "type": "interval"
+        },
+        {
+          "name": "query_start timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "query_age",
+          "type": "interval"
+        },
+        {
+          "name": "state_change timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "state_age",
+          "type": "interval"
+        },
+        {
+          "name": "backend_xid",
+          "type": "xid"
+        },
+        {
+          "name": "backend_xmin",
+          "type": "xid"
+        },
+        {
+          "name": "backend_xid_age",
+          "type": "integer"
+        },
+        {
+          "name": "backend_xmin_age",
+          "type": "integer"
+        },
+        {
+          "name": "wait_event_type",
+          "type": "text"
+        },
+        {
+          "name": "wait_event",
+          "type": "text"
+        },
+        {
+          "name": "is_blocked",
+          "type": "boolean"
+        },
+        {
+          "name": "affected_sessions",
+          "type": "bigint"
+        },
+        {
+          "name": "query",
+          "type": "text"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_unused_indexes",
+      "identity_args": "schema_name text, min_index_bytes bigint, max_idx_scan bigint, result_limit integer, include_system boolean",
+      "full_args": "schema_name text DEFAULT NULL::text, min_index_bytes bigint DEFAULT 1048576, max_idx_scan bigint DEFAULT 0, result_limit integer DEFAULT 50, include_system boolean DEFAULT false",
+      "result": "TABLE(nspname name, relname name, indexrelname name, index_bytes bigint, idx_scan bigint, table_modifications bigint, stats_reset timestamp with time zone, constraint_names text[], replica_identity text, classification text, evidence text, investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "nspname",
+          "type": "name"
+        },
+        {
+          "name": "relname",
+          "type": "name"
+        },
+        {
+          "name": "indexrelname",
+          "type": "name"
+        },
+        {
+          "name": "index_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "idx_scan",
+          "type": "bigint"
+        },
+        {
+          "name": "table_modifications",
+          "type": "bigint"
+        },
+        {
+          "name": "stats_reset timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "constraint_names",
+          "type": "text[]"
+        },
+        {
+          "name": "replica_identity",
+          "type": "text"
+        },
+        {
+          "name": "classification",
+          "type": "text"
+        },
+        {
+          "name": "evidence",
+          "type": "text"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_vacuum",
+      "identity_args": "schema_name text, result_limit integer, include_system boolean",
+      "full_args": "schema_name text DEFAULT NULL::text, result_limit integer DEFAULT 50, include_system boolean DEFAULT false",
+      "result": "TABLE(nspname name, relname name, n_live_tup bigint, n_dead_tup bigint, dead_tuple_ratio numeric, reltuples real, n_ins_since_vacuum bigint, last_vacuum timestamp with time zone, last_autovacuum timestamp with time zone, vacuum_count bigint, autovacuum_count bigint, autovacuum_enabled boolean, effective_vacuum_threshold double precision, effective_vacuum_scale_factor double precision, estimated_vacuum_trigger_threshold double precision, estimated_insert_trigger_threshold double precision, xid_age integer, mxid_age integer, vacuum_in_progress boolean, signals text[], investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.5.0",
+      "result_columns": [
+        {
+          "name": "nspname",
+          "type": "name"
+        },
+        {
+          "name": "relname",
+          "type": "name"
+        },
+        {
+          "name": "n_live_tup",
+          "type": "bigint"
+        },
+        {
+          "name": "n_dead_tup",
+          "type": "bigint"
+        },
+        {
+          "name": "dead_tuple_ratio",
+          "type": "numeric"
+        },
+        {
+          "name": "reltuples",
+          "type": "real"
+        },
+        {
+          "name": "n_ins_since_vacuum",
+          "type": "bigint"
+        },
+        {
+          "name": "last_vacuum timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "last_autovacuum timestamp with time",
+          "type": "zone"
+        },
+        {
+          "name": "vacuum_count",
+          "type": "bigint"
+        },
+        {
+          "name": "autovacuum_count",
+          "type": "bigint"
+        },
+        {
+          "name": "autovacuum_enabled",
+          "type": "boolean"
+        },
+        {
+          "name": "effective_vacuum_threshold double",
+          "type": "precision"
+        },
+        {
+          "name": "effective_vacuum_scale_factor double",
+          "type": "precision"
+        },
+        {
+          "name": "estimated_vacuum_trigger_threshold double",
+          "type": "precision"
+        },
+        {
+          "name": "estimated_insert_trigger_threshold double",
+          "type": "precision"
+        },
+        {
+          "name": "xid_age",
+          "type": "integer"
+        },
+        {
+          "name": "mxid_age",
+          "type": "integer"
+        },
+        {
+          "name": "vacuum_in_progress",
+          "type": "boolean"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_vacuum_horizon",
+      "identity_args": "min_xid_age integer",
+      "full_args": "min_xid_age integer DEFAULT 100000",
+      "result": "TABLE(source_type text, source_id text, datname name, xid_or_xmin text, xid_age integer, xact_age interval, state text, slot_name name, plugin name, signals text[], investigations text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "advanced_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.4.0",
+      "result_columns": [
+        {
+          "name": "source_type",
+          "type": "text"
+        },
+        {
+          "name": "source_id",
+          "type": "text"
+        },
+        {
+          "name": "datname",
+          "type": "name"
+        },
+        {
+          "name": "xid_or_xmin",
+          "type": "text"
+        },
+        {
+          "name": "xid_age",
+          "type": "integer"
+        },
+        {
+          "name": "xact_age",
+          "type": "interval"
+        },
+        {
+          "name": "state",
+          "type": "text"
+        },
+        {
+          "name": "slot_name",
+          "type": "name"
+        },
+        {
+          "name": "plugin",
+          "type": "name"
+        },
+        {
+          "name": "signals",
+          "type": "text[]"
+        },
+        {
+          "name": "investigations",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "function_name": "pg_slow_visible_query",
+      "identity_args": "stmt_userid oid, query text",
+      "full_args": "stmt_userid oid, query text",
+      "result": "text",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL SAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "internal",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.9.0",
+      "result_columns": null
+    },
+    {
+      "function_name": "pg_slow_waits",
+      "identity_args": "scope text",
+      "full_args": "scope text DEFAULT 'current_database'::text",
+      "result": "TABLE(datname name, wait_event_type text, wait_event text, backend_type text, application_name text, session_count bigint, active_count bigint, waiting_count bigint, pct_of_observed numeric, max_query_age interval, max_xact_age interval, interpretation text)",
+      "volatility": "STABLE",
+      "parallel_safety": "PARALLEL UNSAFE",
+      "security_definer": false,
+      "is_strict": false,
+      "api_class": "stable_public",
+      "security_mode": "SECURITY INVOKER",
+      "deprecation": null,
+      "introduced_version": "0.4.0",
+      "result_columns": [
+        {
+          "name": "datname",
+          "type": "name"
+        },
+        {
+          "name": "wait_event_type",
+          "type": "text"
+        },
+        {
+          "name": "wait_event",
+          "type": "text"
+        },
+        {
+          "name": "backend_type",
+          "type": "text"
+        },
+        {
+          "name": "application_name",
+          "type": "text"
+        },
+        {
+          "name": "session_count",
+          "type": "bigint"
+        },
+        {
+          "name": "active_count",
+          "type": "bigint"
+        },
+        {
+          "name": "waiting_count",
+          "type": "bigint"
+        },
+        {
+          "name": "pct_of_observed",
+          "type": "numeric"
+        },
+        {
+          "name": "max_query_age",
+          "type": "interval"
+        },
+        {
+          "name": "max_xact_age",
+          "type": "interval"
+        },
+        {
+          "name": "interpretation",
+          "type": "text"
+        }
+      ]
+    }
+  ]
+}

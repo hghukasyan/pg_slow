@@ -1,0 +1,33 @@
+{
+  "extension_version": "0.9.0",
+  "postgres": "17.11",
+  "method": "plpgsql clock_timestamp loops n=40",
+  "apis": {
+    "pg_slow": {
+      "n": 40,
+      "median_ms": 0.458,
+      "p95_ms": 0.581,
+      "min_ms": 0.423,
+      "max_ms": 0.689
+    },
+    "pg_slow_investigate": {
+      "n": 40,
+      "median_ms": 3.805,
+      "p95_ms": 4.507,
+      "min_ms": 3.391,
+      "max_ms": 6.269
+    },
+    "pg_slow_report": {
+      "n": 40,
+      "median_ms": 4.224,
+      "p95_ms": 6.733,
+      "min_ms": 3.566,
+      "max_ms": 14.402
+    }
+  },
+  "baseline_reference": "bench/RESULTS_0.8.0.json",
+  "notes": [
+    "Security ownership/visibility helpers are STABLE SQL checks; no SECURITY DEFINER.",
+    "This smoke validates no catastrophic regression; full methodology remains RESULTS_0.8.0."
+  ]
+}

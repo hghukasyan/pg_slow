@@ -1,0 +1,270 @@
+-- Regression tests for pg_slow 0.4.0 live contention APIs
+-- Multi-session lock scenarios are covered by bench/run_contention_smoke.py
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+NOTICE:  extension "pg_stat_statements" already exists, skipping
+CREATE EXTENSION pg_slow;
+SELECT extname, extversion
+FROM pg_extension
+WHERE extname = 'pg_slow';
+ extname | extversion 
+---------+------------
+ pg_slow | 0.9.0
+(1 row)
+
+-- Function shapes
+SELECT
+    p.proname,
+    pg_get_function_identity_arguments(p.oid) AS args
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+JOIN pg_extension e ON e.extname = 'pg_slow' AND p.pronamespace = e.extnamespace
+WHERE p.proname LIKE 'pg_slow_%'
+  AND p.proname IN (
+    'pg_slow_blocking',
+    'pg_slow_blocking_tree',
+    'pg_slow_root_blockers',
+    'pg_slow_transactions',
+    'pg_slow_vacuum_horizon',
+    'pg_slow_waits',
+    'pg_slow_connections',
+    'pg_slow_incident',
+    'pg_slow_activity_scope_ok',
+    'pg_slow_relation_label'
+  )
+ORDER BY p.proname, args;
+          proname          |                 args                 
+---------------------------+--------------------------------------
+ pg_slow_activity_scope_ok | activity_datname name, scope text
+ pg_slow_blocking          | scope text
+ pg_slow_blocking_tree     | scope text, max_depth integer
+ pg_slow_connections       | 
+ pg_slow_incident          | scope text
+ pg_slow_relation_label    | lock_database oid, lock_relation oid
+ pg_slow_root_blockers     | scope text
+ pg_slow_transactions      | min_xact_age interval, scope text
+ pg_slow_vacuum_horizon    | min_xid_age integer
+ pg_slow_waits             | scope text
+(10 rows)
+
+-- Invalid parameters
+\set VERBOSITY terse
+SELECT * FROM pg_slow_blocking('everywhere');
+ERROR:  pg_slow_blocking: unsupported scope "everywhere" (supported: current_database, all_databases)
+SELECT * FROM pg_slow_blocking_tree('current_database', 0);
+ERROR:  pg_slow_blocking_tree: max_depth must be >= 1
+SELECT * FROM pg_slow_blocking_tree('current_database', 100);
+ERROR:  pg_slow_blocking_tree: max_depth must be <= 64
+SELECT * FROM pg_slow_transactions(NULL);
+ERROR:  pg_slow_transactions: min_xact_age must not be NULL
+SELECT * FROM pg_slow_vacuum_horizon(-1);
+ERROR:  pg_slow_vacuum_horizon: min_xid_age must be >= 0
+SELECT * FROM pg_slow_waits(NULL);
+ERROR:  pg_slow_waits: scope must not be NULL
+SELECT * FROM pg_slow_incident('nope');
+ERROR:  pg_slow_incident: unsupported scope "nope" (supported: current_database, all_databases)
+\set VERBOSITY default
+-- Empty contention graph (no fabricated locks)
+SELECT count(*) = 0 AS no_blocking_edges
+FROM pg_slow_blocking();
+ no_blocking_edges 
+-------------------
+ t
+(1 row)
+
+SELECT count(*) = 0 AS no_blocking_tree
+FROM pg_slow_blocking_tree();
+ no_blocking_tree 
+------------------
+ t
+(1 row)
+
+SELECT count(*) = 0 AS no_root_blockers
+FROM pg_slow_root_blockers();
+ no_root_blockers 
+------------------
+ t
+(1 row)
+
+-- Incident with no lock contention should remain well-formed
+SELECT count(*) = 1 AS incident_one_row
+FROM pg_slow_incident();
+ incident_one_row 
+------------------
+ t
+(1 row)
+
+SELECT
+    analysis_scope = 'current_database' AS default_scope,
+    blocking_relationships = 0 AS no_edges,
+    blocked_sessions = 0 AS no_blocked,
+    observation_status = 'POINT_IN_TIME' AS point_in_time,
+    'NO_SIGNIFICANT_SIGNAL_OBSERVED' = ANY (signals)
+        OR cardinality(signals) >= 1 AS has_signals
+FROM pg_slow_incident();
+ default_scope | no_edges | no_blocked | point_in_time | has_signals 
+---------------+----------+------------+---------------+-------------
+ t             | t        | t          | t             | t
+(1 row)
+
+SELECT count(*) = 1 AS incident_all_db
+FROM pg_slow_incident('all_databases');
+ incident_all_db 
+-----------------
+ t
+(1 row)
+
+-- Waits / connections are always callable
+SELECT count(*) >= 0 AS waits_ok
+FROM pg_slow_waits();
+ waits_ok 
+----------
+ t
+(1 row)
+
+SELECT count(*) >= 0 AS waits_all_ok
+FROM pg_slow_waits('all_databases');
+ waits_all_ok 
+--------------
+ t
+(1 row)
+
+SELECT count(*) = 1 AS connections_one_row
+FROM pg_slow_connections();
+ connections_one_row 
+---------------------
+ t
+(1 row)
+
+SELECT
+    max_connections > 0 AS max_conn_pos,
+    observed_client_backends >= 0 AS clients_nonneg,
+    connection_utilization_pct >= 0 AS util_nonneg,
+    nonclient_backends >= 0 AS nonclient_nonneg
+FROM pg_slow_connections();
+ max_conn_pos | clients_nonneg | util_nonneg | nonclient_nonneg 
+--------------+----------------+-------------+------------------
+ t            | t              | t           | t
+(1 row)
+
+-- Transactions with a tiny threshold may include this backend's neighbors;
+-- shape checks only (exclude self via API).
+SELECT count(*) >= 0 AS tx_ok
+FROM pg_slow_transactions(interval '0 seconds');
+ tx_ok 
+-------
+ t
+(1 row)
+
+SELECT count(*) >= 0 AS tx_default_ok
+FROM pg_slow_transactions();
+ tx_default_ok 
+---------------
+ t
+(1 row)
+
+-- Vacuum horizon with impossible threshold -> empty
+SELECT count(*) = 0 AS vac_empty_high
+FROM pg_slow_vacuum_horizon(2147483647);
+ vac_empty_high 
+----------------
+ t
+(1 row)
+
+SELECT count(*) >= 0 AS vac_ok
+FROM pg_slow_vacuum_horizon(0);
+ vac_ok 
+--------
+ t
+(1 row)
+
+-- Relation label: NULL for foreign/NULL inputs
+SELECT pg_slow_relation_label(NULL, NULL) IS NULL AS rel_null;
+ rel_null 
+----------
+ t
+(1 row)
+
+SELECT pg_slow_activity_scope_ok(NULL, 'current_database') AS scope_null_ok;
+ scope_null_ok 
+---------------
+ t
+(1 row)
+
+SELECT pg_slow_activity_scope_ok(current_database(), 'current_database') AS scope_cur_ok;
+ scope_cur_ok 
+--------------
+ t
+(1 row)
+
+SELECT NOT pg_slow_activity_scope_ok('no_such_db_zzz'::name, 'current_database') AS scope_other_filtered;
+ scope_other_filtered 
+----------------------
+ t
+(1 row)
+
+SELECT pg_slow_activity_scope_ok('no_such_db_zzz'::name, 'all_databases') AS scope_all_ok;
+ scope_all_ok 
+--------------
+ t
+(1 row)
+
+-- Backward compatibility: classic APIs still work after 0.4.0 install
+SELECT count(*) >= 0 AS classic_ok FROM pg_slow(5, 1);
+ classic_ok 
+------------
+ t
+(1 row)
+
+SELECT count(*) >= 0 AS diagnose_ok FROM pg_slow_diagnose(5);
+ diagnose_ok 
+-------------
+ t
+(1 row)
+
+SELECT tracked_entries >= 0 AS summary_ok FROM pg_slow_summary();
+ summary_ok 
+------------
+ t
+(1 row)
+
+SELECT pg_slow_snapshot('contention_compat_snap') > 0 AS snap_ok;
+ snap_ok 
+---------
+ t
+(1 row)
+
+SELECT snapshot_count >= 1 AS storage_ok FROM pg_slow_storage();
+ storage_ok 
+------------
+ t
+(1 row)
+
+SELECT pg_slow_delete_snapshot('contention_compat_snap') > 0 AS snap_deleted;
+ snap_deleted 
+--------------
+ t
+(1 row)
+
+-- SECURITY: no terminate/cancel wrappers shipped
+SELECT count(*) = 0 AS no_terminate_wrappers
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+JOIN pg_extension e ON e.extname = 'pg_slow' AND p.pronamespace = e.extnamespace
+WHERE p.proname ~* '(terminate|cancel|kill)';
+ no_terminate_wrappers 
+-----------------------
+ t
+(1 row)
+
+-- Functions are INVOKER (not DEFINER)
+SELECT count(*) = 0 AS no_security_definer
+FROM pg_proc p
+JOIN pg_namespace n ON n.oid = p.pronamespace
+JOIN pg_extension e ON e.extname = 'pg_slow' AND p.pronamespace = e.extnamespace
+WHERE p.proname LIKE 'pg_slow%'
+  AND p.prosecdef;
+ no_security_definer 
+---------------------
+ t
+(1 row)
+

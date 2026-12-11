@@ -1,0 +1,89 @@
+{
+  "postgres": "17.11 (Homebrew)",
+  "apis": {
+    "pg_slow_config": {
+      "n": 15,
+      "median_ms": 2.921,
+      "p95_ms": 3.451,
+      "p99_ms": 4.243
+    },
+    "pg_slow_config_memory": {
+      "n": 15,
+      "median_ms": 10.39,
+      "p95_ms": 11.299,
+      "p99_ms": 12.283
+    },
+    "pg_slow_config_wal": {
+      "n": 15,
+      "median_ms": 6.922,
+      "p95_ms": 7.446,
+      "p99_ms": 7.699
+    },
+    "pg_slow_config_checkpoints": {
+      "n": 15,
+      "median_ms": 2.06,
+      "p95_ms": 2.616,
+      "p99_ms": 3.374
+    },
+    "pg_slow_config_connections": {
+      "n": 15,
+      "median_ms": 9.301,
+      "p95_ms": 12.0,
+      "p99_ms": 13.021
+    },
+    "pg_slow_config_planner": {
+      "n": 15,
+      "median_ms": 14.104,
+      "p95_ms": 15.247,
+      "p99_ms": 16.506
+    },
+    "pg_slow_config_parallel": {
+      "n": 15,
+      "median_ms": 6.147,
+      "p95_ms": 6.608,
+      "p99_ms": 6.953
+    },
+    "pg_slow_config_autovacuum": {
+      "n": 15,
+      "median_ms": 8.727,
+      "p95_ms": 10.194,
+      "p99_ms": 11.23
+    },
+    "pg_slow_config_io": {
+      "n": 15,
+      "median_ms": 5.73,
+      "p95_ms": 7.255,
+      "p99_ms": 7.628
+    },
+    "pg_slow_config_observability": {
+      "n": 15,
+      "median_ms": 10.59,
+      "p95_ms": 11.187,
+      "p99_ms": 11.215
+    },
+    "pg_slow_config_consistency": {
+      "n": 15,
+      "median_ms": 8.418,
+      "p95_ms": 9.979,
+      "p99_ms": 10.12
+    },
+    "pg_slow_config_report": {
+      "n": 15,
+      "median_ms": 81.772,
+      "p95_ms": 88.229,
+      "p99_ms": 94.924
+    },
+    "pg_slow_config_summary": {
+      "n": 15,
+      "median_ms": 85.363,
+      "p95_ms": 91.92,
+      "p99_ms": 97.276
+    }
+  },
+  "throughput": {
+    "tps_without": 38415.48,
+    "tps_with_summary_poll": 23108.42,
+    "delta_pct": -39.85,
+    "summary_calls": 24
+  }
+}

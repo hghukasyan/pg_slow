@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pg-slow/pg_slow/schemas/pg_slow_report.schema.json",
+  "title": "pg_slow_report",
+  "description": "JSON report contract for pg_slow_report() schema_version 1.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "extension_version",
+    "postgres_version",
+    "generated_at",
+    "investigation_mode",
+    "scope",
+    "observation_window",
+    "completeness",
+    "summary",
+    "findings",
+    "limitations"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "extension_version": { "type": "string" },
+    "postgres_version": { "type": "string" },
+    "generated_at": { "type": "string" },
+    "investigation_mode": {
+      "type": "string",
+      "enum": ["incident", "workload", "maintenance", "configuration", "full"]
+    },
+    "scope": {
+      "type": "object",
+      "required": ["database_scope", "database_name"],
+      "properties": {
+        "database_scope": {
+          "type": "string",
+          "enum": ["current_database", "all_databases"]
+        },
+        "database_name": { "type": "string" }
+      }
+    },
+    "observation_window": { "type": "string" },
+    "completeness": {
+      "type": "string",
+      "enum": ["COMPLETE_FOR_SELECTED_MODE", "PARTIAL"]
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "overall_status",
+        "principal_findings",
+        "critical_findings",
+        "high_findings",
+        "medium_findings",
+        "info_findings",
+        "truncation_status"
+      ],
+      "properties": {
+        "overall_status": { "type": "string" },
+        "principal_findings": { "type": "integer" },
+        "critical_findings": { "type": "integer" },
+        "high_findings": { "type": "integer" },
+        "medium_findings": { "type": "integer" },
+        "info_findings": { "type": "integer" },
+        "unsupported_observations": { "type": "integer" },
+        "incomplete_observations": { "type": "integer" },
+        "suppressed_duplicate_findings": { "type": "integer" },
+        "top_investigation_category": { "type": "string" },
+        "truncation_status": {
+          "type": "string",
+          "enum": ["TRUNCATED", "NOT_TRUNCATED"]
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "priority", "status", "title"],
+        "properties": {
+          "id": { "type": "string" },
+          "category": { "type": "string" },
+          "priority": {
+            "type": "string",
+            "enum": ["CRITICAL", "HIGH", "MEDIUM", "INFO"]
+          },
+          "status": { "type": "string" },
+          "title": { "type": "string" },
+          "entity": { "type": "object" },
+          "evidence": { "type": ["string", "null"] },
+          "limitations": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

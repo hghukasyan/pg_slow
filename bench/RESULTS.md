@@ -1,3 +1,15 @@
+# pg_slow benchmark index
+
+- [0.9.0 RC smoke](RESULTS_0.9.0_smoke.json) (security/API release; methodology inherits 0.8.0)
+- [0.8.0 performance hardening](RESULTS_0.8.0.md) / [JSON](RESULTS_0.8.0.json)
+- [0.7.0 investigation baseline](RESULTS_0.7.0.md) / [JSON](BASELINE_0.7.0_results.json)
+
+- [0.7.0 investigation benchmarks](RESULTS_0.7.0.md) / [JSON](RESULTS_0.7.0.json)
+- [0.6.0 configuration](RESULTS_0.6.0.md)
+- [0.5.0 structural](RESULTS_0.5.0.md)
+- [0.4.0 contention](RESULTS_0.4.0.md)
+- [0.3.0 snapshots](RESULTS_0.3.0.md)
+
 # pg_slow 0.2.0 benchmark results
 
 Generated: 2026-12-10T16:59:31Z

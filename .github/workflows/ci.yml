@@ -58,4 +58,11 @@ jobs:
           cat results/pg_slow.out 2>/dev/null || true
           cat results/pg_slow_upgrade.out 2>/dev/null || true
           cat results/pg_slow_schema.out 2>/dev/null || true
+          cat results/pg_slow_snapshots.out 2>/dev/null || true
+          cat results/pg_slow_contention.out 2>/dev/null || true
+          cat results/pg_slow_structural.out 2>/dev/null || true
+          cat results/pg_slow_config.out 2>/dev/null || true
+          cat results/pg_slow_investigate.out 2>/dev/null || true
+          cat results/pg_slow_perf.out 2>/dev/null || true
+          cat results/pg_slow_security.out 2>/dev/null || true
           cat "$PGDATA/logfile" 2>/dev/null || true

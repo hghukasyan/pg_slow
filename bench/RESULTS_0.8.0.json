@@ -1,0 +1,184 @@
+{
+  "generated_at": "2026-12-10T23:56:00.566069+00:00",
+  "extension_version": "0.8.0",
+  "postgres": "17.11 (Homebrew)",
+  "environment": {
+    "tracked_statements": 223,
+    "iters": 21,
+    "arch": "arm64",
+    "os": "macOS-26.6.2-arm64-arm-64bit-Mach-O"
+  },
+  "benchmarks": {
+    "investigate_default": {
+      "median_ms": 4.011,
+      "p95_ms": 8.555,
+      "p99_ms": 13.839,
+      "iters": 21,
+      "result_rows": 1
+    },
+    "investigate_incident": {
+      "median_ms": 3.803,
+      "p95_ms": 6.245,
+      "p99_ms": 6.321,
+      "iters": 21,
+      "result_rows": 1
+    },
+    "investigate_workload": {
+      "median_ms": 3.949,
+      "p95_ms": 4.782,
+      "p99_ms": 4.805,
+      "iters": 21,
+      "result_rows": 16
+    },
+    "investigate_maintenance": {
+      "median_ms": 5.953,
+      "p95_ms": 9.132,
+      "p99_ms": 12.881,
+      "iters": 21,
+      "result_rows": 1
+    },
+    "investigate_configuration": {
+      "median_ms": 65.57,
+      "p95_ms": 69.452,
+      "p99_ms": 70.589,
+      "iters": 21,
+      "result_rows": 22
+    },
+    "investigate_full": {
+      "median_ms": 68.366,
+      "p95_ms": 69.44,
+      "p99_ms": 69.802,
+      "iters": 21,
+      "result_rows": 32
+    },
+    "investigation_summary": {
+      "median_ms": 3.663,
+      "p95_ms": 3.987,
+      "p99_ms": 4.084,
+      "iters": 21,
+      "result_rows": 1
+    },
+    "report": {
+      "median_ms": 3.753,
+      "p95_ms": 4.151,
+      "p99_ms": 4.658,
+      "iters": 21,
+      "result_rows": 1
+    },
+    "report_full": {
+      "median_ms": 70.144,
+      "p95_ms": 76.164,
+      "p99_ms": 76.244,
+      "iters": 21,
+      "result_rows": 1
+    },
+    "config_report_alone": {
+      "median_ms": 61.674,
+      "p95_ms": 65.724,
+      "p99_ms": 66.385,
+      "iters": 21,
+      "result_rows": 21
+    },
+    "root_blockers_alone": {
+      "median_ms": 0.088,
+      "p95_ms": 0.216,
+      "p99_ms": 0.563,
+      "iters": 21,
+      "result_rows": 0
+    }
+  },
+  "comparison_vs_0_7_0": {
+    "investigate_default": {
+      "status": "UNCHANGED_WITHIN_VARIABILITY",
+      "baseline_median_ms": 4.173,
+      "optimized_median_ms": 4.011,
+      "baseline_p95_ms": 8.28,
+      "optimized_p95_ms": 8.555,
+      "relative_change_pct": -3.88
+    },
+    "investigate_incident": {
+      "status": "IMPROVED",
+      "baseline_median_ms": 4.419,
+      "optimized_median_ms": 3.803,
+      "baseline_p95_ms": 6.643,
+      "optimized_p95_ms": 6.245,
+      "relative_change_pct": -13.94
+    },
+    "investigate_workload": {
+      "status": "UNCHANGED_WITHIN_VARIABILITY",
+      "baseline_median_ms": 4.092,
+      "optimized_median_ms": 3.949,
+      "baseline_p95_ms": 4.466,
+      "optimized_p95_ms": 4.782,
+      "relative_change_pct": -3.49
+    },
+    "investigate_maintenance": {
+      "status": "IMPROVED",
+      "baseline_median_ms": 6.628,
+      "optimized_median_ms": 5.953,
+      "baseline_p95_ms": 10.885,
+      "optimized_p95_ms": 9.132,
+      "relative_change_pct": -10.18
+    },
+    "investigate_configuration": {
+      "status": "UNCHANGED_WITHIN_VARIABILITY",
+      "baseline_median_ms": 66.678,
+      "optimized_median_ms": 65.57,
+      "baseline_p95_ms": 68.772,
+      "optimized_p95_ms": 69.452,
+      "relative_change_pct": -1.66
+    },
+    "investigate_full": {
+      "status": "UNCHANGED_WITHIN_VARIABILITY",
+      "baseline_median_ms": 69.48,
+      "optimized_median_ms": 68.366,
+      "baseline_p95_ms": 71.306,
+      "optimized_p95_ms": 69.44,
+      "relative_change_pct": -1.6
+    },
+    "investigation_summary": {
+      "status": "UNCHANGED_WITHIN_VARIABILITY",
+      "baseline_median_ms": 3.684,
+      "optimized_median_ms": 3.663,
+      "baseline_p95_ms": 4.095,
+      "optimized_p95_ms": 3.987,
+      "relative_change_pct": -0.57
+    },
+    "report": {
+      "status": "IMPROVED",
+      "baseline_median_ms": 7.356,
+      "optimized_median_ms": 3.753,
+      "baseline_p95_ms": 7.841,
+      "optimized_p95_ms": 4.151,
+      "relative_change_pct": -48.98
+    },
+    "report_full": {
+      "status": "NEW",
+      "optimized_median_ms": 70.144
+    },
+    "config_report_alone": {
+      "status": "UNCHANGED_WITHIN_VARIABILITY",
+      "baseline_median_ms": 63.452,
+      "optimized_median_ms": 61.674,
+      "baseline_p95_ms": 76.53,
+      "optimized_p95_ms": 65.724,
+      "relative_change_pct": -2.8
+    },
+    "root_blockers_alone": {
+      "status": "UNCHANGED_WITHIN_VARIABILITY",
+      "baseline_median_ms": 0.083,
+      "optimized_median_ms": 0.088,
+      "baseline_p95_ms": 0.195,
+      "optimized_p95_ms": 0.216,
+      "relative_change_pct": 6.02
+    }
+  },
+  "git_commit": "e05e6c3d6614a2f906fd7f4cd2d1a33a9eaa720f",
+  "optimizations": [
+    "pg_slow_report single investigate pass",
+    "investigate single blocking_tree materialization",
+    "config_autovacuum single bounded vacuum/statistics scan",
+    "config_planner bounded statistics scan",
+    "config_report child budgets follow result_limit"
+  ]
+}
