@@ -6,10 +6,10 @@
 
 | Item | Value |
 |---|---|
-| Commit | `040a3e1ce0ff7dc842cfd85732e618524cd0b6fc` |
+| Commit | `435fb72ad8c6bf63a90bbf6659b99e3e981b9d46` |
 | Version | `1.0.3` |
 | Archive | `dist/pg_slow-1.0.3.tar.gz` |
-| SHA-256 | `0ae27b1b5f6bf1af7af6ecc8603a3d75c3cb707265396cf4958cb690c66436ef` |
+| SHA-256 | `8e5900eecef03cd2f9f771269dac375fb4d65d0dd3e5496148da7add4d7d94a0` |
 
 ## Optional: commit regenerated checksum + launch drafts
 

@@ -3,7 +3,7 @@
 Corrective release after 1.0.2. No new diagnostics. Does not rewrite 1.0.2 artifacts.
 In-place audit corrections applied to the unpublished 1.0.3 candidate (no automatic 1.0.4 bump).
 
-**Release commit:** `040a3e1ce0ff7dc842cfd85732e618524cd0b6fc`
+**Release commit:** `435fb72ad8c6bf63a90bbf6659b99e3e981b9d46`
 
 ## Critical
 
@@ -89,4 +89,4 @@ Upgrade preserves snapshot rows. Pre-1.0.2 snapshots remain `LEGACY_UNVERIFIED` 
 ## Archive
 
 - File: `dist/pg_slow-1.0.3.tar.gz`
-- SHA-256: `0ae27b1b5f6bf1af7af6ecc8603a3d75c3cb707265396cf4958cb690c66436ef`
+- SHA-256: `8e5900eecef03cd2f9f771269dac375fb4d65d0dd3e5496148da7add4d7d94a0`
