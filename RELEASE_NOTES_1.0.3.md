@@ -3,7 +3,7 @@
 Corrective release after 1.0.2. No new diagnostics. Does not rewrite 1.0.2 artifacts.
 In-place audit corrections applied to the unpublished 1.0.3 candidate (no automatic 1.0.4 bump).
 
-**Release commit:** `435fb72ad8c6bf63a90bbf6659b99e3e981b9d46`
+**Release version:** 1.0.3 — bind publish artifacts to the Git tag `v1.0.3` and `dist/pg_slow-1.0.3.tar.gz.provenance.txt`.
 
 ## Critical
 
@@ -88,5 +88,9 @@ Upgrade preserves snapshot rows. Pre-1.0.2 snapshots remain `LEGACY_UNVERIFIED` 
 
 ## Archive
 
-- File: `dist/pg_slow-1.0.3.tar.gz`
-- SHA-256: `8e5900eecef03cd2f9f771269dac375fb4d65d0dd3e5496148da7add4d7d94a0`
+```sh
+./scripts/make_release_archive.sh   # requires clean tree; packs exact Git revision
+shasum -a 256 -c dist/pg_slow-1.0.3.tar.gz.sha256
+```
+
+Companion files (not required inside the tarball): `dist/pg_slow-1.0.3.tar.gz.sha256`, `dist/pg_slow-1.0.3.tar.gz.provenance.txt`.

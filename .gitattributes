@@ -3,6 +3,7 @@ AUDIT_FINAL.md export-ignore
 .audit_final_pg17/ export-ignore
 .cursor/ export-ignore
 agent-transcripts/ export-ignore
+dist/ export-ignore
 .env export-ignore
 .env.* export-ignore
 *.pem export-ignore
