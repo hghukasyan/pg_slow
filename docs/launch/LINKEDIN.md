@@ -1,18 +1,17 @@
-# LinkedIn draft
+# LinkedIn draft — pg_slow 1.0.3
 
-I just tagged the engineering milestone I’ve been building toward with **pg_slow 1.0.0** — a SQL-only PostgreSQL extension for performance investigation.
+Shipping **pg_slow 1.0.3**, a corrective release of the SQL-only PostgreSQL investigation toolkit I’ve been hardening for 1.0.x.
 
-The problem I kept hitting: `pg_stat_statements` and catalogs already have the evidence, but turning them into a prioritized, honest investigation still means a lot of custom SQL — and it’s easy to over-claim (CPU, disk, “root cause”, “healthy”).
+Still intentionally small:
 
-pg_slow stays intentionally small:
-
-- pure SQL / PL/pgSQL (no C, no agents, no auto-tuning)
+- pure SQL / PL/pgSQL (no C agents, no auto-tuning)
 - `pg_slow_investigate()` / `pg_slow_report()` as primary entry points
-- manual snapshots for regressions (latency vs volume kept separate)
-- SECURITY INVOKER, snapshot ownership, query-text visibility aligned with PostgreSQL rules
+- manual snapshots for regressions
+- capture-time query redaction, explicit snapshot writer grants, and safer upgrade ownership after restore
 
-v1.0.0 freezes the public API and JSON report schema for 1.x. Verified with installcheck on PostgreSQL 14–18 (CI) and local 17/18 runs. Measured report latency is a few milliseconds on a quiet lab cluster — not “zero overhead.”
+What 1.0.3 tightens: management ownership is not auto-bound on upgrade (avoids OID-collision authorization after restore into another cluster), with administrator-controlled recovery when you confirm same-cluster continuity. Verified with full installcheck on PostgreSQL 14–18.
 
-Limitations are documented on purpose: no continuous monitoring, no automatic remediation, and “no findings” never means the database is healthy.
+Limitations stay documented: not continuous monitoring, no automatic remediation, and “no findings” never means healthy. This is engineering verification — not an external security certification.
 
-Repo: https://github.com/hghukasyan/pg_slow
+Repo: https://github.com/hghukasyan/pg_slow  
+Release notes: https://github.com/hghukasyan/pg_slow/blob/main/RELEASE_NOTES_1.0.3.md
