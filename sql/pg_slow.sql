@@ -1,4 +1,4 @@
--- Regression tests for pg_slow 1.0.1 (classic/extended APIs)
+-- Regression tests for pg_slow 1.0.2 (classic/extended APIs)
 -- Requires: shared_preload_libraries = 'pg_stat_statements'
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 CREATE EXTENSION pg_slow;

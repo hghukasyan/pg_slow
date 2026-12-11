@@ -39,18 +39,24 @@ SELECT pg_slow_delete_snapshot('empty_snap') > 0 AS deleted_empty;
 -- ---------------------------------------------------------------------------
 -- Synthetic fixtures
 -- ---------------------------------------------------------------------------
+SELECT pg_slow_write_gate_open();
 INSERT INTO pg_slow_snapshot (
     snapshot_id, snapshot_name, captured_at_start, captured_at_end,
-    scope, dbid, datname, stats_reset, dealloc, entry_count, created_by
-) VALUES
+    scope, dbid, datname, stats_reset, dealloc, entry_count, created_by,
+    created_by_oid, ownership_state, capture_consistent, capture_notes
+) OVERRIDING SYSTEM VALUE VALUES
  (1001, 'b_start', '2026-01-01 00:00:00+00', '2026-01-01 00:00:00+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 2, current_user),
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 2, current_user,
+  pg_slow_effective_role_oid(), 'VERIFIED', true, NULL),
  (1002, 'b_end',   '2026-01-01 00:01:40+00', '2026-01-01 00:01:40+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 3, current_user),
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 3, current_user,
+  pg_slow_effective_role_oid(), 'VERIFIED', true, NULL),
  (1003, 'c_start', '2026-01-01 00:02:00+00', '2026-01-01 00:02:00+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 2, current_user),
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 2, current_user,
+  pg_slow_effective_role_oid(), 'VERIFIED', true, NULL),
  (1004, 'c_end',   '2026-01-01 00:03:40+00', '2026-01-01 00:03:40+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 3, current_user);
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 3, current_user,
+  pg_slow_effective_role_oid(), 'VERIFIED', true, NULL);
 
 SELECT setval(pg_get_serial_sequence('pg_slow_snapshot', 'snapshot_id'), 2000) > 0 AS seq_ok;
 
@@ -108,15 +114,19 @@ WHERE queryid IN (101, 102, 104)
 ORDER BY queryid;
 
 -- Volume increase, stable latency
-INSERT INTO pg_slow_snapshot VALUES
+INSERT INTO pg_slow_snapshot (
+    snapshot_id, snapshot_name, captured_at_start, captured_at_end,
+    scope, dbid, datname, stats_reset, dealloc, entry_count, created_by,
+    created_by_oid, ownership_state, capture_consistent, capture_notes
+) OVERRIDING SYSTEM VALUE VALUES
  (1005, 'v_b_start', '2026-01-01 00:04:00+00', '2026-01-01 00:04:00+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user),
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user, pg_slow_effective_role_oid(), 'VERIFIED', true, NULL),
  (1006, 'v_b_end', '2026-01-01 00:05:40+00', '2026-01-01 00:05:40+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user),
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user, pg_slow_effective_role_oid(), 'VERIFIED', true, NULL),
  (1007, 'v_c_start', '2026-01-01 00:06:00+00', '2026-01-01 00:06:00+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user),
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user, pg_slow_effective_role_oid(), 'VERIFIED', true, NULL),
  (1008, 'v_c_end', '2026-01-01 00:07:40+00', '2026-01-01 00:07:40+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user);
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user, pg_slow_effective_role_oid(), 'VERIFIED', true, NULL);
 
 INSERT INTO pg_slow_snapshot_stmt VALUES
 (1005, 1, 10, 201, true, 'SELECT volume', 100, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
@@ -135,11 +145,15 @@ FROM pg_slow_regressions('v_b_start', 'v_b_end', 'v_c_start', 'v_c_end', 10, 20,
 WHERE queryid = 201;
 
 -- Counter decrease => COUNTER_RESET
-INSERT INTO pg_slow_snapshot VALUES
+INSERT INTO pg_slow_snapshot (
+    snapshot_id, snapshot_name, captured_at_start, captured_at_end,
+    scope, dbid, datname, stats_reset, dealloc, entry_count, created_by,
+    created_by_oid, ownership_state, capture_consistent, capture_notes
+) OVERRIDING SYSTEM VALUE VALUES
  (1010, 'r_start', '2026-01-01 00:08:00+00', '2026-01-01 00:08:00+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user),
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user, pg_slow_effective_role_oid(), 'VERIFIED', true, NULL),
  (1011, 'r_end', '2026-01-01 00:08:10+00', '2026-01-01 00:08:10+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user);
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user, pg_slow_effective_role_oid(), 'VERIFIED', true, NULL);
 INSERT INTO pg_slow_snapshot_stmt VALUES
 (1010, 1, 10, 301, true, 'SELECT reset', 100, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
 (1011, 1, 10, 301, true, 'SELECT reset', 40, 400, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -149,11 +163,15 @@ FROM pg_slow_delta('r_start', 'r_end', 10)
 WHERE queryid = 301;
 
 -- Global stats_reset change
-INSERT INTO pg_slow_snapshot VALUES
+INSERT INTO pg_slow_snapshot (
+    snapshot_id, snapshot_name, captured_at_start, captured_at_end,
+    scope, dbid, datname, stats_reset, dealloc, entry_count, created_by,
+    created_by_oid, ownership_state, capture_consistent, capture_notes
+) OVERRIDING SYSTEM VALUE VALUES
  (1012, 'g_start', '2026-01-01 00:09:00+00', '2026-01-01 00:09:00+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user),
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 0, 1, current_user, pg_slow_effective_role_oid(), 'VERIFIED', true, NULL),
  (1013, 'g_end', '2026-01-01 00:09:10+00', '2026-01-01 00:09:10+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:09:05+00', 0, 1, current_user);
+  'current_database', 1, 'fixture', '2026-01-01 00:09:05+00', 0, 1, current_user, pg_slow_effective_role_oid(), 'VERIFIED', true, NULL);
 INSERT INTO pg_slow_snapshot_stmt VALUES
 (1012, 1, 10, 401, true, 'SELECT global', 10, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
 (1013, 1, 10, 401, true, 'SELECT global', 20, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -161,11 +179,15 @@ INSERT INTO pg_slow_snapshot_stmt VALUES
 SELECT status FROM pg_slow_delta('g_start', 'g_end', 10) WHERE queryid = 401;
 
 -- Dealloc increase => UNCERTAIN for NEW/MISSING
-INSERT INTO pg_slow_snapshot VALUES
+INSERT INTO pg_slow_snapshot (
+    snapshot_id, snapshot_name, captured_at_start, captured_at_end,
+    scope, dbid, datname, stats_reset, dealloc, entry_count, created_by,
+    created_by_oid, ownership_state, capture_consistent, capture_notes
+) OVERRIDING SYSTEM VALUE VALUES
  (1014, 'd_start', '2026-01-01 00:10:00+00', '2026-01-01 00:10:00+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 1, 1, current_user),
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 1, 1, current_user, pg_slow_effective_role_oid(), 'VERIFIED', true, NULL),
  (1015, 'd_end', '2026-01-01 00:10:10+00', '2026-01-01 00:10:10+00',
-  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 5, 1, current_user);
+  'current_database', 1, 'fixture', '2026-01-01 00:00:00+00', 5, 1, current_user, pg_slow_effective_role_oid(), 'VERIFIED', true, NULL);
 INSERT INTO pg_slow_snapshot_stmt VALUES
 (1014, 1, 10, 501, true, 'SELECT old', 10, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
 (1015, 1, 10, 502, true, 'SELECT maybe_new', 10, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -173,6 +195,8 @@ INSERT INTO pg_slow_snapshot_stmt VALUES
 SELECT queryid, status
 FROM pg_slow_delta('d_start', 'd_end', 10)
 ORDER BY queryid;
+
+SELECT pg_slow_write_gate_close();
 
 \set VERBOSITY terse
 SELECT count(*) FROM pg_slow_delta('b_end', 'b_start', 5);

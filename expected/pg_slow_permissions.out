@@ -2,12 +2,14 @@
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 NOTICE:  extension "pg_stat_statements" already exists, skipping
 CREATE EXTENSION pg_slow;
-SELECT count(*) = 0 AS no_security_definer
+-- 1.0.2: narrowly scoped DEFINER lifecycle (snapshot/delete/prune/reassign/write-gate)
+SELECT count(*) >= 5 AS has_scoped_security_definer
 FROM pg_proc p
 JOIN pg_extension e ON e.extname = 'pg_slow' AND p.pronamespace = e.extnamespace
-WHERE p.prosecdef;
- no_security_definer 
----------------------
+WHERE p.prosecdef
+  AND p.proname LIKE 'pg_slow%';
+ has_scoped_security_definer 
+-----------------------------
  t
 (1 row)
 

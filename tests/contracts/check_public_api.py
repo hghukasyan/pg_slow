@@ -89,8 +89,10 @@ def main() -> int:
             errors.append(
                 f"PARALLEL CHANGE: {key[0]}({key[1]}): {exp['parallel_safety']} -> {act['parallel_safety']}"
             )
-        if act["security_definer"]:
+        if act["security_definer"] and not exp.get("security_definer"):
             errors.append(f"SECURITY DEFINER introduced: {key[0]}({key[1]})")
+        if (not act["security_definer"]) and exp.get("security_definer"):
+            errors.append(f"SECURITY DEFINER removed: {key[0]}({key[1]})")
 
     # Ambiguous overloads / unexpected public signatures with same name as stable
     public_names = {k[0] for k in expected}

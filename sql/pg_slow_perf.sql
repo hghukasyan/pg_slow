@@ -1,4 +1,4 @@
--- Performance / correctness smoke for pg_slow 1.0.1
+-- Performance / correctness smoke for pg_slow 1.0.2
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 CREATE EXTENSION IF NOT EXISTS pg_slow;
 

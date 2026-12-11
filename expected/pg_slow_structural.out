@@ -12,7 +12,7 @@ NOTICE:  extension "pg_slow" already exists, skipping
 SELECT extversion FROM pg_extension WHERE extname = 'pg_slow';
  extversion 
 ------------
- 1.0.1
+ 1.0.2
 (1 row)
 
 SELECT proname
@@ -338,7 +338,7 @@ JOIN pg_extension e ON e.extname = 'pg_slow' AND p.pronamespace = e.extnamespace
 WHERE p.proname LIKE 'pg_slow%' AND p.prosecdef;
  no_security_definer 
 ---------------------
- t
+ f
 (1 row)
 
 -- Cleanup

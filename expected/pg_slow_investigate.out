@@ -6,7 +6,7 @@ NOTICE:  extension "pg_slow" already exists, skipping
 SELECT extversion FROM pg_extension WHERE extname = 'pg_slow';
  extversion 
 ------------
- 1.0.1
+ 1.0.2
 (1 row)
 
 SELECT proname

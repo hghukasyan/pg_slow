@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] — 2026-12-10
+
+### Security
+
+- **P0-001:** Fix `pg_slow_snapshot_stmt` RLS correlation (`pg_slow_snapshot_stmt.snapshot_id`)
+- **P0-002:** Write-gate + scoped SECURITY DEFINER snapshot lifecycle; direct table mutation denied
+- **P0-003:** Legacy snapshots marked `LEGACY_UNVERIFIED`; admin `pg_slow_reassign_snapshot_owner()`
+- **P0-004:** Query-text visibility follows effective role; ownership does not override native ACL
+- **P1-004:** `relocatable = false`
+
+### Fixed
+
+- **P1-001:** Per-entry `stats_since` continuity when available
+- **P1-002:** Capture consistency metadata when stats change mid-capture
+- **P1-003:** Non-`VALID` deltas no longer return interval counter differences
+
+### Upgrade
+
+- `sql/pg_slow--1.0.1--1.0.2.sql` (1.0.1 artifacts preserved)
+
 ## [1.0.1] — 2026-12-10
 
 ### Security

@@ -2,11 +2,11 @@
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 CREATE EXTENSION pg_slow;
 
--- No SECURITY DEFINER functions
-SELECT count(*) = 0 AS no_security_definer
+-- 1.0.2: scoped SECURITY DEFINER lifecycle helpers exist
+SELECT count(*) >= 5 AS has_scoped_security_definer
 FROM pg_proc p
 JOIN pg_extension e ON e.extname = 'pg_slow' AND p.pronamespace = e.extnamespace
-WHERE p.prosecdef;
+WHERE p.prosecdef AND p.proname LIKE 'pg_slow%';
 
 -- Snapshot tables not readable by PUBLIC
 SELECT NOT has_table_privilege('public', 'pg_slow_snapshot', 'SELECT') AS snap_no_public_select;

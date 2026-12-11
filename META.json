@@ -1,39 +1,39 @@
 {
-   "name": "pg_slow",
-   "abstract": "PostgreSQL performance investigation and diagnostics toolkit",
-   "description": "SQL-only toolkit for unified investigation, statement ranking, snapshots, contention, structural health, and evidence-based configuration diagnostics.",
-   "version": "1.0.1",
-   "maintainer": [
-      "pg_slow contributors"
-   ],
-   "license": "apache_2_0",
-   "release_status": "stable",
-   "provides": {
-      "pg_slow": {
-         "file": "sql/pg_slow--1.0.1.sql",
-         "version": "1.0.1",
-         "abstract": "Critical security and correctness hardening"
+  "name": "pg_slow",
+  "abstract": "PostgreSQL performance investigation and diagnostics toolkit",
+  "description": "SQL-only toolkit for unified investigation, statement ranking, snapshots, contention, structural health, and evidence-based configuration diagnostics.",
+  "version": "1.0.2",
+  "maintainer": [
+    "pg_slow contributors"
+  ],
+  "license": "apache_2_0",
+  "release_status": "stable",
+  "provides": {
+    "pg_slow": {
+      "file": "sql/pg_slow--1.0.2.sql",
+      "version": "1.0.2",
+      "abstract": "Critical security and correctness hardening"
+    }
+  },
+  "prereqs": {
+    "runtime": {
+      "requires": {
+        "PostgreSQL": "14.0.0",
+        "pg_stat_statements": "0"
       }
-   },
-   "prereqs": {
-      "runtime": {
-         "requires": {
-            "PostgreSQL": "14.0.0",
-            "pg_stat_statements": "0"
-         }
-      }
-   },
-   "meta-spec": {
-      "version": "1.0.0",
-      "url": "https://pgxn.org/meta/spec.txt"
-   },
-   "tags": [
-      "monitoring",
-      "performance",
-      "configuration",
-      "pg_stat_statements",
-      "diagnostics",
-      "investigation",
-      "security"
-   ]
+    }
+  },
+  "meta-spec": {
+    "version": "1.0.0",
+    "url": "https://pgxn.org/meta/spec.txt"
+  },
+  "tags": [
+    "monitoring",
+    "performance",
+    "configuration",
+    "pg_stat_statements",
+    "diagnostics",
+    "investigation",
+    "security"
+  ]
 }
