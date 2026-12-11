@@ -2,7 +2,7 @@
 
 **Published base on origin/main:** `4be2e9a55baf3203698c434f5f04167b4796ffd3` (1.0.3 candidate; no `v1.0.3` tag)  
 **Working tree:** in-place corrections to the unpublished 1.0.3 candidate (not pushed/tagged)  
-**Verdict:** READY_FOR_RELEASE
+**Verdict:** READY_FOR_RELEASE (after ownership/historical provenance split; see `AUDIT_FINAL.md`)
 
 ## Before → after (focused audit)
 

@@ -13,7 +13,8 @@ In-place audit corrections applied to the unpublished 1.0.3 candidate (no automa
 | P0-002 | Prefer EXECUTE-only snapshot APIs; upgrade revokes residual table DML/TRUNCATE from non-owners |
 | P0-003 | DEFINER `search_path` = `pg_catalog, <extschema>, pg_temp` |
 | P0-004 | Owner-write trigger replaces forgeable direct mutation even with legacy grants |
-| FIX-004 | Ownership requires matching `cluster_system_identifier` (admin for ambiguous restore) |
+| FIX-004 | Management uses `ownership_system_identifier`; historical `cluster_system_identifier` is comparison-only |
+| Recovery | `pg_slow_reassign_snapshot_owner` rebinds ownership to this cluster without rewriting historical provenance |
 
 ## Correctness / simplification
 

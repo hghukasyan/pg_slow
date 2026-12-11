@@ -12,8 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **P0-001:** Redact query text at snapshot capture to the effective caller (no DEFINER plaintext persistence)
 - **FIX-001:** Persist only statement rows the effective caller can identify (exclude unauthorized `queryid`s)
 - **FIX-002:** Revoke consumer `SELECT` on `pg_slow_snapshot_stmt`; API reads redact under current authorization
-- **FIX-004:** Snapshot ownership requires matching `cluster_system_identifier` (admin for ambiguous restore)
+- **FIX-004 / blocker:** Management uses `ownership_system_identifier`; historical `cluster_system_identifier` stays comparison-only (no fabricated provenance on upgrade)
 - **FIX-007:** `REVOKE EXECUTE ON FUNCTION pg_slow_snapshot FROM PUBLIC` (explicit writer grants)
+- Harden `search_path` on DEFINER-reachable authorization helpers
 - **P0-002 / P0-004:** Revoke residual non-owner table DML/TRUNCATE; owner-write trigger blocks legacy grants
 - **P0-003:** DEFINER `search_path` fixed to `pg_catalog, <extschema>, pg_temp`
 - **P1-001:** Remove persistent write-gate table

@@ -266,8 +266,8 @@ Full model: [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md) · [`SECURITY.md`
 
 | Version | Status |
 |---|---|
-| 14–18 | Supported target; CI matrix |
-| 14–16 | CI matrix on prior line; **1.0.3 local installs BLOCKED** (PostgreSQL 14–16 not installed on this host) |
+| 14–18 | Supported target |
+| 14–16 | Docker smoke: fresh install + `1.0.2→1.0.3` ownership backfill (full `installcheck` not run in containers on this pass) |
 | 17 | Locally verified 1.0.3 (`make installcheck`, **12/12**) |
 | 18 | Locally verified 1.0.3 (`make installcheck`, **12/12**) |
 

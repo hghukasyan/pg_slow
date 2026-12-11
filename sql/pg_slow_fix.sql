@@ -445,16 +445,16 @@ SELECT cluster_system_identifier IS NOT NULL AS has_sysid
 FROM pg_slow_snapshot WHERE snapshot_name = 'sysid_check';
 SELECT pg_slow_delete_snapshot('sysid_check') > 0 AS sysid_cleaned;
 
--- FIX-004: matching role OID + foreign cluster id ⇒ not owner
+-- Cross-cluster: foreign ownership binding denies manage; historical id separate
 GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_fix_b;
 SET ROLE pslow_fix_b;
 SELECT pg_slow_snapshot('xcluster') > 0 AS xcluster_cap;
 RESET ROLE;
 UPDATE pg_slow_snapshot
-SET cluster_system_identifier = 1
+SET ownership_system_identifier = 1
 WHERE snapshot_name = 'xcluster';
 SET ROLE pslow_fix_b;
-SELECT count(*) = 0 AS xcluster_hidden_after_sysid_mismatch
+SELECT count(*) = 0 AS xcluster_hidden_after_ownership_mismatch
 FROM pg_slow_snapshot WHERE snapshot_name = 'xcluster';
 DO $$
 BEGIN
@@ -468,7 +468,18 @@ BEGIN
     END;
 END $$;
 RESET ROLE;
-SELECT pg_slow_delete_snapshot('xcluster') > 0 AS xcluster_admin_deleted;
+-- Admin reassign restores management without rewriting historical provenance
+SELECT cluster_system_identifier AS hist_before
+FROM pg_slow_snapshot WHERE snapshot_name = 'xcluster' \gset
+SELECT pg_slow_reassign_snapshot_owner('xcluster', 'pslow_fix_b') > 0 AS xcluster_reassigned;
+SELECT ownership_system_identifier IS NOT DISTINCT FROM pg_slow_current_system_identifier()
+    AS ownership_rebound,
+       cluster_system_identifier IS NOT DISTINCT FROM :hist_before
+    AS historical_provenance_preserved
+FROM pg_slow_snapshot WHERE snapshot_name = 'xcluster';
+SET ROLE pslow_fix_b;
+SELECT pg_slow_delete_snapshot('xcluster') > 0 AS xcluster_owner_deleted_after_reassign;
+RESET ROLE;
 
 -- FIX-005: overlapping capture windows ⇒ UNCERTAIN (no confident rates)
 INSERT INTO pg_slow_snapshot (

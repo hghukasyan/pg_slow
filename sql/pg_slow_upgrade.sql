@@ -44,10 +44,25 @@ SELECT pg_slow_delete_snapshot('up_103') > 0 AS snap_deleted;
 
 DROP EXTENSION pg_slow;
 
--- Path B: 1.0.2 -> 1.0.3
+-- Path B: 1.0.2 -> 1.0.3 with ordinary writer ownership continuity
 CREATE EXTENSION pg_slow VERSION '1.0.2';
 SELECT extversion AS v102_fresh FROM pg_extension WHERE extname = 'pg_slow';
-SELECT pg_slow_snapshot('from_102') > 0 AS snap_102;
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'pslow_upg_writer') THEN
+        CREATE ROLE pslow_upg_writer LOGIN;
+    END IF;
+END $$;
+GRANT SELECT ON pg_slow_snapshot TO pslow_upg_writer;
+GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO pslow_upg_writer;
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_upg_writer;
+GRANT EXECUTE ON FUNCTION pg_slow_delete_snapshot(text) TO pslow_upg_writer;
+GRANT EXECUTE ON FUNCTION pg_slow_delta(text, text, integer) TO pslow_upg_writer;
+SET ROLE pslow_upg_writer;
+SELECT pg_slow_snapshot('from_102_a') > 0 AS snap_102_a;
+SELECT pg_sleep(0.05);
+SELECT pg_slow_snapshot('from_102_b') > 0 AS snap_102_b;
+RESET ROLE;
 ALTER EXTENSION pg_slow UPDATE TO '1.0.3';
 SELECT extversion AS v103_from_102 FROM pg_extension WHERE extname = 'pg_slow';
 SELECT count(*) = 0 AS write_gate_gone
@@ -55,12 +70,59 @@ FROM pg_catalog.pg_class c
 JOIN pg_namespace n ON n.oid=c.relnamespace
 JOIN pg_extension e ON e.extname='pg_slow' AND e.extnamespace=n.oid
 WHERE c.relname='pg_slow_internal_write_gate';
-SELECT snapshot_count >= 1 AS snap_preserved_102 FROM pg_slow_storage();
+SELECT snapshot_count >= 2 AS snap_preserved_102 FROM pg_slow_storage();
 SELECT NOT has_function_privilege('public', 'pg_slow_snapshot(text,text)', 'EXECUTE')
     AS upgrade_public_no_snapshot_execute;
 SELECT NOT has_table_privilege('public', 'pg_slow_snapshot_stmt', 'SELECT')
     AS upgrade_public_no_stmt_select;
-SELECT pg_slow_delete_snapshot('from_102') > 0 AS deleted_102;
+-- Ownership binding backfilled; historical cluster id not fabricated
+SELECT bool_and(ownership_system_identifier IS NOT NULL) AS ownership_bound_after_upgrade,
+       bool_and(cluster_system_identifier IS NULL) AS historical_sysid_not_fabricated
+FROM pg_slow_snapshot WHERE snapshot_name LIKE 'from_102_%';
+-- Re-grant EXECUTE after upgrade revoke-from-PUBLIC
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_upg_writer;
+GRANT EXECUTE ON FUNCTION pg_slow_delete_snapshot(text) TO pslow_upg_writer;
+GRANT EXECUTE ON FUNCTION pg_slow_delta(text, text, integer) TO pslow_upg_writer;
+SET ROLE pslow_upg_writer;
+SELECT count(*) = 2 AS writer_sees_own_after_upgrade FROM pg_slow_snapshot;
+SELECT bool_and(status = 'UNCERTAIN') AS upgraded_compare_uncertain_without_hist_sysid
+FROM pg_slow_delta('from_102_a', 'from_102_b', 20);
+SELECT pg_slow_delete_snapshot('from_102_a') > 0
+   AND pg_slow_delete_snapshot('from_102_b') > 0 AS writer_deleted_after_upgrade;
+RESET ROLE;
+-- Ambiguous LEGACY remains non-claimable; admin reassign restores manage
+SET ROLE pslow_upg_writer;
+SELECT pg_slow_snapshot('legacy_upg') > 0 AS legacy_cap;
+RESET ROLE;
+BEGIN;
+SELECT set_config('pg_slow.reassign', '1', true);
+UPDATE pg_slow_snapshot
+SET ownership_state = 'LEGACY_UNVERIFIED',
+    ownership_system_identifier = NULL
+WHERE snapshot_name = 'legacy_upg';
+COMMIT;
+SET ROLE pslow_upg_writer;
+DO $$
+BEGIN
+    BEGIN
+        PERFORM pg_slow_delete_snapshot('legacy_upg');
+        RAISE EXCEPTION 'legacy must not be claimable';
+    EXCEPTION
+        WHEN insufficient_privilege THEN NULL;
+        WHEN OTHERS THEN
+            IF SQLSTATE = '42501' OR SQLERRM ILIKE '%not found%' THEN NULL; ELSE RAISE; END IF;
+    END;
+END $$;
+RESET ROLE;
+SELECT pg_slow_reassign_snapshot_owner('legacy_upg', 'pslow_upg_writer') > 0 AS legacy_reassigned;
+SET ROLE pslow_upg_writer;
+SELECT ownership_state = 'VERIFIED'
+   AND ownership_system_identifier IS NOT DISTINCT FROM pg_slow_current_system_identifier()
+    AS legacy_recovered
+FROM pg_slow_snapshot
+WHERE snapshot_name = 'legacy_upg';
+SELECT pg_slow_delete_snapshot('legacy_upg') > 0 AS legacy_deleted;
+RESET ROLE;
 
 DROP EXTENSION pg_slow;
 

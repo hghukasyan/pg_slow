@@ -31,9 +31,25 @@ REVOKE ALL ON TABLE pg_slow_snapshot_stmt FROM monitor_role;
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON pg_slow_snapshot FROM monitor_role;
 ```
 
-## Ownership
+## Ownership vs historical provenance
 
-- `VERIFIED` + matching `created_by_oid` + matching `cluster_system_identifier` ⇒ owner may manage
-- Missing or mismatched cluster provenance ⇒ table owner/superuser only (admin verification)
-- `LEGACY_UNVERIFIED` ⇒ table owner/superuser only until `pg_slow_reassign_snapshot_owner`
-- Cross-cluster compares are rejected when both sides are known and differ; missing provenance marks comparison `UNCERTAIN`
+| Column | Purpose |
+|---|---|
+| `ownership_system_identifier` | Management authorization binding to a live cluster |
+| `cluster_system_identifier` | Historical capture provenance for interval comparisons only |
+
+- `VERIFIED` + matching `created_by_oid` + matching `ownership_system_identifier` ⇒ owner may manage
+- Missing/mismatched **ownership** binding ⇒ table owner/superuser only
+- `LEGACY_UNVERIFIED` or NULL ownership binding ⇒ admin-only until `pg_slow_reassign_snapshot_owner`
+- Historical `cluster_system_identifier` is **not** used for manage/delete authorization
+- Cross-cluster compares are rejected when both historical ids are known and differ; missing historical id marks comparison `UNCERTAIN` (never auto-VALID)
+- Upgrade from 1.0.2 backfills **ownership** binding for `VERIFIED` rows on the upgrading cluster; it does **not** fabricate historical `cluster_system_identifier`
+
+### Administrative recovery
+
+```sql
+-- After restore into another cluster, or for LEGACY_UNVERIFIED / unbound rows:
+SELECT pg_slow_reassign_snapshot_owner('snap_name_or_id', 'intended_owner_role');
+-- Sets VERIFIED + ownership_system_identifier = this cluster.
+-- Does not rewrite historical cluster_system_identifier.
+```
