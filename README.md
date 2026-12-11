@@ -2,6 +2,10 @@
 
 SQL-native PostgreSQL performance investigation.
 
+<p align="center">
+  <img src="assets/pg_slow-banner.jpg" alt="pg_slow — SQL-native PostgreSQL performance investigation" width="920" />
+</p>
+
 A PostgreSQL extension for investigating slow queries, workload regressions, lock contention, structural issues and configuration signals directly from SQL.
 
 [![Version](https://img.shields.io/badge/version-1.0.3-blue)](https://github.com/hghukasyan/pg_slow)
