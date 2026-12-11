@@ -66,12 +66,12 @@ find "$STAGE" -exec touch -t 202612101900.00 {} +
 find "$STAGE" -name '._*' -delete 2>/dev/null || true
 
 OUT="$ROOT/dist/pg_slow-${VERSION}.tar.gz"
-# Prefer GNU tar reproducible flags when available
+# Reproducible tar + gzip (-n omits gzip header timestamp)
 if tar --version 2>/dev/null | head -1 | grep -qi 'gnu tar'; then
   tar -C "$TMP" --sort=name --owner=0 --group=0 --numeric-owner \
-    --mtime='2026-12-10 19:00:00 UTC' -czf "$OUT" "$PREFIX"
+    --mtime='2026-12-10 19:00:00 UTC' -cf - "$PREFIX" | gzip -n > "$OUT"
 else
-  tar -C "$TMP" -czf "$OUT" "$PREFIX"
+  tar -C "$TMP" -cf - "$PREFIX" | gzip -n > "$OUT"
 fi
 
 SUM="$ROOT/dist/pg_slow-${VERSION}.tar.gz.sha256"
