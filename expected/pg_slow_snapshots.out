@@ -5,7 +5,7 @@ CREATE EXTENSION pg_slow;
 SELECT extversion FROM pg_extension WHERE extname = 'pg_slow';
  extversion 
 ------------
- 1.0.0
+ 1.0.1
 (1 row)
 
 SELECT proname

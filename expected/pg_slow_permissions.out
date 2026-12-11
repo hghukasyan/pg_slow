@@ -70,8 +70,15 @@ BEGIN
     BEGIN
         PERFORM pg_slow_delete_snapshot('perm_owner');
         RAISE EXCEPTION 'non-owner should fail';
-    EXCEPTION WHEN insufficient_privilege THEN
-        NULL;
+    EXCEPTION
+        WHEN insufficient_privilege THEN
+            NULL;
+        WHEN OTHERS THEN
+            IF SQLSTATE = '42501' OR SQLERRM ILIKE '%not found%' THEN
+                NULL;
+            ELSE
+                RAISE;
+            END IF;
     END;
     -- can capture own
     PERFORM pg_slow_snapshot('perm_monitor_own');

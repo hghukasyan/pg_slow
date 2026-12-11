@@ -1,6 +1,6 @@
 # pg_slow extension
 comment = 'PostgreSQL performance investigation and diagnostics toolkit'
-default_version = '1.0.0'
+default_version = '1.0.1'
 relocatable = true
 requires = 'pg_stat_statements'
 superuser = false

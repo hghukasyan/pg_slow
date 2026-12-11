@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — 2026-12-10
+
+### Security
+
+- **FIX-001:** Row-level security (FORCE) on snapshot tables; direct DML cannot access or modify other users' snapshots or query text
+- **FIX-002:** `created_by_oid` ownership; role drop/recreate with the same name no longer inherits snapshots; `created_by` remains display-only
+- Ownership guard trigger prevents forging `created_by` / `created_by_oid`
+- Recommended grants no longer include `UPDATE` on `pg_slow_snapshot_stmt`
+
+### Fixed
+
+- **FIX-003:** When `dealloc` increases between snapshots, identities present in both ends are `UNCERTAIN` (not falsely `VALID`)
+- **FIX-004:** `interval_mean_plan_time_ms` uses `delta_plan / delta_plans` (not execution calls)
+
+### Tests
+
+- `sql/pg_slow_fix.sql` — adversarial two-role isolation + synthetic continuity/planning fixtures
+
+### Upgrade
+
+- `sql/pg_slow--1.0.0--1.0.1.sql` preserves snapshot rows; backfills `created_by_oid` where role names still resolve
+
 ## [1.0.0] — 2026-12-10
 
 ### Stable

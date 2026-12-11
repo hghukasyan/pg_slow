@@ -1,10 +1,11 @@
-# Security model (v0.9.0)
+# Security model (v1.0.1)
 
 ## Execution model
 
 - All functions are **SECURITY INVOKER**.
 - Functions set `search_path FROM CURRENT` (extension schema + `pg_temp` trailing).
 - No background workers, agents, scheduled jobs, or automatic remediation.
+- Snapshot authorization uses **FORCE RLS** plus ownership APIs — not SECURITY DEFINER — so `CURRENT_USER` / `SET ROLE` remain correct.
 
 ## Privileges
 
@@ -17,21 +18,31 @@
 Extension owner can use snapshots immediately. Monitoring roles need explicit grants:
 
 ```sql
-GRANT SELECT, INSERT, UPDATE, DELETE ON pg_slow_snapshot, pg_slow_snapshot_stmt TO monitor_role;
+-- 1.0.1+: RLS enforces per-owner access. Prefer no UPDATE on statement counters.
+GRANT SELECT, INSERT, DELETE ON pg_slow_snapshot TO monitor_role;
+GRANT SELECT, INSERT, DELETE ON pg_slow_snapshot_stmt TO monitor_role;
+GRANT UPDATE (captured_at_end, entry_count) ON pg_slow_snapshot TO monitor_role;
 GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO monitor_role;
 ```
 
-Granting `SELECT` on snapshot tables exposes stored historical query text to that role. Prefer API access; APIs redact query text unless the caller has native `pg_stat_statements` visibility (`superuser`, `pg_read_all_stats`, or statement `userid` = `current_user`).
+Do **not** grant unrestricted `UPDATE` on `pg_slow_snapshot_stmt` to monitoring consumers. Existing broad grants remain until revoked by the operator; FORCE RLS still blocks cross-owner row changes.
 
-## Snapshot ownership
+Granting `SELECT` on snapshot tables exposes stored historical query text **for rows RLS allows**. Prefer API access; APIs redact query text unless the caller has native `pg_stat_statements` visibility (`superuser`, `pg_read_all_stats`, or statement `userid` = `current_user`).
 
-- `created_by` stores `current_user` at capture time (**role name**, not OID).
-- `pg_slow_delete_snapshot` / eligible `pg_slow_prune_snapshots` require:
-  - creator match on `current_user`, or
+## Snapshot ownership (FIX-001 / FIX-002)
+
+- `created_by_oid` is the authoritative owner identity (`oid` of the capturing role).
+- `created_by` is a **display name** only (not used for authorization).
+- `pg_slow_can_manage_snapshot(oid)` / delete / prune require:
+  - `created_by_oid` equals the current role OID (`current_user`), or
   - table owner (`pg_slow_snapshot.relowner`), or
   - superuser
 - Authorization uses **`current_user`** (honors `SET ROLE`).
-- Role rename / drop leaves orphaned `created_by` names; table owner/superuser can still delete.
+- Role rename updates the display name on new captures only; existing rows keep their OID.
+- Role drop/recreate with the **same name** does **not** inherit prior snapshots (OID mismatch).
+- Orphaned snapshots (role gone / OID unresolved after restore) are manageable by table owner / superuser only.
+- Ownership guard trigger prevents forging `created_by` / `created_by_oid` on INSERT/UPDATE.
+- FORCE RLS applies to table owner as well for row visibility/DML; superusers bypass RLS.
 
 ## Sensitive outputs
 
@@ -49,11 +60,13 @@ Before sharing reports externally, review findings evidence for query fragments,
 
 **Snapshot lifecycle** (`pg_slow_snapshot`, `pg_slow_delete_snapshot`, `pg_slow_prune_snapshots`) writes only extension-owned snapshot objects.
 
-## Audit notes (0.9.0)
+## Audit notes
 
-| Severity | Finding | Fix |
+| Severity | Finding | Status |
 |---|---|---|
-| HIGH | Historical query text returned to any role with table `SELECT` via `pg_slow_delta` | Redact via `pg_slow_visible_query` |
-| HIGH | Any role with table `DELETE` could delete others' snapshots via API | Ownership gate on delete/prune |
-| MEDIUM | Ownership stored as role name | Documented; owner/superuser orphan recovery |
+| CRITICAL | Direct table DML bypassed ownership / redaction (FIX-001) | Fixed in 1.0.1 (FORCE RLS) |
+| HIGH | Role-name ownership reuse after drop/recreate (FIX-002) | Fixed in 1.0.1 (`created_by_oid`) |
+| HIGH | Historical query text via `pg_slow_delta` without native visibility | Redact via `pg_slow_visible_query` (0.9+) |
+| MEDIUM | Cross-cluster / OID-reuse provenance (FIX-005) | Deferred; treat foreign dumps as untrusted |
+| MEDIUM | `relocatable = true` with `SET search_path FROM CURRENT` (FIX-006) | Deferred; prefer install-time custom schema |
 | INFORMATIONAL | Internal helpers executable by PUBLIC | Required for INVOKER nesting; contract-marked internal |

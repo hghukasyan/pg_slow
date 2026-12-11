@@ -99,7 +99,8 @@ GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO pslow_sec_ap
 GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_sec_app;
 GRANT EXECUTE ON FUNCTION pg_slow_delete_snapshot(text) TO pslow_sec_app;
 GRANT EXECUTE ON FUNCTION pg_slow_resolve_snapshot(text) TO pslow_sec_app;
-GRANT EXECUTE ON FUNCTION pg_slow_can_manage_snapshot(name) TO pslow_sec_app;
+GRANT EXECUTE ON FUNCTION pg_slow_can_manage_snapshot(oid) TO pslow_sec_app;
+GRANT EXECUTE ON FUNCTION pg_slow_current_role_oid() TO pslow_sec_app;
 GRANT EXECUTE ON FUNCTION pg_slow_can_see_statement_query(oid) TO pslow_sec_app;
 GRANT EXECUTE ON FUNCTION pg_slow_visible_query(oid, text) TO pslow_sec_app;
 GRANT EXECUTE ON FUNCTION pg_slow_snapshots() TO pslow_sec_app;
@@ -112,6 +113,13 @@ BEGIN
     EXCEPTION
         WHEN insufficient_privilege THEN
             NULL;
+        WHEN OTHERS THEN
+            -- RLS hides foreign snapshots as "not found"
+            IF SQLSTATE = '42501' OR SQLERRM ILIKE '%not found%' THEN
+                NULL;
+            ELSE
+                RAISE;
+            END IF;
     END;
     RESET ROLE;
 END $$;

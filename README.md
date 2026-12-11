@@ -2,7 +2,7 @@
 
 **SQL-only** PostgreSQL performance investigation toolkit — built on [`pg_stat_statements`](https://www.postgresql.org/docs/current/pgstatstatements.html) and catalog/runtime views.
 
-**v1.0.0** is the first stable release: frozen public API contracts, security hardening, verified PostgreSQL 14–18 installchecks, upgrade safety. No automatic tuning or remediation.
+**v1.0.1** is a corrective release on the **v1.0.0** stable line: snapshot authorization (FORCE RLS), OID-based ownership, delta continuity, and planning-time denominators. Public APIs stay compatible. No automatic tuning or remediation.
 
 ```sql
 SELECT * FROM pg_slow_investigate();          -- what should I look at first?
@@ -266,18 +266,18 @@ Full model: [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md) · [`SECURITY.md`
 | Version | Status |
 |---|---|
 | 14–18 | Supported target; CI matrix |
-| 14–16 | Verified in GitHub Actions CI (`installcheck`) on `86b2145` / successor 1.0.0 candidate |
-| 17 | Locally verified (`make installcheck`, **11/11**) |
-| 18 | Locally verified (`make installcheck`, **11/11**) |
+| 14–16 | CI matrix on 1.0.0 line; **1.0.1 local installs BLOCKED** (PostgreSQL 14–16 not installed on this host) |
+| 17 | Locally verified 1.0.1 (`make installcheck`, **12/12**) |
+| 18 | Locally verified 1.0.1 (`make installcheck`, **12/12**) |
 
 ## Performance
 
-v1.0.0 freezes APIs; latency inherits the 0.8.0 single-pass report hardening:
+v1.0.x freezes APIs; latency inherits the 0.8.0 single-pass report hardening. 1.0.1 does **not** claim new performance wins (FIX-008 deferred).
 
 - [`bench/RESULTS_0.8.0.md`](bench/RESULTS_0.8.0.md) — `pg_slow_report()` ~49% faster vs 0.7.0 on PG 17.11 (7.4→3.8 ms median)
 - [`bench/RESULTS_1.0.0_smoke.csv`](bench/RESULTS_1.0.0_smoke.csv) — 1.0.0 candidate smoke (~3.9 ms report median, n=40)
 
-Prefer `incident` / `workload` for frequent checks. Do not claim zero overhead. App-TPS dual-run soak remains a local validation item (`docs/RELEASE_GATE_1.0.0.md`).
+Prefer `incident` / `workload` for frequent checks. Do not claim zero overhead.
 
 ## Known limitations
 
@@ -290,10 +290,10 @@ Prefer `incident` / `workload` for frequent checks. Do not claim zero overhead. 
 ## Upgrade instructions
 
 ```sql
-ALTER EXTENSION pg_slow UPDATE TO '1.0.0';
+ALTER EXTENSION pg_slow UPDATE TO '1.0.1';
 ```
 
-Upgrade scripts preserve existing snapshots and public APIs from 0.3.0–0.9.0. Fresh install uses `default_version = 1.0.0`. Release notes: [`RELEASE_NOTES_1.0.0.md`](RELEASE_NOTES_1.0.0.md).
+Upgrade preserves snapshot rows; `created_by_oid` is backfilled when the role name still exists. Fresh install uses `default_version = 1.0.1`. Release notes: [`RELEASE_NOTES_1.0.1.md`](RELEASE_NOTES_1.0.1.md).
 
 ## Documentation
 
@@ -787,7 +787,8 @@ Shared block reads are buffer-manager reads, not guaranteed physical disk I/O. P
 | Live contention APIs | `EXECUTE` to `PUBLIC`; session/query visibility follows `pg_stat_activity` / `pg_locks` / replication catalog rules (`SECURITY INVOKER`) |
 | Snapshot tables | **No PUBLIC grants** |
 | Snapshot functions | `EXECUTE` to `PUBLIC`, but table access is still required (`SECURITY INVOKER`) |
-| Snapshot delete/prune | Creator (`created_by`), table owner, or superuser |
+| Snapshot delete/prune | Owner OID (`created_by_oid`), table owner, or superuser |
+| Snapshot tables | FORCE RLS — monitoring roles cannot read/write other owners’ rows |
 | Historical query text via APIs | Redacted unless caller has native statement-text visibility |
 
 Roles such as `pg_monitor` / `pg_read_all_stats` improve visibility of other sessions’ query text; ordinary users may see `NULL` query text or incomplete rows. Missing information is returned as `NULL` or incomplete observation status — never fabricated. pg_slow does **not** auto-grant `pg_monitor`.
@@ -795,21 +796,22 @@ Roles such as `pg_monitor` / `pg_read_all_stats` improve visibility of other ses
 Extension owner can use snapshot APIs immediately. Monitoring roles need explicit grants:
 
 ```sql
-GRANT SELECT, INSERT, UPDATE, DELETE
-  ON pg_slow_snapshot, pg_slow_snapshot_stmt TO monitor_role;
-GRANT USAGE, SELECT
-  ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO monitor_role;
+GRANT SELECT, INSERT, DELETE ON pg_slow_snapshot TO monitor_role;
+GRANT SELECT, INSERT, DELETE ON pg_slow_snapshot_stmt TO monitor_role;
+GRANT UPDATE (captured_at_end, entry_count) ON pg_slow_snapshot TO monitor_role;
+GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO monitor_role;
 ```
 
-Historical normalized query text can still contain sensitive fragments. Do not grant broad `SELECT` on snapshot tables. Full model: [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md).
+Do not grant unrestricted `UPDATE` on statement counters. Historical normalized query text can still contain sensitive fragments. Full model: [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md).
 
 ## Upgrade paths
 
 Supported (verified in `sql/pg_slow_upgrade.sql`):
 
-- `0.9.0 → 1.0.0`
-- `0.4.0 → … → 1.0.0`
-- `0.3.0 → … → 1.0.0`
+- `1.0.0 → 1.0.1`
+- `0.9.0 → … → 1.0.1`
+- `0.4.0 → … → 1.0.1`
+- `0.3.0 → … → 1.0.1`
 
 Classic `SELECT * FROM pg_slow();` remains valid. `DROP EXTENSION pg_slow` removes snapshot tables. Snapshot data is registered with `pg_extension_config_dump`.
 
@@ -822,11 +824,11 @@ make installcheck
 PGDATABASE=contrib_regression python3 tests/contracts/check_public_api.py
 ```
 
-Regression suites: ranking, upgrade, schema, snapshots, contention, structural, config, investigate, perf, **security**.
+Regression suites: ranking, upgrade, schema, snapshots, contention, structural, config, investigate, perf, security, permissions, **fix** (1.0.1 adversarial).
 
 ```text
 pg_slow/
-├── pg_slow.control          # default_version = 1.0.0
+├── pg_slow.control          # default_version = 1.0.1
 ├── sql/                     # install + upgrade scripts + installcheck inputs
 ├── expected/
 ├── tests/contracts/         # public API manifest + checker
