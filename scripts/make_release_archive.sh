@@ -11,12 +11,16 @@ REV_INPUT="${1:-HEAD}"
 REV=$(git rev-parse --verify "${REV_INPUT}^{commit}")
 SHORT=$(git rev-parse --short "$REV")
 
-if ! git diff-index --quiet "$REV" -- || [[ -n "$(git ls-files --others --exclude-standard)" ]]; then
+# Ignore dist/ checksum churn from prior builds; everything else must match REV.
+DIRTY_TRACKED=$(git diff-index --name-only "$REV" -- . ':!dist/' || true)
+DIRTY_UNTRACKED=$(git ls-files --others --exclude-standard | grep -v '^dist/' || true)
+if [[ -n "$DIRTY_TRACKED$DIRTY_UNTRACKED" ]]; then
   if [[ "${ALLOW_DIRTY:-0}" != "1" ]]; then
-    echo "error: working tree is dirty relative to ${SHORT}." >&2
+    echo "error: working tree is dirty relative to ${SHORT} (excluding dist/)." >&2
     echo "Commit or stash changes, or set ALLOW_DIRTY=1 to archive that revision anyway" >&2
     echo "(archive content still comes only from the Git tree; uncommitted edits are omitted)." >&2
-    git status --porcelain >&2 || true
+    [[ -n "$DIRTY_TRACKED" ]] && printf 'tracked:\n%s\n' "$DIRTY_TRACKED" >&2
+    [[ -n "$DIRTY_UNTRACKED" ]] && printf 'untracked:\n%s\n' "$DIRTY_UNTRACKED" >&2
     exit 1
   fi
   echo "warning: dirty working tree; archiving Git revision ${SHORT} only" >&2
