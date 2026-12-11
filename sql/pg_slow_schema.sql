@@ -19,8 +19,21 @@ FROM slow_ext.pg_slow(5, 1, 'total', 'current_database');
 SELECT tracked_entries >= 0 AS summary_in_schema
 FROM slow_ext.pg_slow_summary();
 
+-- Persistent capture requires explicit EXECUTE (revoked from PUBLIC in 1.0.3)
+GRANT EXECUTE ON FUNCTION slow_ext.pg_slow_snapshot(text, text) TO CURRENT_USER;
 SELECT slow_ext.pg_slow_snapshot('schema_snap') > 0 AS snap_in_schema;
 SELECT slow_ext.pg_slow_delete_snapshot('schema_snap') > 0 AS deleted_schema_snap;
+
+-- Dependency in a different schema than pg_slow
+CREATE SCHEMA IF NOT EXISTS pss_alt;
+ALTER EXTENSION pg_stat_statements SET SCHEMA pss_alt;
+SELECT slow_ext.pg_slow_pss_regclass('pg_stat_statements')::text LIKE '%pss_alt%'
+    AS pss_alt_resolved;
+GRANT EXECUTE ON FUNCTION slow_ext.pg_slow_snapshot(text, text) TO CURRENT_USER;
+SELECT slow_ext.pg_slow_snapshot('schema_pss_alt') > 0 AS snap_pss_alt;
+SELECT slow_ext.pg_slow_delete_snapshot('schema_pss_alt') > 0 AS deleted_pss_alt;
+ALTER EXTENSION pg_stat_statements SET SCHEMA public;
+DROP SCHEMA pss_alt;
 
 SELECT count(*) = 0 AS blocking_in_schema
 FROM slow_ext.pg_slow_blocking();

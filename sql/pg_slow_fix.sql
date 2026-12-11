@@ -29,11 +29,16 @@ BEGIN
 END $$;
 
 SET client_min_messages = warning;
--- Legacy-style grants (INSERT/UPDATE/DELETE) — owner-write trigger + revoked DML must still block abuse
+-- Legacy-style header grants; stmt SELECT intentionally omitted (API-only query text/queryid)
 GRANT SELECT, INSERT, UPDATE, DELETE ON pg_slow_snapshot TO pslow_fix_a, pslow_fix_b, pslow_fix_c;
-GRANT SELECT, INSERT, UPDATE, DELETE ON pg_slow_snapshot_stmt TO pslow_fix_a, pslow_fix_b, pslow_fix_c;
+GRANT INSERT, UPDATE, DELETE ON pg_slow_snapshot_stmt TO pslow_fix_a, pslow_fix_b, pslow_fix_c;
 GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO pslow_fix_a, pslow_fix_b, pslow_fix_c;
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_fix_a, pslow_fix_b, pslow_fix_c;
 RESET client_min_messages;
+
+SELECT NOT has_table_privilege('pslow_fix_a', 'pg_slow_snapshot_stmt', 'SELECT')
+   AND NOT has_table_privilege('pslow_fix_b', 'pg_slow_snapshot_stmt', 'SELECT')
+   AS consumers_lack_stmt_select;
 
 -- Both users capture
 SET ROLE pslow_fix_a;
@@ -44,13 +49,10 @@ RESET ROLE;
 SET ROLE pslow_fix_b;
 SELECT pg_slow_snapshot('fix_b1') > 0 AS b_captured;
 -- P0-001: B must not see A's statement rows by known id
-SELECT count(*) > 0 AS b_stmt_visible FROM pg_slow_snapshot_stmt;
-SELECT count(*) = 0 AS b_no_alice_stmts
-FROM pg_slow_snapshot_stmt
-WHERE snapshot_id = (
-    -- cannot see alice header; use absolute id from prior knowledge via failed join
-    SELECT 1 WHERE false
-);
+-- consumer may lack stmt SELECT; visibility via owned header only
+SELECT count(*) > 0 AS b_header_visible FROM pg_slow_snapshot;
+SELECT NOT has_table_privilege('pslow_fix_b', 'pg_slow_snapshot_stmt', 'SELECT')
+    AS b_no_stmt_select;
 RESET ROLE;
 
 -- Discover alice id as table owner
@@ -58,23 +60,27 @@ SELECT snapshot_id AS alice_id FROM pg_slow_snapshot WHERE snapshot_name = 'fix_
 SELECT snapshot_id AS bob_id FROM pg_slow_snapshot WHERE snapshot_name = 'fix_b1' \gset
 
 SET ROLE pslow_fix_b;
-SELECT count(*) = 0 AS p0001_no_cross_select
-FROM pg_slow_snapshot_stmt WHERE snapshot_id = :alice_id;
-UPDATE pg_slow_snapshot_stmt SET calls = calls + 1 WHERE snapshot_id = :alice_id;
-SELECT count(*) = 0 AS p0001_no_cross_update_visible
-FROM pg_slow_snapshot_stmt WHERE snapshot_id = :alice_id;
+SELECT NOT has_table_privilege('pslow_fix_b', 'pg_slow_snapshot_stmt', 'SELECT')
+    AS p0001_no_stmt_select;
 DO $$
 BEGIN
     BEGIN
-        DELETE FROM pg_slow_snapshot_stmt WHERE snapshot_id = 1; -- alice likely 1; RLS/gate blocks
+        UPDATE pg_slow_snapshot_stmt SET calls = calls + 1 WHERE snapshot_id = 1;
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    WHEN OTHERS THEN IF SQLSTATE = '42501' THEN NULL; ELSE RAISE; END IF;
+    END;
+    BEGIN
+        DELETE FROM pg_slow_snapshot_stmt WHERE snapshot_id = 1;
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    WHEN OTHERS THEN IF SQLSTATE = '42501' THEN NULL; ELSE RAISE; END IF;
+    END;
+    -- Own counter modification blocked without SELECT / by owner-write trigger
+    BEGIN
+        UPDATE pg_slow_snapshot_stmt SET calls = calls + 1 WHERE true;
     EXCEPTION WHEN insufficient_privilege THEN NULL;
     WHEN OTHERS THEN IF SQLSTATE = '42501' THEN NULL; ELSE RAISE; END IF;
     END;
 END $$;
-SELECT count(*) = 0 AS p0001_no_cross_delete_visible
-FROM pg_slow_snapshot_stmt WHERE snapshot_id = :alice_id;
--- Own counter modification blocked by write-gate / no UPDATE policy
-UPDATE pg_slow_snapshot_stmt SET calls = calls + 1 WHERE snapshot_id = :bob_id;
 SELECT 'own_stmt_update_attempted' AS p0002_immutability;
 DO $$
 BEGIN
@@ -84,8 +90,6 @@ BEGIN
     WHEN OTHERS THEN IF SQLSTATE = '42501' THEN NULL; ELSE RAISE; END IF;
     END;
 END $$;
-SELECT count(*) > 0 AS own_stmts_still_present
-FROM pg_slow_snapshot_stmt WHERE snapshot_id = :bob_id;
 -- Metadata forgery blocked
 DO $$
 BEGIN
@@ -98,6 +102,11 @@ END $$;
 SELECT dealloc IS DISTINCT FROM 999999 AS metadata_not_forged
 FROM pg_slow_snapshot WHERE snapshot_id = :bob_id;
 RESET ROLE;
+-- Table owner verifies alice rows untouched and bob rows still present
+SELECT count(*) > 0 AS alice_stmts_preserved
+FROM pg_slow_snapshot_stmt WHERE snapshot_id = :alice_id;
+SELECT count(*) > 0 AS own_stmts_still_present
+FROM pg_slow_snapshot_stmt WHERE snapshot_id = :bob_id;
 
 -- Ownership forgery via INSERT blocked
 SET ROLE pslow_fix_b;
@@ -141,16 +150,20 @@ SELECT 'api_delete_blocked' AS p0001_api;
 -- User with no snapshots
 SET ROLE pslow_fix_c;
 SELECT count(*) = 0 AS c_sees_no_headers FROM pg_slow_snapshot;
-SELECT count(*) = 0 AS c_sees_no_stmts FROM pg_slow_snapshot_stmt;
+SELECT NOT has_table_privilege('pslow_fix_c', 'pg_slow_snapshot_stmt', 'SELECT')
+    AS c_no_stmt_select;
 RESET ROLE;
 
 -- Multiple snapshots same owner
 SET ROLE pslow_fix_a;
 SELECT pg_slow_snapshot('fix_a2') > 0 AS a_second;
 SELECT count(*) = 2 AS a_sees_two FROM pg_slow_snapshot;
-SELECT count(DISTINCT snapshot_id) = 2 AS a_stmt_snap_ids
-FROM pg_slow_snapshot_stmt;
 RESET ROLE;
+SELECT count(DISTINCT snapshot_id) = 2 AS a_stmt_snap_ids
+FROM pg_slow_snapshot_stmt
+WHERE snapshot_id IN (
+    SELECT snapshot_id FROM pg_slow_snapshot WHERE snapshot_name LIKE 'fix_a%'
+);
 
 -- SET ROLE isolation
 SET ROLE pslow_fix_a;
@@ -219,8 +232,10 @@ DROP OWNED BY pslow_fix_a;
 DROP ROLE pslow_fix_a;
 CREATE ROLE pslow_fix_a LOGIN;
 SET client_min_messages = warning;
-GRANT SELECT, INSERT, UPDATE, DELETE ON pg_slow_snapshot, pg_slow_snapshot_stmt TO pslow_fix_a;
+GRANT SELECT, INSERT, UPDATE, DELETE ON pg_slow_snapshot TO pslow_fix_a;
+GRANT INSERT, UPDATE, DELETE ON pg_slow_snapshot_stmt TO pslow_fix_a;
 GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO pslow_fix_a;
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_fix_a;
 RESET client_min_messages;
 
 SET ROLE pslow_fix_a;
@@ -272,11 +287,22 @@ INSERT INTO pg_slow_snapshot_stmt (
     (900002, (SELECT oid FROM pg_database WHERE datname = current_database()), pg_slow_effective_role_oid(),
      424242, true, 'SELECT 1', 25, 250, 50, 12, 25, 0,0,0,0,0,0,0,0, now() - interval '1 day');
 
+-- P1-003: matching stats_since remains VALID despite dealloc growth
+SELECT status = 'VALID' AS fix_dealloc_with_stats_since_valid,
+       delta_calls = 15 AS dealloc_delta_kept
+FROM pg_slow_delta('fix_c_start', 'fix_c_end', 10)
+WHERE queryid = 424242;
+
+-- Without stats_since, dealloc growth is UNCERTAIN
+UPDATE pg_slow_snapshot_stmt SET stats_since = NULL WHERE snapshot_id IN (900001, 900002);
 SELECT status = 'UNCERTAIN' AS fix_dealloc_uncertain,
        delta_calls IS NULL AS uncertain_delta_nulled,
        interval_mean_plan_time_ms IS NULL AS uncertain_no_mean
 FROM pg_slow_delta('fix_c_start', 'fix_c_end', 10)
 WHERE queryid = 424242;
+UPDATE pg_slow_snapshot_stmt
+SET stats_since = now() - interval '1 day'
+WHERE snapshot_id IN (900001, 900002);
 
 UPDATE pg_slow_snapshot SET dealloc = 1 WHERE snapshot_id = 900002;
 
@@ -319,21 +345,41 @@ SELECT secret FROM pslow_app_secret WHERE id = 1;
 SELECT secret FROM pslow_app_secret WHERE id = 1;
 RESET ROLE;
 
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_fix_app;
 SET ROLE pslow_fix_b;
 SELECT pg_slow_snapshot('cap_redact') > 0 AS consumer_captured;
-SELECT count(*) FILTER (
-         WHERE userid = (SELECT oid FROM pg_roles WHERE rolname='pslow_fix_app')
-           AND query ILIKE '%pslow_app_secret%'
-       ) = 0 AS no_plaintext_persisted
-FROM pg_slow_snapshot_stmt
-WHERE snapshot_id = (SELECT snapshot_id FROM pg_slow_snapshot WHERE snapshot_name='cap_redact');
-SELECT count(*) FILTER (
-         WHERE userid = (SELECT oid FROM pg_roles WHERE rolname='pslow_fix_app')
-       ) > 0 AS app_rows_present_redacted
-FROM pg_slow_snapshot_stmt
-WHERE snapshot_id = (SELECT snapshot_id FROM pg_slow_snapshot WHERE snapshot_name='cap_redact');
-SELECT pg_slow_delete_snapshot('cap_redact') > 0 AS cap_cleaned;
+-- Owner/table owner inspects stored rows (consumer has no stmt SELECT)
 RESET ROLE;
+SELECT count(*) FILTER (
+         WHERE userid = (SELECT oid FROM pg_roles WHERE rolname='pslow_fix_app')
+       ) = 0 AS no_restricted_identity_captured
+FROM pg_slow_snapshot_stmt
+WHERE snapshot_id = (SELECT snapshot_id FROM pg_slow_snapshot WHERE snapshot_name='cap_redact');
+-- Unauthorized capture without EXECUTE
+REVOKE EXECUTE ON FUNCTION pg_slow_snapshot(text, text) FROM pslow_fix_c;
+SET ROLE pslow_fix_c;
+DO $$
+BEGIN
+    BEGIN
+        PERFORM pg_slow_snapshot('denied_snap');
+        RAISE EXCEPTION 'unauthorized capture should fail';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+END $$;
+SELECT 'capture_requires_execute' AS fix007;
+RESET ROLE;
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_fix_c;
+-- Both NULL cluster ids ⇒ uncertain
+UPDATE pg_slow_snapshot SET cluster_system_identifier = NULL
+WHERE snapshot_name = 'cap_redact';
+SELECT pg_slow_snapshot('cap_redact2') > 0 AS cap2;
+UPDATE pg_slow_snapshot SET cluster_system_identifier = NULL
+WHERE snapshot_name = 'cap_redact2';
+SELECT count(*) FILTER (WHERE status = 'VALID') = 0 AS both_null_sysid_no_valid,
+       bool_and(status = 'UNCERTAIN') AS both_null_sysid_uncertain
+FROM pg_slow_delta('cap_redact', 'cap_redact2', 20);
+SELECT pg_slow_delete_snapshot('cap_redact') > 0 AND pg_slow_delete_snapshot('cap_redact2') > 0 AS cap_cleaned;
+
 
 -- TRUNCATE denied for monitoring-style grants
 SET ROLE pslow_fix_b;
@@ -372,10 +418,14 @@ RESET ROLE;
 DELETE FROM pg_slow_snapshot WHERE snapshot_name = 'shadow_test';
 
 -- Self-comparison / zero-duration rates
+SELECT 1 AS warmup;
+SELECT 1 AS warmup2;
 SELECT pg_slow_snapshot('self_a') > 0 AS self_a;
-SELECT bool_and(interval_seconds = 0) AS self_zero_interval,
-       bool_and(calls_per_sec IS NULL) AS self_no_rates
-FROM pg_slow_delta('self_a', 'self_a', 5);
+SELECT coalesce(bool_and(interval_seconds = 0), false) AS self_zero_interval,
+       coalesce(bool_and(status = 'UNCERTAIN'), false) AS self_uncertain,
+       coalesce(bool_and(calls_per_sec IS NULL), false) AS self_no_rates
+FROM pg_slow_delta('self_a', 'self_a', 5)
+HAVING count(*) > 0;
 SELECT pg_slow_delete_snapshot('self_a') > 0 AS self_cleaned;
 
 -- Write-gate table gone
@@ -395,5 +445,109 @@ SELECT cluster_system_identifier IS NOT NULL AS has_sysid
 FROM pg_slow_snapshot WHERE snapshot_name = 'sysid_check';
 SELECT pg_slow_delete_snapshot('sysid_check') > 0 AS sysid_cleaned;
 
+-- FIX-004: matching role OID + foreign cluster id ⇒ not owner
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_fix_b;
+SET ROLE pslow_fix_b;
+SELECT pg_slow_snapshot('xcluster') > 0 AS xcluster_cap;
+RESET ROLE;
+UPDATE pg_slow_snapshot
+SET cluster_system_identifier = 1
+WHERE snapshot_name = 'xcluster';
+SET ROLE pslow_fix_b;
+SELECT count(*) = 0 AS xcluster_hidden_after_sysid_mismatch
+FROM pg_slow_snapshot WHERE snapshot_name = 'xcluster';
+DO $$
+BEGIN
+    BEGIN
+        PERFORM pg_slow_delete_snapshot('xcluster');
+        RAISE EXCEPTION 'cross-cluster delete should fail';
+    EXCEPTION
+        WHEN insufficient_privilege THEN NULL;
+        WHEN OTHERS THEN
+            IF SQLSTATE = '42501' OR SQLERRM ILIKE '%not found%' THEN NULL; ELSE RAISE; END IF;
+    END;
+END $$;
+RESET ROLE;
+SELECT pg_slow_delete_snapshot('xcluster') > 0 AS xcluster_admin_deleted;
 
+-- FIX-005: overlapping capture windows ⇒ UNCERTAIN (no confident rates)
+INSERT INTO pg_slow_snapshot (
+    snapshot_id, snapshot_name, captured_at_start, captured_at_end, scope,
+    dbid, datname, stats_reset, dealloc, entry_count,
+    created_by, created_by_oid, ownership_state, capture_consistent,
+    cluster_system_identifier
+) OVERRIDING SYSTEM VALUE VALUES
+    (900011, 'ov_start', now() - interval '2 minutes', now() - interval '30 seconds',
+     'current_database', (SELECT oid FROM pg_database WHERE datname = current_database()),
+     current_database(), now() - interval '1 day', 0, 1,
+     current_user, pg_slow_effective_role_oid(), 'VERIFIED', true,
+     (SELECT s.system_identifier FROM pg_control_system() s)),
+    (900012, 'ov_end', now() - interval '1 minute', now() - interval '20 seconds',
+     'current_database', (SELECT oid FROM pg_database WHERE datname = current_database()),
+     current_database(), now() - interval '1 day', 0, 1,
+     current_user, pg_slow_effective_role_oid(), 'VERIFIED', true,
+     (SELECT s.system_identifier FROM pg_control_system() s));
+INSERT INTO pg_slow_snapshot_stmt (
+    snapshot_id, dbid, userid, queryid, toplevel, query,
+    calls, total_exec_time, total_plan_time, plans, rows,
+    shared_blks_hit, shared_blks_read, shared_blks_dirtied, shared_blks_written,
+    temp_blks_read, temp_blks_written, wal_records, wal_bytes
+) VALUES
+    (900011, (SELECT oid FROM pg_database WHERE datname = current_database()),
+     pg_slow_effective_role_oid(), 515151, true, 'SELECT overlap', 5, 50, 0, 0, 5,
+     0,0,0,0,0,0,0,0),
+    (900012, (SELECT oid FROM pg_database WHERE datname = current_database()),
+     pg_slow_effective_role_oid(), 515151, true, 'SELECT overlap', 15, 150, 0, 0, 15,
+     0,0,0,0,0,0,0,0);
+SELECT bool_and(status = 'UNCERTAIN') AS overlap_uncertain,
+       bool_and(calls_per_sec IS NULL) AS overlap_no_rates
+FROM pg_slow_delta('ov_start', 'ov_end', 10);
+SELECT pg_slow_delete_snapshot('ov_start') > 0
+   AND pg_slow_delete_snapshot('ov_end') > 0 AS overlap_cleaned;
+
+-- FIX-002: historical visibility after monitoring privilege revoke
+SET client_min_messages = warning;
+GRANT pg_read_all_stats TO pslow_fix_b;
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_fix_b;
+RESET client_min_messages;
+SET ROLE pslow_fix_app;
+SELECT secret FROM pslow_app_secret WHERE id = 1;
+RESET ROLE;
+SET ROLE pslow_fix_b;
+SELECT pg_slow_snapshot('hist_mon') > 0 AS hist_captured;
+RESET ROLE;
+-- With monitoring, restricted app identities may have been captured; revoke then re-check
+REVOKE pg_read_all_stats FROM pslow_fix_b;
+SELECT NOT has_table_privilege('pslow_fix_b', 'pg_slow_snapshot_stmt', 'SELECT')
+    AS hist_direct_stmt_denied;
+SET ROLE pslow_fix_b;
+SELECT bool_and(query IS NULL OR userid = pg_slow_effective_role_oid())
+   AND bool_and(queryid IS NULL OR userid = pg_slow_effective_role_oid())
+    AS hist_api_redacts_after_revoke
+FROM pg_slow_delta('hist_mon', 'hist_mon', 50);
+RESET ROLE;
+SELECT pg_slow_delete_snapshot('hist_mon') > 0 AS hist_cleaned;
+
+-- FIX-003: pg_stat_statements in a separate schema
+CREATE SCHEMA IF NOT EXISTS pss_elsewhere;
+ALTER EXTENSION pg_stat_statements SET SCHEMA pss_elsewhere;
+SELECT pg_slow_pss_regclass('pg_stat_statements')::text
+    LIKE '%pss_elsewhere%' AS pss_resolved_elsewhere;
+SELECT pg_slow_snapshot('pss_sep') > 0 AS snap_with_pss_elsewhere;
+SELECT pg_slow_delete_snapshot('pss_sep') > 0 AS pss_sep_cleaned;
+ALTER EXTENSION pg_stat_statements SET SCHEMA public;
+DROP SCHEMA pss_elsewhere;
+
+-- PUBLIC cannot execute persistent snapshot creation
+SELECT NOT has_function_privilege('public', 'pg_slow_snapshot(text,text)', 'EXECUTE')
+    AS public_lacks_snapshot_execute;
+
+-- Quoted extension schema for pg_slow (fresh install)
 DROP EXTENSION pg_slow;
+CREATE SCHEMA "Slow Quoted";
+CREATE EXTENSION pg_slow WITH SCHEMA "Slow Quoted";
+GRANT EXECUTE ON FUNCTION "Slow Quoted".pg_slow_snapshot(text, text) TO CURRENT_USER;
+SELECT "Slow Quoted".pg_slow_snapshot('quoted_schema_snap') > 0 AS quoted_snap;
+SELECT "Slow Quoted".pg_slow_delete_snapshot('quoted_schema_snap') > 0 AS quoted_deleted;
+DROP EXTENSION pg_slow;
+DROP SCHEMA "Slow Quoted";

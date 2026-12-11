@@ -55,6 +55,11 @@ FROM pg_catalog.pg_class c
 JOIN pg_namespace n ON n.oid=c.relnamespace
 JOIN pg_extension e ON e.extname='pg_slow' AND e.extnamespace=n.oid
 WHERE c.relname='pg_slow_internal_write_gate';
+SELECT snapshot_count >= 1 AS snap_preserved_102 FROM pg_slow_storage();
+SELECT NOT has_function_privilege('public', 'pg_slow_snapshot(text,text)', 'EXECUTE')
+    AS upgrade_public_no_snapshot_execute;
+SELECT NOT has_table_privilege('public', 'pg_slow_snapshot_stmt', 'SELECT')
+    AS upgrade_public_no_stmt_select;
 SELECT pg_slow_delete_snapshot('from_102') > 0 AS deleted_102;
 
 DROP EXTENSION pg_slow;
@@ -75,4 +80,16 @@ SELECT extversion AS v103_from_030 FROM pg_extension WHERE extname = 'pg_slow';
 SELECT count(*) >= 0 AS classic_ok FROM pg_slow(5,1);
 SELECT count(*) = 1 AS summary_ok FROM pg_slow_investigation_summary();
 
+DROP EXTENSION pg_slow;
+
+-- Fresh 1.0.3 ≡ upgraded ACL surface for snapshot EXECUTE / stmt SELECT
+CREATE EXTENSION pg_slow VERSION '1.0.3';
+SELECT NOT has_function_privilege('public', 'pg_slow_snapshot(text,text)', 'EXECUTE')
+    AS fresh_public_no_snapshot_execute;
+SELECT NOT has_table_privilege('public', 'pg_slow_snapshot_stmt', 'SELECT')
+    AS fresh_public_no_stmt_select;
+SELECT count(*) AS fresh_definer_count
+FROM pg_proc p
+JOIN pg_extension e ON e.extname = 'pg_slow' AND p.pronamespace = e.extnamespace
+WHERE p.prosecdef AND p.proname LIKE 'pg_slow%';
 DROP EXTENSION pg_slow;

@@ -24,6 +24,8 @@
 - The extension does not execute `ALTER SYSTEM`, configuration reload, or server restart.
 - The extension does not wrap terminate/cancel, DROP INDEX, VACUUM, ANALYZE, or REINDEX.
 - Snapshot tables have no PUBLIC grants.
+- `pg_slow_snapshot` requires an explicit `EXECUTE` grant (not granted to `PUBLIC`).
+- Do not grant `SELECT` on `pg_slow_snapshot_stmt` to consumers; use redacting APIs.
 - Snapshot delete/prune is limited to creator, table owner, or superuser.
 - Historical query text via snapshot APIs is redacted without native statement-text visibility.
 - Monitoring roles are never auto-granted.

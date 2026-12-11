@@ -150,9 +150,9 @@ BEGIN
                     USING ERRCODE = '42501';
             END IF;
         END IF;
-        -- cluster id immutable once set
-        IF OLD.cluster_system_identifier IS NOT NULL
-           AND NEW.cluster_system_identifier IS DISTINCT FROM OLD.cluster_system_identifier THEN
+        -- cluster id immutable for non-admins once set
+        IF NEW.cluster_system_identifier IS DISTINCT FROM OLD.cluster_system_identifier
+           AND NOT (pg_slow_effective_is_superuser() OR pg_slow_is_snapshot_table_owner()) THEN
             RAISE EXCEPTION 'pg_slow: cluster_system_identifier is immutable'
                 USING ERRCODE = '42501';
         END IF;

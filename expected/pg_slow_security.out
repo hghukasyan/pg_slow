@@ -10,7 +10,7 @@ JOIN pg_extension e ON e.extname = 'pg_slow' AND p.pronamespace = e.extnamespace
 WHERE p.prosecdef AND p.proname LIKE 'pg_slow%';
  has_scoped_security_definer 
 -----------------------------
- f
+ t
 (1 row)
 
 -- Snapshot tables not readable by PUBLIC

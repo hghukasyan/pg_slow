@@ -47,6 +47,7 @@ SELECT 'app_blocked_without_grants' AS app_gate;
 -- Monitor with table grants still cannot delete foreign snapshot
 GRANT SELECT, INSERT, UPDATE, DELETE ON pg_slow_snapshot, pg_slow_snapshot_stmt TO pslow_monitor;
 GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO pslow_monitor;
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO pslow_monitor;
 
 DO $$
 BEGIN

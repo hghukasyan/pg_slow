@@ -1,38 +1,39 @@
 # Release gate — pg_slow 1.0.3
 
-**Base revision:** `8ffbedcc93798b1c561858e125dcdaf18300e304` (v1.0.2 on main)  
-**Working tree:** local 1.0.3 (not pushed)  
+**Published base on origin/main:** `4be2e9a55baf3203698c434f5f04167b4796ffd3` (1.0.3 candidate; no `v1.0.3` tag)  
+**Working tree:** in-place corrections to the unpublished 1.0.3 candidate (not pushed/tagged)  
 **Verdict:** READY_FOR_RELEASE
 
-## Before → after security architecture
+## Before → after (focused audit)
 
-| | 1.0.2 | 1.0.3 |
+| | Published 1.0.3 (`4be2e9a`) | Corrected candidate |
 |---|---|---|
-| Privileged entry points | DEFINER lifecycle + write-gate open/close/is_open | DEFINER lifecycle only |
-| Persistent security objects | `pg_slow_internal_write_gate` | none (owner-write trigger) |
-| Capture query text | Stored with DEFINER visibility | Redacted to effective caller |
-| DEFINER search_path | `FROM CURRENT` (public,public,pg_temp) | `pg_catalog, <extschema>, pg_temp` |
-| Direct DML | Gate + RLS | Owner-write trigger + RLS + ACL revoke/TRUNCATE |
+| Queryid capture | Stored even when text redacted | Persist only caller-visible identities |
+| Stmt table SELECT | Residual named-role SELECT possible | Consumer SELECT revoked; API-only text/queryid |
+| `pg_stat_statements` | Unqualified name | Resolved via `pg_extension` metadata |
+| Ownership | Role OID + VERIFIED | Also requires matching `cluster_system_identifier` |
+| Snapshot EXECUTE | PUBLIC | Explicit writer grants only |
+| Missing cluster ids | `IS DISTINCT FROM` treated as compatible | Comparison marked `UNCERTAIN` |
+| Zero/overlap intervals | Rates possible | `UNCERTAIN`, no confident rates |
 
-## Issue matrix (summary)
+## FIX-001 … FIX-009
 
-| Issue | Confirmed | Result |
+| Issue | Status | Verification |
 |---|---|---|
-| P0-001 privileged capture | Yes | PASS — plaintext not persisted |
-| P0-002 auth contract | Yes | Documented + ACL revoke |
-| P0-003 DEFINER search_path | Yes | PASS |
-| P0-004 immutability / TRUNCATE | Yes | PASS |
-| P1-001 write-gate removal | Yes | PASS — gate gone |
-| P1-002 interval start→start | Yes | PASS self-compare |
-| P1-003 stats_since continuity | Yes | Implemented |
-| P1-004 legacy capture_consistent | Yes | NULL ⇒ uncertain |
-| P1-005 cluster id | Yes | Stored + compare guard |
-| P1-006 concurrency | Partial | Sequential dual-capture in suite; multi-backend soak BLOCKED locally |
+| FIX-001 queryid visibility | Confirmed → fixed | `pg_slow_fix` non-superuser capture |
+| FIX-002 historical visibility | Confirmed → fixed | Capture → revoke → API redact + no stmt SELECT |
+| FIX-003 dependency schema | Confirmed → fixed | `pg_slow_schema` + `pss_elsewhere` |
+| FIX-004 cross-cluster ownership | Confirmed → fixed | Foreign sysid hides owner manage path |
+| FIX-005 interval validation | Confirmed → fixed | Self-compare + overlap fixtures |
+| FIX-006 unknown provenance | Confirmed → fixed | Both-NULL ⇒ no VALID rows |
+| FIX-007 snapshot CREATE privileges | Confirmed → fixed | Unauthorized EXECUTE denied |
+| FIX-008 independent tests | Done | Adversarial suite in `pg_slow_fix` / schema / upgrade |
+| FIX-009 release integrity | Done | control/README/CHANGELOG/META aligned at 1.0.3 |
 
 ## Compatibility
 
 | PG14–16 | PG17 | PG18 |
 |---|---|---|
-| BLOCKED | PASS 12/12 | PASS 12/12 |
+| BLOCKED (not installed on host) | PASS 12/12 | PASS 12/12 |
 
-Fresh ≡ upgrade: 78 functions (`bench/fresh_vs_upgrade_1.0.3.json`)
+Upgrade paths in `pg_slow_upgrade`: snapshot preservation, write-gate removal, PUBLIC EXECUTE/SELECT surface matched on fresh 1.0.3.

@@ -252,10 +252,11 @@ Correlation is not causation. Live locks and cumulative/historical counters desc
 
 ## Permissions and security
 
-- All functions are **`SECURITY INVOKER`** with `SET search_path FROM CURRENT`
-- Snapshot tables have **no PUBLIC grants**
-- Snapshot delete/prune: creator, table owner, or superuser
-- Historical query text via APIs is redacted unless the caller has native `pg_stat_statements` visibility
+- Diagnostic APIs are mostly **`SECURITY INVOKER`**; snapshot lifecycle uses narrowly scoped **`SECURITY DEFINER`** with hardened `search_path`
+- `pg_slow_snapshot` **requires an explicit `EXECUTE` grant** (not granted to `PUBLIC`)
+- Do not grant `SELECT` on `pg_slow_snapshot_stmt` to consumers — use redacting APIs for query text/queryid
+- Snapshot delete/prune: verified same-cluster owner, table owner, or superuser
+- Historical query text/queryid via APIs follow current native visibility (ownership alone does not expand access)
 - Configuration reporting uses an explicit parameter allowlist
 - Reports are **not** fully anonymous — review before sharing externally
 
