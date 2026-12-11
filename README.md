@@ -784,23 +784,23 @@ Shared block reads are buffer-manager reads, not guaranteed physical disk I/O. P
 
 | Surface | Default |
 |---|---|
-| Ranking / diagnose / summary | `EXECUTE` granted to `PUBLIC`; query-text visibility follows `pg_stat_statements` |
-| Live contention APIs | `EXECUTE` to `PUBLIC`; session/query visibility follows `pg_stat_activity` / `pg_locks` / replication catalog rules (`SECURITY INVOKER`) |
-| Snapshot tables | **No PUBLIC grants** |
-| Snapshot functions | `EXECUTE` to `PUBLIC`, but table access is still required (`SECURITY INVOKER`) |
-| Snapshot delete/prune | Owner OID (`created_by_oid`), table owner, or superuser |
-| Snapshot tables | FORCE RLS — monitoring roles cannot read/write other owners’ rows |
+| Ranking / diagnose / summary | `EXECUTE` to `PUBLIC` (`SECURITY INVOKER`); query-text visibility follows `pg_stat_statements` |
+| Live contention APIs | `EXECUTE` to `PUBLIC` (`SECURITY INVOKER`); visibility follows activity/locks catalogs |
+| Snapshot tables | **No PUBLIC grants**; FORCE RLS |
+| Snapshot lifecycle functions | **No PUBLIC `EXECUTE`** on `pg_slow_snapshot`; narrowly scoped **`SECURITY DEFINER`** |
+| Snapshot delete/prune | Verified same-cluster owner OID, table owner, or superuser |
 | Historical query text via APIs | Redacted unless caller has native statement-text visibility |
 
 Roles such as `pg_monitor` / `pg_read_all_stats` improve visibility of other sessions’ query text; ordinary users may see `NULL` query text or incomplete rows. Missing information is returned as `NULL` or incomplete observation status — never fabricated. pg_slow does **not** auto-grant `pg_monitor`.
 
-Extension owner can use snapshot APIs immediately. Monitoring roles need explicit grants:
+Extension owner can use snapshot APIs immediately. Writers need explicit grants (prefer EXECUTE-only; do **not** grant stmt table DML):
 
 ```sql
-GRANT SELECT, INSERT, DELETE ON pg_slow_snapshot TO monitor_role;
-GRANT SELECT, INSERT, DELETE ON pg_slow_snapshot_stmt TO monitor_role;
-GRANT UPDATE (captured_at_end, entry_count) ON pg_slow_snapshot TO monitor_role;
-GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO monitor_role;
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO snapshot_writer_role;
+GRANT EXECUTE ON FUNCTION pg_slow_delete_snapshot(text) TO snapshot_writer_role;
+GRANT SELECT ON pg_slow_snapshot TO snapshot_writer_role;
+GRANT USAGE, SELECT ON SEQUENCE pg_slow_snapshot_snapshot_id_seq TO snapshot_writer_role;
+REVOKE ALL ON TABLE pg_slow_snapshot_stmt FROM snapshot_writer_role;
 ```
 
 Do not grant unrestricted `UPDATE` on statement counters. Historical normalized query text can still contain sensitive fragments. Full model: [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md).

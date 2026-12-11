@@ -18,4 +18,9 @@ __pycache__/
 
 # release artifacts (rebuild locally)
 dist/*.tar.gz
+dist/*.tar.gz.provenance.txt
+
+# local acceptance / audit workspaces
+.audit*/
+.audit_final_pg17/
 
