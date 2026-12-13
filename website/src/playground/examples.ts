@@ -1,5 +1,11 @@
 export const PLAYGROUND_EXAMPLES: Array<{ id: string; label: string; sql: string; note?: string }> = [
   {
+    id: 'report',
+    label: 'report (playground aggregator)',
+    sql: 'report',
+    note: 'Not a PostgreSQL or pg_slow command',
+  },
+  {
     id: 'investigate',
     label: 'pg_slow_investigate()',
     sql: `SELECT finding_id, investigation_priority, title, observation_status
@@ -51,12 +57,6 @@ FROM pg_slow_investigate();`,
     sql: "SELECT * FROM pg_stat_activity WHERE state = 'idle in transaction';",
     note: 'Simulated native view',
   },
-  {
-    id: 'report',
-    label: 'report (playground aggregator)',
-    sql: 'report',
-    note: 'Not a PostgreSQL or pg_slow command',
-  },
 ];
 
-export const DEFAULT_EXAMPLE_ID = 'investigate';
+export const DEFAULT_EXAMPLE_ID = 'report';

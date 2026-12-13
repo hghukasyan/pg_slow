@@ -5,20 +5,40 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-rule">
-  <div class="ed-shell flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3 font-mono text-[12px] text-fg-muted">
-    <p>
-      {site.name} {site.version} · {site.license} · © {year} {site.maintainer.name}
-    </p>
-    <p class="flex flex-wrap gap-x-4">
-      <a class="ed-link-plain" href={`${base}/docs/`}>Docs</a>
-      <a class="ed-link-plain" href={`${base}/#playground`}>Playground</a>
-      <a class="ed-link-plain" href={`${base}/docs/reference/api/`}>SQL API</a>
-      <a class="ed-link-plain" href={`${base}/releases/`}>Releases</a>
-      <a class="ed-link-plain" href={site.repo.url} rel="noopener noreferrer" target="_blank">GitHub</a>
-    </p>
+<footer class="border-t border-rule bg-elevated">
+  <div class="ed-shell grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <p class="text-[15px] font-semibold">pg_slow</p>
+      <p class="mt-2 max-w-xs text-sm text-fg-muted">
+        SQL-native PostgreSQL investigation. {site.licenseName}. Maintained by {site.maintainer.name}.
+      </p>
+    </div>
+    <div class="text-sm leading-7">
+      <p class="font-mono text-xs text-fg-muted">// product</p>
+      <a class="ed-link-plain block" href={`${base}/#playground`}>Playground</a>
+      <a class="ed-link-plain block" href={`${base}/docs/`}>Documentation</a>
+      <a class="ed-link-plain block" href={`${base}/benchmarks/`}>Benchmarks</a>
+      <a class="ed-link-plain block" href={`${base}/releases/`}>Releases</a>
+    </div>
+    <div class="text-sm leading-7">
+      <p class="font-mono text-xs text-fg-muted">// source</p>
+      <a class="ed-link-plain block" href={site.repo.url} rel="noopener noreferrer" target="_blank">GitHub</a>
+      <a class="ed-link-plain block" href={site.repo.contributing} rel="noopener noreferrer" target="_blank">Contributing</a>
+      <a class="ed-link-plain block" href={site.repo.license} rel="noopener noreferrer" target="_blank">License</a>
+      <a class="ed-link-plain block" href={`${base}/docs/reference/api/`}>SQL API</a>
+    </div>
+    <div class="text-sm leading-7">
+      <p class="font-mono text-xs text-fg-muted">// project</p>
+      <a class="ed-link-plain block" href={`${base}/about/`}>About</a>
+      <a class="ed-link-plain block" href={`${base}/architecture/`}>Architecture</a>
+      <a class="ed-link-plain block" href={site.maintainer.githubUrl} rel="noopener noreferrer" target="_blank">
+        @{site.maintainer.github}
+      </a>
+    </div>
   </div>
-  <div class="ed-shell pb-3">
-    <p class="ed-meta">Not affiliated with the PostgreSQL Global Development Group.</p>
+  <div class="ed-shell border-t border-rule py-4">
+    <p class="ed-meta">
+      © {year} {site.maintainer.name} and contributors. Not affiliated with the PostgreSQL Global Development Group.
+    </p>
   </div>
 </footer>

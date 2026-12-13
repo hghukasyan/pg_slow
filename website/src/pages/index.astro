@@ -2,54 +2,86 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Playground from '../components/Playground.astro';
 import CopyButton from '../components/ui/CopyButton.astro';
+import CopyableCode from '../components/ui/CopyableCode.astro';
 import { site } from '../data/site';
-import { features } from '../data/features';
+import { architecturePoints, features } from '../data/features';
+import { benchmarkMeta, headlineBenchmarks } from '../data/benchmarks';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
-const installLine = 'CREATE EXTENSION pg_slow;';
+const capabilities = features.filter((f) =>
+  ['investigate', 'ranking', 'contention', 'snapshots', 'structural', 'config'].includes(f.id),
+);
 ---
 
 <BaseLayout description={site.description} active="overview">
-  <section class="ed-shell py-4 md:py-5">
-    <div class="flex flex-wrap items-end justify-between gap-4">
-      <div class="min-w-0 max-w-3xl">
-        <h1 class="font-mono text-[1.15rem] font-medium tracking-tight">{site.name}</h1>
-        <p class="mt-1.5 text-[13.5px] leading-snug text-fg-muted">
-          PostgreSQL extension for investigating slow queries, lock contention, workload regressions,
-          and catalog signals from SQL. No agent, background worker, or monitoring service.
-        </p>
-        <p class="ed-meta mt-2">
-          {site.version} · {site.license} · PostgreSQL {site.postgresVersions} · requires pg_stat_statements
-        </p>
+  <section class="ed-shell grid items-end gap-10 pb-8 pt-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(16rem,0.7fr)] lg:pb-12 lg:pt-16">
+    <div>
+      <p class="ed-kicker">// OPEN-SOURCE POSTGRESQL DIAGNOSTICS</p>
+      <h1 class="ed-display mt-4">
+        Your database is slow.<br />
+        <span class="ed-mark">Find out why.</span>
+      </h1>
+      <p class="ed-lede mt-6">
+        pg_slow is a SQL investigation layer over PostgreSQL observations you already have:
+        statements, locks, catalogs, and configuration. It returns prioritized findings with evidence.
+        It does not auto-remediate, rewrite plans, or run as an agent.
+      </p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a class="pg-btn pg-btn-primary" href="#playground">Run investigation</a>
+        <a class="pg-btn" href={`${base}/docs/`}>Read documentation</a>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <code class="border border-rule bg-bg px-2 py-1 font-mono text-[12.5px]">{installLine}</code>
-        <CopyButton text={installLine} label="Copy" />
-        <a class="pg-btn" href={site.repo.url} rel="noopener noreferrer" target="_blank">GitHub</a>
-        <a class="pg-btn" href={`${base}/docs/guides/installation/`}>Docs</a>
-      </div>
+      <p class="ed-meta mt-5">
+        {site.version} · {site.license} · PostgreSQL {site.postgresVersions} · requires pg_stat_statements
+      </p>
+    </div>
+    <div class="border border-rule bg-elevated p-5">
+      <p class="font-mono text-xs text-fg-muted">// first command</p>
+      <pre class="mt-3 font-mono text-[13px] leading-relaxed">{site.install.investigate}</pre>
+      <p class="mt-4 text-sm text-fg-muted">
+        Default incident mode is the low-cost entry point. The lab below is a simulated cluster, not a live connection.
+      </p>
     </div>
   </section>
 
-  <section id="playground" class="ed-shell pb-6">
-    <Playground compact />
-    <p class="ed-caption">
-      In-browser fixture cluster. Function results follow public pg_slow 1.0.3 shapes.
-      The command <code>report</code> is a playground aggregator, not a native command.
-      <a class="ed-link" href={`${base}/playground/`}>Open full-page playground</a>
-    </p>
+  <section id="playground" class="border-y border-rule bg-ink py-6 text-[var(--pg-term-fg)]">
+    <div class="ed-shell">
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="font-mono text-[13px] text-[#a8b3a4]">// INVESTIGATION LAB</p>
+          <h2 class="mt-1 text-2xl font-semibold tracking-tight text-[#f7f7f2] md:text-3xl">
+            Inspect a production database under pressure.
+          </h2>
+        </div>
+        <p class="max-w-md text-sm text-[#a8b3a4]">
+          Client-side fixture. Function tables follow pg_slow 1.0.3. The command <code>report</code> is a playground aggregator.
+        </p>
+      </div>
+      <Playground compact />
+    </div>
   </section>
 
-  <section id="features" class="border-t border-rule">
-    <div class="ed-shell py-6">
-      <h2 class="ed-kicker">SQL surface</h2>
-      <div class="mt-3 divide-y divide-rule">
+  <section id="capabilities" class="ed-section">
+    <div class="ed-shell">
+      <p class="ed-kicker">// CAPABILITIES</p>
+      <h2 class="ed-title mt-3 max-w-3xl">Understand PostgreSQL. From the inside.</h2>
+      <p class="ed-lede mt-4">
+        Public SQL APIs in extension {site.version}. Observations, not operators.
+      </p>
+      <div class="mt-10 divide-y divide-rule border-y border-rule">
         {
-          features.map((f) => (
-            <article class="grid gap-2 py-3 md:grid-cols-[14rem_minmax(0,1fr)_minmax(0,18rem)] md:gap-6">
-              <h3 class="font-medium text-[13.5px]">{f.title}</h3>
-              <p class="text-[13px] leading-snug text-fg-muted">{f.description}</p>
-              <pre class="m-0 overflow-x-auto font-mono text-[12px] leading-snug text-fg-muted">{f.example ?? f.api[0]}</pre>
+          capabilities.map((f, i) => (
+            <article class="grid gap-4 py-8 md:grid-cols-[4rem_minmax(0,0.9fr)_minmax(0,1.2fr)] md:gap-8">
+              <p class="font-mono text-sm text-fg-muted">{String(i + 1).padStart(2, '0')}</p>
+              <div>
+                <h3 class="text-xl font-semibold tracking-tight">{f.title}</h3>
+                <p class="mt-2 text-[15px] text-fg-muted">{f.description}</p>
+                <p class="mt-3">
+                  <a class="ed-link font-mono text-xs" href={`${base}/docs/reference/api/`}>
+                    SQL reference
+                  </a>
+                </p>
+              </div>
+              <pre class="m-0 overflow-x-auto bg-elevated p-4 font-mono text-[12.5px] leading-relaxed">{f.example ?? f.api.join('\n')}</pre>
             </article>
           ))
         }
@@ -57,28 +89,90 @@ const installLine = 'CREATE EXTENSION pg_slow;';
     </div>
   </section>
 
-  <section id="start" class="border-t border-rule">
-    <div class="ed-shell grid gap-8 py-6 md:grid-cols-2">
+  <section id="architecture" class="border-y border-rule bg-elevated ed-section">
+    <div class="ed-shell grid gap-12 lg:grid-cols-2">
       <div>
-        <h2 class="ed-kicker">Install</h2>
-        <pre class="mt-2 overflow-x-auto border border-rule bg-bg p-3 font-mono text-[12.5px] leading-relaxed">{site.install.source.join('\n')}</pre>
-        <pre class="mt-2 overflow-x-auto border border-rule bg-bg p-3 font-mono text-[12.5px] leading-relaxed">{site.install.create.join('\n')}</pre>
-        <p class="mt-2">
-          <a class="ed-link font-mono text-xs" href={`${base}/docs/guides/installation/`}>Installation guide</a>
+        <p class="ed-kicker">// ARCHITECTURE</p>
+        <h2 class="ed-title mt-3">No side system. Reads what PostgreSQL already recorded.</h2>
+        <p class="ed-lede mt-4">
+          PGXS install. Pure SQL / PL/pgSQL. Diagnostics are SECURITY INVOKER. Snapshot capture is explicit and not granted to PUBLIC.
         </p>
+        <div class="mt-8 space-y-6">
+          {
+            architecturePoints.map((p) => (
+              <div class="border-t border-rule pt-4">
+                <h3 class="font-semibold">{p.title}</h3>
+                <p class="mt-1 text-sm text-fg-muted">{p.body}</p>
+              </div>
+            ))
+          }
+        </div>
       </div>
+      <pre class="overflow-x-auto border border-rule bg-paper p-5 font-mono text-[12.5px] leading-6 text-fg-muted">{`PostgreSQL statistics & catalogs
+        │
+        ├─ live contention / sessions
+        ├─ statement ranking (pg_stat_statements)
+        ├─ structural & vacuum catalogs
+        ├─ allowlisted configuration
+        └─ optional historical snapshots
+                │
+                ▼
+        evidence correlation
+                │
+                ▼
+   prioritized SQL findings + JSON report`}</pre>
+    </div>
+  </section>
+
+  <section id="benchmarks" class="ed-section">
+    <div class="ed-shell">
+      <p class="ed-kicker">// BENCHMARKS</p>
+      <h2 class="ed-title mt-3">Verified latency. Quiet local cluster.</h2>
+      <p class="ed-lede mt-4">
+        PostgreSQL {benchmarkMeta.postgres} · {benchmarkMeta.environment.arch}, {benchmarkMeta.environment.cpuCores} cores ·
+        {benchmarkMeta.environment.iterations} iterations. Extension {benchmarkMeta.extensionCompared.measured} vs {benchmarkMeta.extensionCompared.baseline}.
+        1.0.x inherits the 0.8.0 path.
+      </p>
+      <div class="mt-10 grid gap-6 md:grid-cols-3">
+        {
+          headlineBenchmarks.slice(0, 3).map((row) => (
+            <div class="border border-rule p-5">
+              <p class="font-mono text-xs text-fg-muted">{row.api}</p>
+              <p class="mt-3 text-4xl font-semibold tracking-tight tabular-nums">
+                {row.v080MedianMs.toFixed(2)}<span class="text-lg font-medium text-fg-muted"> ms</span>
+              </p>
+              <p class="mt-2 text-sm text-fg-muted">{row.mode} · median · {row.deltaLabel} vs 0.7.0</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="ed-caption mt-6">{benchmarkMeta.disclaimer}</p>
+      <p class="mt-3">
+        <a class="ed-link font-mono text-xs" href={`${base}/benchmarks/`}>Full methodology and reproduction</a>
+      </p>
+    </div>
+  </section>
+
+  <section id="start" class="border-t border-rule bg-elevated ed-section">
+    <div class="ed-shell grid gap-10 lg:grid-cols-2">
       <div>
-        <h2 class="ed-kicker">Investigate</h2>
-        <pre class="mt-2 overflow-x-auto border border-rule bg-bg p-3 font-mono text-[12.5px] leading-relaxed">{site.install.investigate}</pre>
-        <p class="mt-3 text-[13px] text-fg-muted">
-          Default incident mode is the low-cost entry point. Workload, maintenance, configuration, and
-          full modes are explicit. pg_slow does not terminate sessions, rewrite SQL, or apply configuration.
+        <p class="ed-kicker">// GETTING STARTED</p>
+        <h2 class="ed-title mt-3">Install it where the database already lives.</h2>
+        <p class="ed-lede mt-4">
+          No collector, HTTP API, or daemon. Build with PGXS, then CREATE EXTENSION.
         </p>
-        <p class="mt-2 font-mono text-xs">
-          <a class="ed-link" href={`${base}/docs/guides/usage/`}>Usage</a>
-          {' · '}
-          <a class="ed-link" href={`${base}/docs/reference/api/`}>SQL API</a>
-        </p>
+        <a class="pg-btn pg-btn-primary mt-6" href={`${base}/docs/guides/installation/`}>Installation guide</a>
+      </div>
+      <div class="space-y-4">
+        <div class="flex items-start justify-between gap-3 border border-rule bg-paper p-4">
+          <pre class="m-0 flex-1 overflow-x-auto font-mono text-[13px] leading-relaxed">{site.install.source.join('\n')}</pre>
+          <CopyButton text={site.install.source.join('\n')} label="Copy" />
+        </div>
+        <div class="flex items-start justify-between gap-3 border border-rule bg-paper p-4">
+          <pre class="m-0 flex-1 overflow-x-auto font-mono text-[13px] leading-relaxed">{site.install.create.join('\n')}</pre>
+          <CopyButton text={site.install.create.join('\n')} label="Copy" />
+        </div>
+        <CopyableCode code={site.install.investigate} language="sql" caption="Incident mode (default)" />
       </div>
     </div>
   </section>

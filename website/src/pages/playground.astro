@@ -5,17 +5,20 @@ import Playground from '../components/Playground.astro';
 
 <BaseLayout
   title="Playground"
-  description="Simulated PostgreSQL diagnostic playground for pg_slow. Split-panel SQL input and analysis over a fixture cluster — not a live database."
+  description="Simulated PostgreSQL diagnostic lab for pg_slow. Large investigation terminal over a fixture cluster — not a live database."
   active="playground"
 >
-  <div class="ed-shell py-3">
-    <h1 class="font-mono text-sm font-medium">Playground</h1>
-    <p class="mt-1 max-w-3xl text-[13px] text-fg-muted">
+  <div class="ed-shell py-6">
+    <p class="ed-kicker">// INVESTIGATION LAB</p>
+    <h1 class="ed-title mt-2">Playground</h1>
+    <p class="ed-lede mt-3">
       Read-only in-browser model of PostgreSQL 17.11 with pg_slow 1.0.3. Results follow public SQL shapes.
-      Nothing executes against a real database.
+      The command <code>report</code> is a playground aggregator. Nothing executes against a real database.
     </p>
   </div>
-  <div class="ed-shell pb-6">
-    <Playground />
+  <div class="bg-ink py-6">
+    <div class="ed-shell">
+      <Playground />
+    </div>
   </div>
 </BaseLayout>

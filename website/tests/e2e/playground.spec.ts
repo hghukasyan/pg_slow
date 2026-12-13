@@ -7,26 +7,25 @@ async function runSql(page: import('@playwright/test').Page, sql: string) {
 }
 
 test.describe('playground', () => {
-  test('loads production investigation', async ({ page }) => {
+  test('loads production investigation report', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(err.message));
     await page.goto('./playground/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText(/playground/i);
     const out = page.locator('[data-term-scroll]');
-    await expect(out).toContainText('pg_slow_investigate', { timeout: 10_000 });
-    await expect(out).toContainText('ROOT_BLOCKER_OBSERVED');
-    await expect(out).toContainText('simulated');
-    expect(errors).toEqual([]);
-  });
-
-  test('runs full playground report example', async ({ page }) => {
-    await page.goto('./playground/');
-    await page.locator('[data-term-example]').selectOption('report');
-    const out = page.locator('[data-term-scroll]');
-    await expect(out).toContainText('PLAYGROUND REPORT');
+    await expect(out).toContainText('PLAYGROUND REPORT', { timeout: 10_000 });
     await expect(out).toContainText('MULTI_LEVEL_BLOCKING_CHAIN');
     await expect(out).toContainText('PID 4821');
     await expect(out).toContainText('not a native PostgreSQL');
+    expect(errors).toEqual([]);
+  });
+
+  test('runs pg_slow_investigate example', async ({ page }) => {
+    await page.goto('./playground/');
+    await page.locator('[data-term-example]').selectOption('investigate');
+    const out = page.locator('[data-term-scroll]');
+    await expect(out).toContainText('pg_slow_investigate');
+    await expect(out).toContainText('ROOT_BLOCKER_OBSERVED');
   });
 
   test('unknown command errors usefully', async ({ page }) => {
@@ -52,7 +51,6 @@ test.describe('playground', () => {
 
   test('queryid is consistent across ranking and report', async ({ page }) => {
     await page.goto('./playground/');
-    await page.locator('[data-term-example]').selectOption('report');
     await expect(page.locator('[data-term-scroll]')).toContainText('918273645102938');
     await runSql(page, 'SELECT * FROM pg_slow(20, 5);');
     await expect(page.locator('[data-term-scroll]')).toContainText('918273645102938');
@@ -70,6 +68,6 @@ test.describe('playground', () => {
     await page.goto('./playground/');
     await runSql(page, 'SELECT version();');
     await page.locator('[data-term-reset]').click();
-    await expect(page.locator('[data-term-scroll]')).toContainText('pg_slow_investigate');
+    await expect(page.locator('[data-term-scroll]')).toContainText('PLAYGROUND REPORT');
   });
 });

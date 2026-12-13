@@ -5,8 +5,9 @@ import { join } from 'node:path';
 const outDir = join(process.cwd(), 'test-results', 'screenshots');
 
 const viewports = [
-  { name: 'desktop-1440', width: 1440, height: 900 },
   { name: 'desktop-1920', width: 1920, height: 1080 },
+  { name: 'desktop-1440', width: 1440, height: 900 },
+  { name: 'laptop-1024', width: 1024, height: 768 },
   { name: 'tablet-768', width: 768, height: 1024 },
   { name: 'mobile-390', width: 390, height: 844 },
 ];

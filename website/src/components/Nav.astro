@@ -11,21 +11,24 @@ const { active } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
 
 const links = [
-  { href: `${base}/docs/`, label: 'Documentation', id: 'docs' },
+  { href: `${base}/`, label: 'Overview', id: 'overview' },
   { href: `${base}/#playground`, label: 'Playground', id: 'playground' },
+  { href: `${base}/docs/`, label: 'Documentation', id: 'docs' },
+  { href: `${base}/benchmarks/`, label: 'Benchmarks', id: 'benchmarks' },
+  { href: `${base}/releases/`, label: 'Releases', id: 'releases' },
 ];
 ---
 
-<header class="border-b border-rule bg-paper">
-  <div class="ed-shell flex h-11 items-center justify-between gap-4">
-    <Logo size={18} />
-    <nav class="flex items-center gap-4" aria-label="Primary">
+<header class="sticky top-0 z-50 border-b border-rule bg-paper">
+  <div class="ed-shell flex h-14 items-center justify-between gap-4">
+    <Logo />
+    <nav class="hidden items-center gap-5 lg:flex" aria-label="Primary">
       {
         links.map((link) => (
           <a
             href={link.href}
             class:list={[
-              'font-mono text-[12px] text-fg-muted hover:text-ink',
+              'text-[13.5px] text-fg-muted hover:text-ink',
               active === link.id && 'text-ink',
             ]}
           >
@@ -35,13 +38,56 @@ const links = [
       }
       <a
         href={site.repo.url}
-        class="font-mono text-[12px] text-fg-muted hover:text-ink"
+        class="text-[13.5px] text-fg-muted hover:text-ink"
         rel="noopener noreferrer"
         target="_blank"
       >
         GitHub
       </a>
       <ThemeToggle />
+      <a class="pg-btn pg-btn-primary !py-2 !px-3 text-[13px]" href={`${base}/#playground`}>Try pg_slow</a>
+    </nav>
+    <div class="flex items-center gap-3 lg:hidden">
+      <ThemeToggle />
+      <a class="pg-btn pg-btn-primary !py-1.5 !px-2.5 text-[12px]" href={`${base}/#playground`}>Try pg_slow</a>
+      <button
+        type="button"
+        id="nav-menu-btn"
+        class="text-[13px]"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        Menu
+      </button>
+    </div>
+  </div>
+  <div id="mobile-nav" class="hidden border-t border-rule lg:hidden" hidden>
+    <nav class="ed-shell flex flex-col gap-3 py-3" aria-label="Mobile">
+      {
+        links.map((link) => (
+          <a href={link.href} class="text-sm">
+            {link.label}
+          </a>
+        ))
+      }
+      <a href={site.repo.url} rel="noopener noreferrer" target="_blank">GitHub</a>
     </nav>
   </div>
 </header>
+
+<script>
+  const btn = document.getElementById('nav-menu-btn');
+  const panel = document.getElementById('mobile-nav');
+  btn?.addEventListener('click', () => {
+    const open = panel?.hasAttribute('hidden') === false;
+    if (open) {
+      panel?.setAttribute('hidden', '');
+      panel?.classList.add('hidden');
+      btn?.setAttribute('aria-expanded', 'false');
+    } else {
+      panel?.removeAttribute('hidden');
+      panel?.classList.remove('hidden');
+      btn?.setAttribute('aria-expanded', 'true');
+    }
+  });
+</script>
