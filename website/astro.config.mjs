@@ -16,11 +16,11 @@ export default defineConfig({
       title: 'pg_slow',
       description:
         'SQL-native PostgreSQL performance investigation — documentation for the pg_slow extension.',
-      favicon: '/favicon.svg',
+      favicon: '/favicon.png',
       logo: {
-        src: './src/assets/logo.svg',
+        src: './src/assets/logo-wordmark.png',
         alt: 'pg_slow',
-        replacesTitle: false,
+        replacesTitle: true,
       },
       social: [
         {

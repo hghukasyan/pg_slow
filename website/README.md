@@ -1,5 +1,7 @@
 # pg_slow website
 
+Live site: [https://hghukasyan.github.io/pg_slow/](https://hghukasyan.github.io/pg_slow/)
+
 Marketing site and documentation for [pg_slow](https://github.com/hghukasyan/pg_slow), built with Astro, Starlight, Tailwind CSS, and TypeScript.
 
 ## Local development

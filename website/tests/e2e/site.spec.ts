@@ -69,7 +69,7 @@ test.describe('pg_slow website', () => {
   });
 
   test('base path assets resolve', async ({ page }) => {
-    const favicon = await page.request.get('./favicon.svg');
+    const favicon = await page.request.get('./favicon.png');
     expect(favicon.ok()).toBeTruthy();
     const robots = await page.request.get('./robots.txt');
     expect(robots.ok()).toBeTruthy();

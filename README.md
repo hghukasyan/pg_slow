@@ -1,13 +1,16 @@
+<p align="center">
+  <img src="assets/pg_slow-logo.jpg" alt="pg_slow" width="420" />
+</p>
+
 # pg_slow
 
 SQL-native PostgreSQL performance investigation.
 
-<p align="center">
-  <img src="assets/pg_slow-banner.jpg" alt="pg_slow — SQL-native PostgreSQL performance investigation" width="920" />
-</p>
+**Website:** [hghukasyan.github.io/pg_slow](https://hghukasyan.github.io/pg_slow/)
 
 A PostgreSQL extension for investigating slow queries, workload regressions, lock contention, structural issues and configuration signals directly from SQL.
 
+[![Website](https://img.shields.io/badge/website-hghukasyan.github.io%2Fpg__slow-171917)](https://hghukasyan.github.io/pg_slow/)
 [![Version](https://img.shields.io/badge/version-1.0.3-blue)](https://github.com/hghukasyan/pg_slow)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%E2%80%9318-336791)](docs/compatibility.md)
 [![License](https://img.shields.io/badge/license-Apache%202.0-green)](LICENSE)
@@ -199,6 +202,7 @@ More: [docs/limitations.md](docs/limitations.md).
 
 | Doc | Topic |
 |---|---|
+| [Website](https://hghukasyan.github.io/pg_slow/) | Playground, docs, and benchmarks |
 | [docs/installation.md](docs/installation.md) | Install and configuration |
 | [docs/api.md](docs/api.md) | Public SQL API and JSON schema |
 | [docs/investigation.md](docs/investigation.md) | Diagnostic workflows |

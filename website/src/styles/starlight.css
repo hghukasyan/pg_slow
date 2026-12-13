@@ -30,6 +30,17 @@
   font-size: 0.95rem;
 }
 
+.site-title img {
+  height: 2rem;
+  width: auto;
+  max-width: 11.5rem;
+}
+
+[data-theme='dark'] .site-title {
+  background: #f7f7f2;
+  padding: 0.15rem 0.45rem;
+}
+
 .sl-markdown-content h1,
 .sl-markdown-content h2,
 .sl-markdown-content h3,

@@ -4,6 +4,7 @@ export const site = {
   description:
     'A PostgreSQL extension for investigating slow queries, workload regressions, lock contention, structural issues, and configuration signals directly from SQL—without an external agent, background worker, or separate monitoring service.',
   url: 'https://hghukasyan.github.io',
+  website: 'https://hghukasyan.github.io/pg_slow/',
   repo: {
     owner: 'hghukasyan',
     name: 'pg_slow',

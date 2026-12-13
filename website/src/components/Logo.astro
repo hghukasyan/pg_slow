@@ -1,29 +1,24 @@
 ---
+import { Image } from 'astro:assets';
+import wordmark from '../assets/logo-wordmark.png';
+
 interface Props {
   class?: string;
-  showWordmark?: boolean;
-  size?: number;
 }
 
-const { class: className = '', showWordmark = true, size = 22 } = Astro.props;
+const { class: className = '' } = Astro.props;
 ---
 
 <a
   href={`${import.meta.env.BASE_URL}`}
-  class:list={['inline-flex items-center gap-2 no-underline text-ink', className]}
+  class:list={['logo-lockup inline-flex items-center no-underline', className]}
   aria-label="pg_slow home"
 >
-  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-    <rect x="3.5" y="3.5" width="25" height="25" stroke="currentColor" stroke-width="1.6" />
-    <rect x="9" y="9" width="14" height="14" stroke="currentColor" stroke-width="1.4" />
-    <rect x="13" y="13" width="6" height="6" fill="var(--pg-yellow)" stroke="currentColor" stroke-width="1.2" />
-    <path d="M16 3.5V9M16 23V28.5M3.5 16H9M23 16H28.5" stroke="currentColor" stroke-width="1.4" />
-  </svg>
-  {
-    showWordmark && (
-      <span class="text-[15px] font-semibold tracking-tight">
-        pg_slow
-      </span>
-    )
-  }
+  <Image
+    src={wordmark}
+    alt="pg_slow"
+    height={36}
+    densities={[1, 2]}
+    class="logo-wordmark h-8 w-auto max-w-[200px] sm:h-9 sm:max-w-none"
+  />
 </a>
