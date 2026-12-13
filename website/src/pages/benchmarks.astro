@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BenchmarksSection from '../components/sections/BenchmarksSection.astro';
+import CopyableCode from '../components/ui/CopyableCode.astro';
+import { benchmarkMeta, latencyMatrix080 } from '../data/benchmarks';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Benchmarks"
+  description={`Verified ${site.name} latency measurements on PostgreSQL 17.11 with reproduction commands and methodology.`}
+  active="benchmarks"
+>
+  <section class="border-b border-border pg-radial">
+    <div class="pg-container py-16 md:py-20">
+      <p class="pg-eyebrow">Benchmarks</p>
+      <h1 class="pg-heading mt-2">Methodology and verified results</h1>
+      <p class="pg-lede mt-4">
+        Only numbers backed by committed artifacts under <code class="text-fg">bench/results/</code> are shown.
+        Shared CI runners are not treated as hardware benchmarks.
+      </p>
+    </div>
+  </section>
+
+  <BenchmarksSection />
+
+  <section class="pg-section border-b border-border bg-bg-elevated/30">
+    <div class="pg-container">
+      <h2 class="text-xl font-semibold tracking-tight text-fg">Environment & method</h2>
+      <dl class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="rounded-lg border border-border bg-bg p-4">
+          <dt class="text-xs uppercase tracking-wide text-fg-subtle">PostgreSQL</dt>
+          <dd class="mt-1 font-mono text-sm text-fg">{benchmarkMeta.postgres}</dd>
+        </div>
+        <div class="rounded-lg border border-border bg-bg p-4">
+          <dt class="text-xs uppercase tracking-wide text-fg-subtle">Extension compared</dt>
+          <dd class="mt-1 font-mono text-sm text-fg">{benchmarkMeta.extensionCompared.baseline} → {benchmarkMeta.extensionCompared.measured}</dd>
+        </div>
+        <div class="rounded-lg border border-border bg-bg p-4">
+          <dt class="text-xs uppercase tracking-wide text-fg-subtle">Hardware notes</dt>
+          <dd class="mt-1 text-sm text-fg">{benchmarkMeta.environment.arch}, {benchmarkMeta.environment.cpuCores} cores · {benchmarkMeta.environment.os}</dd>
+        </div>
+        <div class="rounded-lg border border-border bg-bg p-4">
+          <dt class="text-xs uppercase tracking-wide text-fg-subtle">Iterations</dt>
+          <dd class="mt-1 font-mono text-sm text-fg">{benchmarkMeta.environment.iterations}</dd>
+        </div>
+        <div class="rounded-lg border border-border bg-bg p-4">
+          <dt class="text-xs uppercase tracking-wide text-fg-subtle">Tracked statements</dt>
+          <dd class="mt-1 font-mono text-sm text-fg">{benchmarkMeta.environment.trackedStatements}</dd>
+        </div>
+        <div class="rounded-lg border border-border bg-bg p-4">
+          <dt class="text-xs uppercase tracking-wide text-fg-subtle">Timing method</dt>
+          <dd class="mt-1 text-sm text-fg">EXPLAIN (ANALYZE, TIMING OFF, SUMMARY ON)</dd>
+        </div>
+      </dl>
+
+      <h3 class="mt-10 text-lg font-semibold text-fg">0.8.0 p95 snapshot</h3>
+      <div class="mt-4 overflow-x-auto rounded-xl border border-border">
+        <table class="w-full min-w-[520px] text-left text-sm">
+          <thead class="border-b border-border bg-bg-muted text-xs uppercase tracking-wide text-fg-subtle">
+            <tr>
+              <th class="px-4 py-3">Call</th>
+              <th class="px-4 py-3">Median</th>
+              <th class="px-4 py-3">p95</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              latencyMatrix080.map((r) => (
+                <tr class="border-b border-border/70">
+                  <td class="px-4 py-3 text-fg-muted">{r.label}</td>
+                  <td class="px-4 py-3 font-mono text-xs tabular-nums">{r.medianMs.toFixed(3)} ms</td>
+                  <td class="px-4 py-3 font-mono text-xs tabular-nums">{r.p95Ms.toFixed(3)} ms</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-8">
+        <h3 class="text-lg font-semibold text-fg">Reproduce</h3>
+        <div class="mt-3">
+          <CopyableCode code={benchmarkMeta.reproduce.join('\n')} language="sh" />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

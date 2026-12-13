@@ -1,0 +1,189 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
+@theme {
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: var(--pg-bg);
+  --color-bg-elevated: var(--pg-bg-elevated);
+  --color-bg-muted: var(--pg-bg-muted);
+  --color-border: var(--pg-border);
+  --color-border-strong: var(--pg-border-strong);
+  --color-fg: var(--pg-fg);
+  --color-fg-muted: var(--pg-fg-muted);
+  --color-fg-subtle: var(--pg-fg-subtle);
+  --color-accent: var(--pg-accent);
+  --color-accent-dim: var(--pg-accent-dim);
+  --color-accent-fg: var(--pg-accent-fg);
+  --color-cyan: var(--pg-cyan);
+  --color-amber: var(--pg-amber);
+  --color-danger: var(--pg-danger);
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --pg-bg: #0a0e14;
+  --pg-bg-elevated: #0f141c;
+  --pg-bg-muted: #151b26;
+  --pg-border: rgba(148, 163, 184, 0.12);
+  --pg-border-strong: rgba(148, 163, 184, 0.22);
+  --pg-fg: #e8eef7;
+  --pg-fg-muted: #94a3b8;
+  --pg-fg-subtle: #64748b;
+  --pg-accent: #34d399;
+  --pg-accent-dim: rgba(52, 211, 153, 0.12);
+  --pg-accent-fg: #052e1c;
+  --pg-cyan: #22d3ee;
+  --pg-amber: #fbbf24;
+  --pg-danger: #f87171;
+  --pg-grid: rgba(52, 211, 153, 0.04);
+  --pg-glow: rgba(52, 211, 153, 0.15);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --pg-bg: #f4f6f9;
+  --pg-bg-elevated: #ffffff;
+  --pg-bg-muted: #e8edf4;
+  --pg-border: rgba(15, 23, 42, 0.08);
+  --pg-border-strong: rgba(15, 23, 42, 0.14);
+  --pg-fg: #0f172a;
+  --pg-fg-muted: #475569;
+  --pg-fg-subtle: #64748b;
+  --pg-accent: #059669;
+  --pg-accent-dim: rgba(5, 150, 105, 0.1);
+  --pg-accent-fg: #ecfdf5;
+  --pg-cyan: #0891b2;
+  --pg-amber: #d97706;
+  --pg-danger: #dc2626;
+  --pg-grid: rgba(5, 150, 105, 0.05);
+  --pg-glow: rgba(5, 150, 105, 0.12);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--pg-bg);
+    color: var(--pg-fg);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01" on, "cv11" on;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--pg-accent-dim);
+    color: var(--pg-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--pg-accent);
+    outline-offset: 2px;
+  }
+
+  code,
+  kbd,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+@layer utilities {
+  .pg-grid-bg {
+    background-image:
+      linear-gradient(to right, var(--pg-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--pg-grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .pg-radial {
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -20%, var(--pg-glow), transparent 55%),
+      radial-gradient(ellipse 40% 30% at 90% 10%, rgba(34, 211, 238, 0.06), transparent 50%);
+  }
+
+  .pg-border {
+    border: 1px solid var(--pg-border);
+  }
+
+  .pg-surface {
+    background: var(--pg-bg-elevated);
+    border: 1px solid var(--pg-border);
+  }
+
+  .pg-container {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .pg-container {
+      padding-inline: 2rem;
+    }
+  }
+
+  .pg-section {
+    padding-block: 4.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .pg-section {
+      padding-block: 6rem;
+    }
+  }
+
+  .pg-eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--pg-accent);
+  }
+
+  .pg-heading {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--pg-fg);
+  }
+
+  .pg-lede {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--pg-fg-muted);
+    max-width: 40rem;
+  }
+}
+
+/* Starlight bridge — keep docs visually aligned */
+:root {
+  --sl-font: var(--font-sans);
+  --sl-font-mono: var(--font-mono);
+}

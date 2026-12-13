@@ -1,0 +1,34 @@
+---
+title: Benchmarks
+description: Verified benchmark artifacts and how to reproduce them.
+---
+
+Quantitative claims refer to committed artifacts under `bench/results/`. Do not treat shared CI runners as hardware benchmarks.
+
+## Artifacts
+
+| Artifact | Extension | PostgreSQL | Role |
+|---|---|---|---|
+| `bench/results/RESULTS_0.8.0.json` | 0.8.0 | 17.11 (Homebrew) | Primary latency matrix |
+| `bench/results/BASELINE_0.7.0_results.json` | 0.7.0 | 17.11 | Baseline for comparison |
+| `bench/results/BASELINE_0.7.0_env.json` | 0.7.0 | 17.11 | Environment metadata |
+| `bench/results/RESULTS_1.0.0_smoke.json` | 1.0.0 | local smoke | Post-freeze smoke (no new claim) |
+
+## Environment (0.8.0)
+
+- arch: arm64
+- os: macOS-26.6.2-arm64
+- cpu_cores: 8 (from baseline env)
+- tracked_statements: 223
+- iterations: 21
+- method: repeated `EXPLAIN (ANALYZE, TIMING OFF, SUMMARY ON)`
+
+## Reproduce
+
+```sh
+export PGHOST=... PGPORT=... PGDATABASE=...
+./bench/run_bench.sh 1000
+python3 bench/run_investigate_bench.py
+```
+
+Marketing site charts use the same verified medians—see the [Benchmarks page](/benchmarks/).

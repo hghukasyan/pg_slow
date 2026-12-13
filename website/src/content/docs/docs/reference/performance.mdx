@@ -1,0 +1,25 @@
+---
+title: Performance
+description: Cost guidance and verified latency context for pg_slow.
+---
+
+## Guidance
+
+- Prefer `incident` / `workload` for frequent checks.
+- Do not poll `full` continuously.
+- Configuration mode cost is dominated by config diagnostics, not ranking.
+- Numbers are not “zero overhead” and are not a guarantee for production hardware.
+
+## Headline measurement (0.8.0 vs 0.7.0)
+
+Quiet local cluster, PostgreSQL **17.11**, Apple silicon Homebrew build.
+
+| API | 0.7.0 median (ms) | 0.8.0 median (ms) | Δ |
+|---|---:|---:|---|
+| `pg_slow_report()` | 7.356 | 3.753 | ≈ −49% |
+| `pg_slow_investigate()` incident | 4.419 | 3.803 | modest |
+| `pg_slow_investigate()` configuration / full | ~66–69 | ~65–68 | config-dominated |
+
+v1.0.x freezes the public API. Latency inherits the 0.8.0 single-pass report path. Later 1.0.x security patches do not claim new performance wins.
+
+See [Benchmarks](/docs/reference/benchmarks/) for reproduction and environment metadata.

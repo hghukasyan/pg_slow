@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { roadmapItems } from '../data/releases';
+import { site } from '../data/site';
+
+const statusStyles = {
+  done: 'border-accent/40 bg-accent/10 text-accent',
+  open: 'border-cyan/40 bg-cyan/10 text-cyan',
+  wont: 'border-border bg-bg-muted text-fg-subtle',
+};
+const statusLabel = { done: 'Done', open: 'Open', wont: 'Out of scope' };
+---
+
+<BaseLayout
+  title="Roadmap"
+  description={`Direction for ${site.name}: stable API, security hardening, community feedback—and explicit non-goals.`}
+  active="releases"
+>
+  <section class="border-b border-border pg-radial">
+    <div class="pg-container py-16 md:py-20">
+      <p class="pg-eyebrow">Roadmap</p>
+      <h1 class="pg-heading mt-2">Direction without vaporware</h1>
+      <p class="pg-lede mt-4">
+        Derived from CONTRIBUTING.md ground rules and the 1.0.x freeze. Items marked out of scope are intentional product boundaries.
+      </p>
+    </div>
+  </section>
+
+  <section class="pg-section">
+    <div class="pg-container space-y-4">
+      {
+        roadmapItems.map((item) => (
+          <article class="rounded-xl border border-border bg-bg-elevated p-5 md:p-6">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class:list={['rounded-md border px-2 py-0.5 text-xs font-medium', statusStyles[item.status]]}>
+                {statusLabel[item.status]}
+              </span>
+              <h2 class="text-base font-semibold text-fg">{item.title}</h2>
+            </div>
+            <p class="mt-2 text-sm leading-relaxed text-fg-muted">{item.detail}</p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

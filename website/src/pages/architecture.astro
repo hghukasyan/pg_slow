@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchitectureDiagram from '../components/sections/ArchitectureDiagram.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Architecture"
+  description={`Architecture of ${site.name}: pure SQL/PL/pgSQL investigation over PostgreSQL statistics, catalogs, and optional snapshots.`}
+  active="architecture"
+>
+  <section class="border-b border-border pg-radial">
+    <div class="pg-container py-16 md:py-20">
+      <p class="pg-eyebrow">Architecture</p>
+      <h1 class="pg-heading mt-2">Integration without a side system</h1>
+      <p class="pg-lede mt-4">
+        pg_slow installs as a PostgreSQL extension (PGXS). Diagnostics read observations already present in the database.
+        Snapshot APIs optionally persist extension-owned history when you capture explicitly.
+      </p>
+    </div>
+  </section>
+
+  <ArchitectureDiagram />
+
+  <section class="pg-section border-b border-border">
+    <div class="pg-container grid gap-6 md:grid-cols-2">
+      <article class="rounded-xl border border-border bg-bg-elevated p-6">
+        <h2 class="text-lg font-semibold text-fg">Performance considerations</h2>
+        <ul class="mt-3 space-y-2 text-sm text-fg-muted">
+          <li><code class="text-fg">incident</code> is the default low-cost path for ad-hoc / on-call use.</li>
+          <li><code class="text-fg">full</code> and configuration-heavy modes cost more; validate on your workload.</li>
+          <li>0.8.0 single-pass report hardening reduced median <code class="text-fg">pg_slow_report()</code> latency ≈49% vs 0.7.0 on a quiet PG 17.11 cluster.</li>
+          <li>Not zero overhead. Prefer incident/workload for frequent checks; do not poll full continuously.</li>
+        </ul>
+      </article>
+      <article class="rounded-xl border border-border bg-bg-elevated p-6">
+        <h2 class="text-lg font-semibold text-fg">Concurrency & resources</h2>
+        <ul class="mt-3 space-y-2 text-sm text-fg-muted">
+          <li>Each call is a point-in-time / stats-window read—not a continuous collector.</li>
+          <li>No background worker allocating shared memory or scheduling jobs.</li>
+          <li>Snapshot capture writes extension tables under a narrow SECURITY DEFINER lifecycle with fixed search_path.</li>
+          <li>Read-only diagnostics remain SECURITY INVOKER and follow native catalog visibility.</li>
+        </ul>
+      </article>
+      <article class="rounded-xl border border-border bg-bg-elevated p-6 md:col-span-2">
+        <h2 class="text-lg font-semibold text-fg">Internal processing lifecycle</h2>
+        <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-fg-muted">
+          <li>Caller invokes a public API (<code class="text-fg">pg_slow_investigate</code>, ranking, contention, structural, config, or report).</li>
+          <li>Mode and scope select which observation sources are consulted.</li>
+          <li>Evidence is correlated into findings with priority, observation status, supporting evidence, and investigation steps.</li>
+          <li>Optional JSON report wraps findings under schema_version 1.0 with completeness and limitations.</li>
+        </ol>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

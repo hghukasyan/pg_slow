@@ -1,0 +1,58 @@
+---
+import Logo from './Logo.astro';
+import { site } from '../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-border bg-bg-elevated">
+  <div class="pg-container grid gap-10 py-12 md:grid-cols-4">
+    <div class="md:col-span-1">
+      <Logo />
+      <p class="mt-3 text-sm leading-relaxed text-fg-muted">
+        SQL-native PostgreSQL performance investigation. Apache License 2.0.
+      </p>
+    </div>
+    <div>
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Product</h2>
+      <ul class="mt-3 space-y-2 text-sm">
+        <li><a class="text-fg-muted hover:text-fg" href={`${base}/features/`}>Features</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={`${base}/architecture/`}>Architecture</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={`${base}/benchmarks/`}>Benchmarks</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={`${base}/releases/`}>Releases</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={`${base}/roadmap/`}>Roadmap</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Documentation</h2>
+      <ul class="mt-3 space-y-2 text-sm">
+        <li><a class="text-fg-muted hover:text-fg" href={`${base}/docs/`}>Docs home</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={`${base}/docs/guides/installation/`}>Installation</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={`${base}/docs/reference/api/`}>SQL API</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={`${base}/docs/guides/troubleshooting/`}>Troubleshooting</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={`${base}/docs/reference/changelog/`}>Changelog</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-fg-subtle">Community</h2>
+      <ul class="mt-3 space-y-2 text-sm">
+        <li><a class="text-fg-muted hover:text-fg" href={site.repo.url} rel="noopener noreferrer" target="_blank">GitHub repository</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={site.repo.issues} rel="noopener noreferrer" target="_blank">Issue tracker</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={site.repo.contributing} rel="noopener noreferrer" target="_blank">Contributing</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={site.repo.license} rel="noopener noreferrer" target="_blank">License</a></li>
+        <li><a class="text-fg-muted hover:text-fg" href={`${base}/about/`}>About</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-border">
+    <div class="pg-container flex flex-col gap-2 py-5 text-xs text-fg-subtle sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {site.maintainer.name} and contributors. Not affiliated with the PostgreSQL Global Development Group.</p>
+      <p>
+        <a class="hover:text-fg" href="https://www.postgresql.org/" rel="noopener noreferrer" target="_blank">PostgreSQL</a>
+        ·
+        <a class="hover:text-fg" href="https://www.postgresql.org/docs/current/pgstatstatements.html" rel="noopener noreferrer" target="_blank">pg_stat_statements</a>
+      </p>
+    </div>
+  </div>
+</footer>

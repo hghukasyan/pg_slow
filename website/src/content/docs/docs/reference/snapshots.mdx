@@ -1,0 +1,38 @@
+---
+title: Snapshots
+description: Historical capture, deltas, and regression analysis.
+---
+
+Manual workload snapshots enable interval analysis that separates latency regressions from volume increases.
+
+## Capture
+
+```sql
+SELECT pg_slow_snapshot('label');
+```
+
+Requires explicit `EXECUTE` grant (not granted to `PUBLIC` as of 1.0.3). Persists extension-owned data.
+
+## Compare
+
+```sql
+SELECT * FROM pg_slow_delta(...);
+SELECT * FROM pg_slow_regressions(...);
+SELECT * FROM pg_slow_investigate(
+  mode => 'workload',
+  baseline_start => 'b0', baseline_end => 'b1',
+  current_start => 'c0', current_end => 'c1'
+);
+```
+
+## Compatibility of windows
+
+- Reset/eviction surfaces as `UNCERTAIN` / `INCOMPARABLE`, not fabricated regressions.
+- Self-compare / zero / overlapping intervals mark `UNCERTAIN`.
+- Missing cluster identifiers do not establish verified comparison compatibility.
+
+## Lifecycle helpers
+
+`pg_slow_snapshots`, `pg_slow_delete_snapshot`, `pg_slow_prune_snapshots`, `pg_slow_storage`, `pg_slow_reassign_snapshot_owner`, `pg_slow_bind_local_snapshot_ownership`.
+
+Repository detail: [docs/snapshots.md](https://github.com/hghukasyan/pg_slow/blob/main/docs/snapshots.md).

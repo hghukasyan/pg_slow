@@ -1,0 +1,50 @@
+---
+---
+
+<button
+  type="button"
+  id="theme-toggle"
+  class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-bg-elevated text-fg-muted transition-colors hover:border-border-strong hover:text-fg"
+  aria-label="Toggle color theme"
+  title="Toggle theme"
+>
+  <svg class="theme-icon-sun hidden h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+  </svg>
+  <svg class="theme-icon-moon h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3a7 7 0 0 0 11.5 11.5Z"></path>
+  </svg>
+</button>
+
+<script>
+  function applyTheme(theme: 'dark' | 'light') {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('pg_slow-theme', theme);
+    } catch {}
+    const sun = document.querySelectorAll('.theme-icon-sun');
+    const moon = document.querySelectorAll('.theme-icon-moon');
+    sun.forEach((el) => el.classList.toggle('hidden', theme !== 'light'));
+    moon.forEach((el) => el.classList.toggle('hidden', theme !== 'dark'));
+  }
+
+  function initTheme() {
+    let theme: 'dark' | 'light' = 'dark';
+    try {
+      const stored = localStorage.getItem('pg_slow-theme');
+      if (stored === 'light' || stored === 'dark') theme = stored;
+      else if (window.matchMedia('(prefers-color-scheme: light)').matches) theme = 'light';
+    } catch {}
+    applyTheme(theme);
+  }
+
+  initTheme();
+
+  document.querySelectorAll('#theme-toggle, [data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+  });
+</script>

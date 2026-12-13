@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/sections/Hero.astro';
+import ProblemSolution from '../components/sections/ProblemSolution.astro';
+import FeatureBento from '../components/sections/FeatureBento.astro';
+import ProductDemo from '../components/sections/ProductDemo.astro';
+import ArchitectureDiagram from '../components/sections/ArchitectureDiagram.astro';
+import BenchmarksSection from '../components/sections/BenchmarksSection.astro';
+import QuickStart from '../components/sections/QuickStart.astro';
+import OpenSource from '../components/sections/OpenSource.astro';
+import Maintainer from '../components/sections/Maintainer.astro';
+import { getGitHubMeta } from '../lib/github';
+import { site } from '../data/site';
+
+const github = await getGitHubMeta();
+---
+
+<BaseLayout
+  description={site.description}
+  active="overview"
+  github={github}
+>
+  <Hero />
+  <ProblemSolution />
+  <FeatureBento />
+  <ProductDemo />
+  <ArchitectureDiagram />
+  <BenchmarksSection />
+  <QuickStart />
+  <OpenSource github={github} />
+  <Maintainer github={github} />
+</BaseLayout>

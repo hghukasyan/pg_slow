@@ -1,0 +1,107 @@
+---
+import { architecturePoints } from '../../data/features';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
+---
+
+<section id="architecture" class="pg-section border-b border-border bg-bg-elevated/30">
+  <div class="pg-container">
+    <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+      <div>
+        <p class="pg-eyebrow">Architecture</p>
+        <h2 class="pg-heading mt-2">Evidence in. Prioritized findings out.</h2>
+        <p class="pg-lede mt-3">
+          Derived from the project architecture: PostgreSQL statistics & catalogs → correlation → SQL findings + JSON report.
+        </p>
+      </div>
+      <a href={`${base}/architecture/`} class="text-sm font-medium text-accent hover:underline">Architecture deep dive →</a>
+    </div>
+
+    <div class="mt-10 overflow-x-auto">
+      <svg
+        viewBox="0 0 920 420"
+        class="mx-auto h-auto w-full min-w-[640px] max-w-4xl"
+        role="img"
+        aria-labelledby="arch-title arch-desc"
+      >
+        <title id="arch-title">pg_slow architecture</title>
+        <desc id="arch-desc">
+          PostgreSQL statistics and catalogs feed live contention, statement ranking, structural catalogs,
+          allowlisted configuration, and optional snapshots into evidence correlation, producing prioritized findings and a JSON report.
+        </desc>
+
+        <defs>
+          <linearGradient id="archGlow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--pg-accent)" stop-opacity="0.15" />
+            <stop offset="100%" stop-color="var(--pg-cyan)" stop-opacity="0.05" />
+          </linearGradient>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L6,3 L0,6" fill="none" stroke="var(--pg-fg-subtle)" stroke-width="1" />
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="920" height="420" rx="16" fill="var(--pg-bg)" stroke="var(--pg-border)" />
+        <rect x="24" y="24" width="280" height="372" rx="12" fill="url(#archGlow)" stroke="var(--pg-border)" />
+        <text x="44" y="56" fill="var(--pg-accent)" font-size="12" font-family="var(--font-mono)" letter-spacing="0.08em">SOURCES</text>
+        <text x="44" y="78" fill="var(--pg-fg)" font-size="16" font-weight="600" font-family="var(--font-sans)">PostgreSQL observations</text>
+
+        <!-- source boxes -->
+        <g font-family="var(--font-sans)" font-size="13" fill="var(--pg-fg)">
+          <rect x="44" y="100" width="240" height="40" rx="8" fill="var(--pg-bg-elevated)" stroke="var(--pg-border-strong)" />
+          <text x="60" y="125">Live contention / sessions</text>
+
+          <rect x="44" y="152" width="240" height="40" rx="8" fill="var(--pg-bg-elevated)" stroke="var(--pg-border-strong)" />
+          <text x="60" y="177">Statement ranking (pg_stat_statements)</text>
+
+          <rect x="44" y="204" width="240" height="40" rx="8" fill="var(--pg-bg-elevated)" stroke="var(--pg-border-strong)" />
+          <text x="60" y="229">Structural & vacuum catalogs</text>
+
+          <rect x="44" y="256" width="240" height="40" rx="8" fill="var(--pg-bg-elevated)" stroke="var(--pg-border-strong)" />
+          <text x="60" y="281">Allowlisted configuration</text>
+
+          <rect x="44" y="308" width="240" height="40" rx="8" fill="var(--pg-bg-elevated)" stroke="var(--pg-border-strong)" />
+          <text x="60" y="333">Optional historical snapshots</text>
+        </g>
+        <text x="44" y="372" fill="var(--pg-fg-subtle)" font-size="11" font-family="var(--font-mono)">No C extension · No bgworker · No collector</text>
+
+        <!-- arrows -->
+        <path d="M324 220 H380" stroke="var(--pg-fg-subtle)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+        <!-- correlation -->
+        <rect x="390" y="150" width="200" height="140" rx="12" fill="var(--pg-bg-elevated)" stroke="var(--pg-accent)" stroke-opacity="0.45" />
+        <text x="410" y="186" fill="var(--pg-accent)" font-size="12" font-family="var(--font-mono)" letter-spacing="0.08em">CORRELATE</text>
+        <text x="410" y="214" fill="var(--pg-fg)" font-size="15" font-weight="600">Evidence correlation</text>
+        <text x="410" y="238" fill="var(--pg-fg-muted)" font-size="12">Modes: incident, workload,</text>
+        <text x="410" y="256" fill="var(--pg-fg-muted)" font-size="12">maintenance, configuration, full</text>
+        <text x="410" y="278" fill="var(--pg-fg-subtle)" font-size="11" font-family="var(--font-mono)">SECURITY INVOKER diagnostics</text>
+
+        <path d="M590 220 H646" stroke="var(--pg-fg-subtle)" stroke-width="1.5" marker-end="url(#arrow)" />
+
+        <!-- outputs -->
+        <rect x="656" y="100" width="240" height="90" rx="12" fill="var(--pg-bg-elevated)" stroke="var(--pg-cyan)" stroke-opacity="0.5" />
+        <text x="676" y="136" fill="var(--pg-cyan)" font-size="12" font-family="var(--font-mono)">OUTPUT</text>
+        <text x="676" y="160" fill="var(--pg-fg)" font-size="15" font-weight="600">Prioritized SQL findings</text>
+        <text x="676" y="182" fill="var(--pg-fg-muted)" font-size="12">pg_slow_investigate()</text>
+
+        <rect x="656" y="210" width="240" height="90" rx="12" fill="var(--pg-bg-elevated)" stroke="var(--pg-accent)" stroke-opacity="0.4" />
+        <text x="676" y="246" fill="var(--pg-accent)" font-size="12" font-family="var(--font-mono)">CONTRACT</text>
+        <text x="676" y="270" fill="var(--pg-fg)" font-size="15" font-weight="600">JSON report schema 1.0</text>
+        <text x="676" y="292" fill="var(--pg-fg-muted)" font-size="12">pg_slow_report()</text>
+
+        <rect x="656" y="320" width="240" height="56" rx="12" fill="var(--pg-bg-muted)" stroke="var(--pg-border)" />
+        <text x="676" y="354" fill="var(--pg-fg-subtle)" font-size="12">Snapshot lifecycle: narrow DEFINER</text>
+      </svg>
+    </div>
+
+    <div class="mt-10 grid gap-4 md:grid-cols-2">
+      {
+        architecturePoints.map((p) => (
+          <div class="rounded-lg border border-border bg-bg p-5">
+            <h3 class="text-sm font-semibold text-fg">{p.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-fg-muted">{p.body}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

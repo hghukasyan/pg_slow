@@ -1,0 +1,84 @@
+---
+import { site } from '../../data/site';
+import type { GitHubRepoMeta } from '../../lib/github';
+
+interface Props {
+  github?: GitHubRepoMeta;
+}
+
+const { github } = Astro.props;
+const contributors = github?.contributors?.length
+  ? github.contributors
+  : [
+      {
+        login: site.maintainer.github,
+        avatarUrl: `https://github.com/${site.maintainer.github}.png?size=96`,
+        htmlUrl: site.maintainer.githubUrl,
+      },
+    ];
+---
+
+<section id="maintainer" class="pg-section border-b border-border bg-bg-elevated/20">
+  <div class="pg-container">
+    <p class="pg-eyebrow">Maintainers</p>
+    <h2 class="pg-heading mt-2">People behind the extension</h2>
+    <p class="pg-lede mt-3">
+      Verified from repository history and public GitHub metadata. Affiliations beyond GitHub are not claimed here.
+    </p>
+
+    <div class="mt-8 grid gap-4 md:grid-cols-[1fr_1.2fr]">
+      <article class="rounded-xl border border-border bg-bg p-6">
+        <div class="flex items-center gap-4">
+          <img
+            src={`https://github.com/${site.maintainer.github}.png?size=96`}
+            alt=""
+            width="64"
+            height="64"
+            class="rounded-lg border border-border"
+            loading="lazy"
+          />
+          <div>
+            <h3 class="text-lg font-semibold text-fg">{site.maintainer.name}</h3>
+            <p class="text-sm text-fg-muted">{site.maintainer.role}</p>
+            <a
+              class="mt-1 inline-block text-sm text-accent hover:underline"
+              href={site.maintainer.githubUrl}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              @{site.maintainer.github}
+            </a>
+          </div>
+        </div>
+        <p class="mt-4 text-sm leading-relaxed text-fg-muted">
+          Primary author of pg_slow on GitHub (<code class="text-fg">{site.repo.owner}/{site.repo.name}</code>).
+          Contact for security issues via the repository security policy—not invented channels.
+        </p>
+      </article>
+
+      <article class="rounded-xl border border-border bg-bg p-6">
+        <h3 class="text-sm font-semibold text-fg">Contributors</h3>
+        <p class="mt-1 text-xs text-fg-subtle">
+          {github?.source === 'api' ? 'Loaded at build time from the GitHub API.' : 'Fallback list (API unavailable at build).'}
+        </p>
+        <ul class="mt-4 flex flex-wrap gap-3">
+          {
+            contributors.map((c) => (
+              <li>
+                <a
+                  href={c.htmlUrl}
+                  class="inline-flex items-center gap-2 rounded-lg border border-border bg-bg-muted px-2.5 py-1.5 text-sm text-fg-muted hover:border-border-strong hover:text-fg"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <img src={c.avatarUrl} alt="" width="24" height="24" class="rounded" loading="lazy" />
+                  @{c.login}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>

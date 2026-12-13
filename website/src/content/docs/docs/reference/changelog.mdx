@@ -1,0 +1,32 @@
+---
+title: Changelog
+description: Release history for pg_slow.
+---
+
+Summarized from repository `CHANGELOG.md`. Prefer the repository file for the full text.
+
+## 1.0.3 — 2026-12-10
+
+Critical security and correctness hardening: capture redaction, revoke PUBLIC snapshot EXECUTE, no auto-bind ownership on upgrade, cross-schema `pg_stat_statements` resolution, UNCERTAIN for incomparable intervals.
+
+## 1.0.2 — 2026-12-10
+
+Snapshot RLS correlation fix, scoped DEFINER lifecycle, `relocatable = false`.
+
+## 1.0.1 — 2026-12-10
+
+FORCE RLS on snapshot tables; `created_by_oid` ownership.
+
+## 1.0.0 — 2026-12-10
+
+First stable release. Public SQL API and JSON `schema_version` 1.0 frozen for 1.x.
+
+## 0.8.0 — 2026-12-10
+
+Single-pass report hardening; measured `pg_slow_report()` median ≈49% faster vs 0.7.0 on PostgreSQL 17.11.
+
+## 0.7.0 — 2026-12-10
+
+Unified investigation engine and modes.
+
+See also the marketing [Releases](/releases/) page and GitHub releases.

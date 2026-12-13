@@ -1,0 +1,33 @@
+---
+title: Security
+description: Security model, grants, and supported versions for pg_slow.
+---
+
+## Supported versions
+
+| Version | Supported |
+|---|---|
+| **1.0.3** | Yes — current release |
+| 1.0.0–1.0.2 | No — upgrade to **1.0.3** |
+| 0.x | No — unsupported; upgrade to **1.0.3** |
+
+## Security model (summary)
+
+| Surface | Model |
+|---|---|
+| Read-only diagnostics | Mostly **`SECURITY INVOKER`** |
+| Snapshot lifecycle | Narrow **`SECURITY DEFINER`** with fixed `search_path` |
+
+Additional controls:
+
+- Capture redacts statement text/identities to the effective caller; API reads redact again under current authorization.
+- `pg_slow_snapshot` is **not** granted to `PUBLIC`; writers need an explicit `EXECUTE` grant.
+- Do not grant `SELECT` on `pg_slow_snapshot_stmt` to consumers.
+- Snapshot management requires verified ownership binding on this cluster (or table owner / superuser).
+- `1.0.2→1.0.3` does **not** auto-bind ownership.
+- Configuration reporting uses an explicit parameter allowlist.
+- No `ALTER SYSTEM`, reload, restart, terminate/cancel, `DROP INDEX`, `VACUUM`, `ANALYZE`, or `REINDEX` wrappers.
+
+## Reporting
+
+See [SECURITY.md](https://github.com/hghukasyan/pg_slow/blob/main/SECURITY.md) in the repository.

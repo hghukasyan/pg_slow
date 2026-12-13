@@ -1,0 +1,36 @@
+---
+title: Configuration
+description: Runtime configuration expectations for pg_slow and pg_stat_statements.
+---
+
+## Required PostgreSQL settings
+
+| Setting | Requirement |
+|---|---|
+| `shared_preload_libraries` | Must include `pg_stat_statements` (restart) |
+| PostgreSQL version | 14–18 |
+
+## Extension properties
+
+From `pg_slow.control`:
+
+- `default_version = '1.0.3'`
+- `requires = 'pg_stat_statements'`
+- `relocatable = false`
+- `superuser = false`
+
+## Investigation cost guidance
+
+| Mode | Suggested use | Notes |
+|---|---|---|
+| `incident` | Ad-hoc / on-call | Lowest cost |
+| `workload` | After deploys / capacity reviews | Add snapshots for regressions |
+| `full` | Infrequent deep dive | Highest cost; not for continuous polling |
+
+Local validation required—shared CI runners are not hardware benchmarks.
+
+## Configuration diagnostics
+
+`pg_slow_config*` APIs report allowlisted settings correlated with evidence. Sensitive parameters are excluded. There are **no** `ALTER SYSTEM`, reload, or restart helpers.
+
+Optional caller-supplied hardware context may be used for memory-related diagnostics where the API supports it—see the [SQL API](/docs/reference/api/).

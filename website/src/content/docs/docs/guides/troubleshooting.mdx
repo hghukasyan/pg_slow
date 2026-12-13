@@ -1,0 +1,54 @@
+---
+title: Troubleshooting
+description: Common installation and runtime issues with pg_slow.
+---
+
+## Extension will not create
+
+**Symptom:** `CREATE EXTENSION pg_slow` fails missing `pg_stat_statements`.
+
+**Check:**
+
+```sql
+SHOW shared_preload_libraries;
+SELECT * FROM pg_available_extensions WHERE name IN ('pg_stat_statements', 'pg_slow');
+```
+
+Ensure the library is listed in `shared_preload_libraries` and PostgreSQL was restarted.
+
+## Snapshot capture denied
+
+**Symptom:** permission denied for function `pg_slow_snapshot`.
+
+**Cause:** `EXECUTE` is not granted to `PUBLIC` (from 1.0.3).
+
+```sql
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO snapshot_writer_role;
+```
+
+## Unexpected UNCERTAIN / INCOMPARABLE deltas
+
+Statement stats may reset or evict. Overlapping, zero-length, or self-compared intervals mark `UNCERTAIN`. This is intentional—pg_slow does not invent regressions.
+
+## Cross-schema pg_stat_statements
+
+1.0.3 resolves `pg_stat_statements` via the extension catalog (cross-schema safe). Prefer a stable `search_path` or co-location.
+
+## After upgrade 1.0.2 → 1.0.3
+
+Ownership is **not** auto-bound (restore OID collision mitigation). After a confirmed same-cluster upgrade:
+
+```sql
+SELECT pg_slow_bind_local_snapshot_ownership();
+```
+
+## Reporting bugs
+
+Include:
+
+- `SELECT version();`
+- `SELECT extversion FROM pg_extension WHERE extname = 'pg_slow';`
+- `SHOW shared_preload_libraries;`
+- Exact SQL and unexpected result
+
+See [Contributing](/docs/guides/contributing/).

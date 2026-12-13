@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hghukasyan.github.io/pg_slow/sitemap-index.xml

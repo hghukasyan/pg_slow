@@ -1,0 +1,64 @@
+---
+title: Getting Started
+description: Run your first pg_slow investigation in minutes.
+---
+
+## Goals
+
+1. Load `pg_stat_statements`.
+2. Install and create `pg_slow`.
+3. Run an incident investigation.
+4. Know what a quiet result means.
+
+## Steps
+
+### 1. Enable pg_stat_statements
+
+In `postgresql.conf`:
+
+```ini
+shared_preload_libraries = 'pg_stat_statements'
+```
+
+Restart PostgreSQL. `CREATE EXTENSION` does **not** load the library by itself.
+
+### 2. Install
+
+```sh
+make
+sudo make install
+```
+
+### 3. Create extensions
+
+```sql
+CREATE EXTENSION pg_stat_statements;
+CREATE EXTENSION pg_slow;
+```
+
+### 4. Investigate
+
+```sql
+SELECT * FROM pg_slow_investigate();                 -- incident mode (default)
+SELECT * FROM pg_slow_investigate(mode => 'workload');
+SELECT * FROM pg_slow();                             -- classic total-time ranking
+SELECT jsonb_pretty(pg_slow_report());
+```
+
+## Modes
+
+| Mode | Suggested use | Notes |
+|---|---|---|
+| `incident` | Ad-hoc / on-call | Lowest cost (default) |
+| `workload` | After deploys / capacity reviews | Add snapshots for regressions |
+| `maintenance` | Vacuum / structural pressure | |
+| `configuration` | Settings correlated with evidence | Higher cost |
+| `full` | Infrequent deep dive | Highest cost; not for continuous polling |
+
+## Interpreting results
+
+- Prioritize `CRITICAL` / `HIGH` findings with `DIRECTLY_OBSERVED` status.
+- Follow `investigation_steps`; do not terminate sessions from inside pg_slow.
+- `NO_SIGNIFICANT_SIGNAL_OBSERVED` means no significant signal—not that the database is healthy.
+
+Continue with [Usage](/docs/guides/usage/) or [Investigation workflows](/docs/guides/usage/#workflows).

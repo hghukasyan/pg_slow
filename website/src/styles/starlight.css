@@ -1,0 +1,25 @@
+/* Align Starlight docs chrome with marketing theme */
+:root {
+  --sl-color-accent-low: color-mix(in oklab, var(--pg-accent) 25%, transparent);
+  --sl-color-accent: var(--pg-accent);
+  --sl-color-accent-high: var(--pg-accent);
+  --sl-font: var(--font-sans);
+  --sl-font-mono: var(--font-mono);
+}
+
+:root[data-theme='dark'],
+starlight-theme-select ~ * {
+  --sl-color-bg: var(--pg-bg);
+  --sl-color-bg-nav: var(--pg-bg-elevated);
+  --sl-color-bg-sidebar: var(--pg-bg-elevated);
+  --sl-color-hairline: var(--pg-border);
+  --sl-color-text: var(--pg-fg);
+  --sl-color-gray-1: var(--pg-fg);
+  --sl-color-gray-2: var(--pg-fg-muted);
+  --sl-color-gray-3: var(--pg-fg-subtle);
+}
+
+.site-title {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}

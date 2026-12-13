@@ -1,0 +1,74 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
+---
+
+<section id="overview" class="pg-section border-b border-border">
+  <div class="pg-container">
+    <p class="pg-eyebrow">Problem & solution</p>
+    <h2 class="pg-heading mt-2">PostgreSQL already has the data.<br />Investigation still takes too long.</h2>
+    <p class="pg-lede mt-4">
+      Rich statistics live in system views and catalogs, but incident response usually means joining them by hand,
+      across live locks, cumulative counters, and historical windows.
+    </p>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-2">
+      <article class="pg-surface rounded-xl p-6 md:p-8">
+        <h3 class="text-lg font-semibold tracking-tight text-fg">What goes wrong today</h3>
+        <ul class="mt-4 space-y-3 text-sm leading-relaxed text-fg-muted">
+          <li class="flex gap-3">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-danger" aria-hidden="true"></span>
+            <span>On-call engineers stitch together <code class="text-fg">pg_stat_statements</code>, lock views, and catalog checks under time pressure.</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-danger" aria-hidden="true"></span>
+            <span>External APM agents and collectors add operational surface area when the question is still “what does PostgreSQL already know?”</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-danger" aria-hidden="true"></span>
+            <span>Volume increases are easy to misread as latency regressions without comparable observation windows.</span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="pg-surface rounded-xl p-6 md:p-8 ring-1 ring-accent/20">
+        <h3 class="text-lg font-semibold tracking-tight text-fg">How pg_slow approaches it</h3>
+        <ul class="mt-4 space-y-3 text-sm leading-relaxed text-fg-muted">
+          <li class="flex gap-3">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+            <span>A SQL investigation layer that correlates observations into prioritized findings with evidence and next steps.</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+            <span>Pure SQL / PL/pgSQL—no C extension, no background worker, no separate monitoring service.</span>
+          </li>
+          <li class="flex gap-3">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+            <span>Does <strong class="font-medium text-fg">not</strong> auto-remediate. Snapshot APIs persist extension-owned data only when you capture history explicitly.</span>
+          </li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="mt-8 grid gap-4 md:grid-cols-3">
+      <div class="rounded-lg border border-border bg-bg-muted/40 p-5">
+        <h3 class="text-sm font-semibold text-fg">Who benefits</h3>
+        <p class="mt-2 text-sm text-fg-muted">
+          DBAs, SREs, and backend engineers investigating incidents, post-deploy regressions, lock storms, and structural pressure from SQL.
+        </p>
+      </div>
+      <div class="rounded-lg border border-border bg-bg-muted/40 p-5">
+        <h3 class="text-sm font-semibold text-fg">When to use it</h3>
+        <p class="mt-2 text-sm text-fg-muted">
+          Ad-hoc investigation and explicit snapshot comparisons. Prefer <code class="text-fg">incident</code> / <code class="text-fg">workload</code> modes for frequent checks.
+        </p>
+      </div>
+      <div class="rounded-lg border border-border bg-bg-muted/40 p-5">
+        <h3 class="text-sm font-semibold text-fg">When not to</h3>
+        <p class="mt-2 text-sm text-fg-muted">
+          Not continuous monitoring, not automatic remediation, not a substitute for host-level CPU/disk telemetry. See
+          <a class="text-accent hover:underline" href={`${base}/docs/reference/limitations/`}>limitations</a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

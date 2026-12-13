@@ -1,0 +1,59 @@
+---
+title: Introduction
+description: SQL-native PostgreSQL performance investigation with pg_slow.
+---
+
+**pg_slow** is a PostgreSQL extension for investigating slow queries, workload regressions, lock contention, structural issues, and configuration signals directly from SQL.
+
+PostgreSQL exposes rich performance statistics, but incident investigation usually means joining several system views, catalogs, and historical windows by hand. pg_slow is a SQL investigation layer over those observations: prioritized findings, supporting evidence, and follow-up steps—without an external agent, background worker, or separate monitoring service.
+
+It does **not** auto-remediate. Snapshot APIs persist extension-owned data when you capture history explicitly.
+
+## At a glance
+
+| | |
+|---|---|
+| Version | **1.0.3** (stable) |
+| PostgreSQL | **14–18** |
+| License | Apache License 2.0 |
+| Runtime dependency | `pg_stat_statements` |
+| Implementation | Pure SQL / PL/pgSQL (PGXS) |
+
+## First query
+
+```sql
+SELECT finding_id,
+       investigation_priority,
+       title,
+       observation_status,
+       entity_type,
+       left(supporting_evidence, 120) AS evidence,
+       left(investigation_steps, 120) AS next_steps
+FROM pg_slow_investigate();
+```
+
+Illustrative quiet-cluster result:
+
+```text
+ finding_id                    | investigation_priority | title                         | observation_status
+ NO_SIGNIFICANT_SIGNAL_OBSERVED| INFO                   | No significant signal observed| DIRECTLY_OBSERVED
+```
+
+## Capabilities
+
+| Area | Purpose | Representative API |
+|---|---|---|
+| Unified investigation | Prioritized findings with evidence | `pg_slow_investigate()` |
+| Query performance | Total-time ranking and per-query signals | `pg_slow()`, `pg_slow_diagnose()` |
+| Historical regressions | Manual intervals; latency vs volume separated | `pg_slow_snapshot()`, `pg_slow_regressions()` |
+| Lock contention | Live blockers, waits, long transactions | `pg_slow_root_blockers()`, `pg_slow_blocking_tree()` |
+| Structural health | Index/table/vacuum catalog observations | `pg_slow_structural()`, `pg_slow_vacuum()` |
+| Configuration | Allowlisted settings correlated with evidence | `pg_slow_config_report()` |
+| JSON reporting | Machine-readable contract (`schema_version` 1.0) | `pg_slow_report()` |
+
+## Next steps
+
+- [Getting Started](/docs/guides/getting-started/)
+- [Installation](/docs/guides/installation/)
+- [SQL API reference](/docs/reference/api/)
+- [Known limitations](/docs/reference/limitations/)

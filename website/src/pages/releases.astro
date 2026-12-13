@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { releases } from '../data/releases';
+import { site } from '../data/site';
+import { getGitHubMeta } from '../lib/github';
+
+const github = await getGitHubMeta();
+const typeLabel: Record<string, string> = {
+  stable: 'Stable',
+  security: 'Security',
+  performance: 'Performance',
+  feature: 'Feature',
+};
+---
+
+<BaseLayout
+  title="Releases"
+  description={`Release history for ${site.name}, currently ${site.version} (${site.releaseStatus}).`}
+  active="releases"
+  github={github}
+>
+  <section class="border-b border-border pg-radial">
+    <div class="pg-container py-16 md:py-20">
+      <p class="pg-eyebrow">Releases</p>
+      <h1 class="pg-heading mt-2">Version history</h1>
+      <p class="pg-lede mt-4">
+        Current extension version <strong class="font-medium text-fg">{site.version}</strong>
+        ({site.releaseStatus}).
+        {
+          github.latestRelease && (
+            <>
+              {' '}
+              GitHub latest:{' '}
+              <a class="text-accent hover:underline" href={github.latestRelease.url} rel="noopener noreferrer" target="_blank">
+                {github.latestRelease.tag}
+              </a>
+              {github.source === 'fallback' && <span class="text-fg-subtle"> (fallback metadata)</span>}.
+            </>
+          )
+        }
+      </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a
+          href={site.repo.releases}
+          class="inline-flex rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-accent-fg"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          GitHub releases
+        </a>
+        <a
+          href={`${import.meta.env.BASE_URL}rss.xml`}
+          class="inline-flex rounded-md border border-border px-4 py-2.5 text-sm text-fg-muted hover:text-fg"
+        >
+          RSS feed
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-section">
+    <div class="pg-container space-y-6">
+      {
+        releases.map((r) => (
+          <article class="rounded-xl border border-border bg-bg-elevated p-6">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="font-mono text-xl font-semibold text-fg">{r.version}</h2>
+              <span class="rounded border border-border bg-bg-muted px-2 py-0.5 text-xs text-fg-subtle">
+                {typeLabel[r.type]}
+              </span>
+              <time class="text-xs text-fg-subtle" datetime={r.date}>
+                {r.date}
+              </time>
+            </div>
+            <p class="mt-2 text-sm font-medium text-fg-muted">{r.title}</p>
+            <ul class="mt-4 space-y-2 text-sm text-fg-muted">
+              {r.highlights.map((h) => (
+                <li class="flex gap-2">
+                  <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+                  <span>{h}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

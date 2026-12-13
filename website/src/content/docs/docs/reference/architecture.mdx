@@ -1,0 +1,41 @@
+---
+title: Architecture
+description: How pg_slow integrates with PostgreSQL and processes observations.
+---
+
+```text
+PostgreSQL statistics & catalogs
+        │
+        ├─► live contention / sessions
+        ├─► statement ranking (pg_stat_statements)
+        ├─► structural & vacuum catalogs
+        ├─► allowlisted configuration
+        └─► optional historical snapshots
+                │
+                ▼
+        evidence correlation
+                │
+                ▼
+   prioritized SQL findings + JSON report
+```
+
+## Properties
+
+- Pure SQL / PL/pgSQL
+- No C extension
+- No background worker
+- No external collector
+
+## Security surfaces
+
+| Surface | Model |
+|---|---|
+| Diagnostics (investigate, ranking, contention, structural, config) | `SECURITY INVOKER` |
+| Snapshot lifecycle (capture, delete, prune, reassign, bind) | Narrow `SECURITY DEFINER` + fixed `search_path` |
+
+## Processing lifecycle
+
+1. Caller invokes a public API with mode/scope parameters.
+2. Selected observation sources are read under native visibility rules.
+3. Evidence is correlated into prioritized findings.
+4. Optional JSON report wraps findings under `schema_version` 1.0.

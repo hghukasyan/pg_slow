@@ -1,0 +1,75 @@
+---
+import { site } from '../../data/site';
+import { formatCount, type GitHubRepoMeta } from '../../lib/github';
+
+interface Props {
+  github?: GitHubRepoMeta;
+}
+
+const { github } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
+---
+
+<section id="open-source" class="pg-section border-b border-border">
+  <div class="pg-container">
+    <div class="overflow-hidden rounded-2xl border border-border bg-bg-elevated pg-radial">
+      <div class="grid gap-8 p-8 md:grid-cols-[1.2fr_1fr] md:p-10">
+        <div>
+          <p class="pg-eyebrow">Open source</p>
+          <h2 class="pg-heading mt-2">Built for engineers who live in SQL</h2>
+          <p class="mt-4 text-fg-muted leading-relaxed">
+            pg_slow is an independent Apache-2.0 project. Explore the APIs, run <code class="text-fg">make installcheck</code>,
+            file precise issues, and keep the toolkit intentionally small: no collectors, no auto-optimizers, no silent remediation.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a
+              href={site.repo.url}
+              class="inline-flex items-center rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-accent-fg hover:opacity-90"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Explore the repository
+            </a>
+            <a
+              href={site.repo.contributing}
+              class="inline-flex items-center rounded-md border border-border-strong px-4 py-2.5 text-sm font-medium text-fg hover:border-accent/40"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Contribution guide
+            </a>
+            <a
+              href={`${base}/docs/`}
+              class="inline-flex items-center rounded-md border border-border px-4 py-2.5 text-sm font-medium text-fg-muted hover:text-fg"
+            >
+              Read the docs
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 content-start">
+          <a href={site.repo.url} class="rounded-lg border border-border bg-bg p-4 hover:border-border-strong" rel="noopener noreferrer" target="_blank">
+            <div class="text-xs uppercase tracking-wide text-fg-subtle">Stars</div>
+            <div class="mt-1 font-mono text-2xl text-fg">{formatCount(github?.stars)}</div>
+          </a>
+          <a href={site.repo.url} class="rounded-lg border border-border bg-bg p-4 hover:border-border-strong" rel="noopener noreferrer" target="_blank">
+            <div class="text-xs uppercase tracking-wide text-fg-subtle">Forks</div>
+            <div class="mt-1 font-mono text-2xl text-fg">{formatCount(github?.forks)}</div>
+          </a>
+          <a href={site.repo.issues} class="rounded-lg border border-border bg-bg p-4 hover:border-border-strong" rel="noopener noreferrer" target="_blank">
+            <div class="text-xs uppercase tracking-wide text-fg-subtle">Issues</div>
+            <div class="mt-1 font-mono text-2xl text-fg">{formatCount(github?.openIssues)}</div>
+          </a>
+          <a href={site.repo.license} class="rounded-lg border border-border bg-bg p-4 hover:border-border-strong" rel="noopener noreferrer" target="_blank">
+            <div class="text-xs uppercase tracking-wide text-fg-subtle">License</div>
+            <div class="mt-1 font-mono text-xl text-fg">{site.license}</div>
+          </a>
+          <a href={`${base}/releases/`} class="col-span-2 rounded-lg border border-border bg-bg p-4 hover:border-border-strong">
+            <div class="text-xs uppercase tracking-wide text-fg-subtle">Latest release</div>
+            <div class="mt-1 font-mono text-lg text-accent">{github?.latestRelease?.tag ?? `v${site.version}`}</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,36 @@
+---
+title: FAQ
+description: Frequently asked questions about pg_slow.
+---
+
+## Is pg_slow a monitoring platform?
+
+No. It is a SQL investigation toolkit. There is no background worker, HTTP API, or external collector.
+
+## Does it fix slow queries automatically?
+
+No. It does not auto-remediate, terminate sessions, change plans, or write configuration.
+
+## Which PostgreSQL versions are supported?
+
+PostgreSQL **14–18**. Versions below 14 are unsupported. See [Compatibility](/docs/reference/compatibility/).
+
+## Why do I need pg_stat_statements?
+
+Statement ranking and many investigation signals read from `pg_stat_statements`. It must be loaded via `shared_preload_libraries`.
+
+## What does NO_SIGNIFICANT_SIGNAL_OBSERVED mean?
+
+No significant signal was observed for the selected mode. It is **not** a health certification.
+
+## Can I poll pg_slow_investigate(mode => 'full') continuously?
+
+Not recommended. Prefer `incident` / `workload` for frequent checks. Validate cost of expensive modes on your workload.
+
+## Is the JSON report stable?
+
+Yes for 1.x: `schema_version` **1.0** is frozen. See [SQL API](/docs/reference/api/).
+
+## Who maintains pg_slow?
+
+Hayk Ghukasyan (`hghukasyan`) is the primary author on GitHub, with contributions under Apache License 2.0.

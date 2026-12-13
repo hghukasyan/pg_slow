@@ -1,0 +1,29 @@
+---
+title: Upgrades
+description: Upgrade paths, backup, and restore notes for pg_slow.
+---
+
+## Current version
+
+Extension **1.0.3**. Only the latest 1.0.x patch on `main` is maintained for security.
+
+```sql
+ALTER EXTENSION pg_slow UPDATE TO '1.0.3';
+```
+
+## 1.0.2 → 1.0.3
+
+- Path: `sql/pg_slow--1.0.2--1.0.3.sql`
+- Does **not** auto-bind ownership (cross-cluster restore / OID collision mitigation)
+- After confirmed same-cluster upgrade:
+
+```sql
+SELECT pg_slow_bind_local_snapshot_ownership();
+GRANT EXECUTE ON FUNCTION pg_slow_snapshot(text, text) TO snapshot_writer_role;
+```
+
+## Snapshot restore notes
+
+- Dump/restore of snapshot tables typically needs trigger-disabling privileges.
+- Cross-cluster restore requires careful ownership review before bind/reassign.
+- See repository [docs/upgrades.md](https://github.com/hghukasyan/pg_slow/blob/main/docs/upgrades.md) and [Security](/docs/reference/security/).
