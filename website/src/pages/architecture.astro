@@ -49,13 +49,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
       {
         architecturePoints.map((p) => (
           <div class="border-t border-rule pt-6">
-            <h2 class="font-serif text-xl text-forest">{p.title}</h2>
+            <h2 class="text-base font-medium">{p.title}</h2>
             <p class="mt-2 text-fg-muted">{p.body}</p>
           </div>
         ))
       }
       <div class="border-t border-rule pt-6">
-        <h2 class="font-serif text-xl text-forest">Processing lifecycle</h2>
+        <h2 class="text-base font-medium">Processing lifecycle</h2>
         <ol class="mt-3 list-decimal space-y-2 pl-5 text-fg-muted">
           <li>Caller invokes a public API with mode and scope.</li>
           <li>Selected observation sources are read under native visibility.</li>

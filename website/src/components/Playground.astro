@@ -1,0 +1,88 @@
+---
+import { SCENARIOS } from '../playground/world';
+import { PLAYGROUND_EXAMPLES, DEFAULT_EXAMPLE_ID } from '../playground/examples';
+import '../playground/playground.css';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const scenarios = Object.entries(SCENARIOS);
+---
+
+<div class:list={['pg-root', compact ? 'pg-home' : 'pg-page']} data-playground id="pgterm">
+  <div class="pg-toolbar">
+    <span class="flex flex-wrap items-center gap-2">
+      <span class="pg-badge">simulated</span>
+      <label>
+        Example
+        <select data-term-example>
+          {
+            PLAYGROUND_EXAMPLES.map((ex) => (
+              <option value={ex.id} selected={ex.id === DEFAULT_EXAMPLE_ID}>
+                {ex.label}
+              </option>
+            ))
+          }
+        </select>
+      </label>
+      <label>
+        Scenario
+        <select data-term-scenario>
+          {
+            scenarios.map(([id, meta]) => (
+              <option value={id} selected={id === 'production'}>
+                {meta.label}
+              </option>
+            ))
+          }
+        </select>
+      </label>
+    </span>
+    <span class="pg-toolbar-actions">
+      <button type="button" class="pg-btn pg-btn-primary" data-term-run>Run</button>
+      <button type="button" class="pg-btn" data-term-reset>Reset</button>
+      <button type="button" class="pg-btn" data-term-copy>Copy</button>
+      <button type="button" class="pg-btn" data-term-export-txt>TXT</button>
+      <button type="button" class="pg-btn" data-term-export-json>JSON</button>
+      <button type="button" class="pg-btn" data-term-full>Full screen</button>
+    </span>
+  </div>
+  <div class="pg-frame" data-term-frame>
+    <div class="pg-split">
+      <div class="pg-pane pg-pane-editor">
+        <div class="pg-pane-label">Input · SQL / playground command · Ctrl/⌘ Enter to run</div>
+        <div class="pg-editor-wrap">
+          <div class="pg-gutter" data-term-gutter aria-hidden="true"></div>
+          <div class="pg-editor-stack">
+            <pre class="pg-highlight" data-term-highlight></pre>
+            <textarea
+              class="pg-input"
+              data-term-input
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              aria-label="SQL editor"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="pg-pane pg-pane-out">
+        <div class="pg-pane-label">
+          Output · <span data-term-status>Simulated results — not a live database</span>
+        </div>
+        <div class="pg-output" data-term-scroll tabindex="0" aria-label="Analysis results"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mountPlayground } from '../playground/terminal';
+  document.querySelectorAll<HTMLElement>('[data-playground]').forEach((el) => {
+    if (el.dataset.mounted) return;
+    el.dataset.mounted = '1';
+    mountPlayground(el);
+  });
+</script>

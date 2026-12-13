@@ -1,76 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SCENARIOS } from '../playground/world';
-import '../playground/terminal.css';
-
-const scenarios = Object.entries(SCENARIOS);
+import Playground from '../components/Playground.astro';
 ---
 
 <BaseLayout
   title="Playground"
-  description="Simulated PostgreSQL diagnostic terminal for pg_slow. Dense investigation reports over a fixture e-commerce cluster — not a live database."
+  description="Simulated PostgreSQL diagnostic playground for pg_slow. Split-panel SQL input and analysis over a fixture cluster — not a live database."
   active="playground"
 >
-  <header class="ed-section" style="padding-bottom: 1.25rem;">
-    <div class="ed-shell max-w-3xl">
-      <p class="ed-kicker">Playground</p>
-      <h1 class="ed-title mt-3">Investigate a simulated cluster</h1>
-      <p class="ed-lede mt-4">
-        A read-only, in-browser model of PostgreSQL 17.11 with pg_slow 1.0.3.
-        Function results follow public SQL shapes. The command <code>report</code> is a playground aggregator — not a native PostgreSQL or pg_slow function.
-        Nothing here executes against a real database.
-      </p>
-    </div>
-  </header>
-
-  <div class="pgterm-page" id="pgterm">
-    <p class="pgterm-note">Default scenario: Production Database Under Pressure. Simulated.</p>
-    <div class="pgterm-wrap">
-      <div class="pgterm-chrome">
-        <label>
-          Scenario
-          <select data-term-scenario>
-            {scenarios.map(([id, meta]) => (
-              <option value={id} selected={id === 'production'}>
-                {meta.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Find
-          <input type="search" data-term-search placeholder="filter output" autocomplete="off" />
-        </label>
-        <span>
-          <button type="button" data-term-copy>Copy output</button>
-          <button type="button" data-term-export-txt>Export TXT</button>
-          <button type="button" data-term-export-json>Export JSON</button>
-          <button type="button" data-term-clear>Clear</button>
-          <button type="button" data-term-full>Full screen</button>
-        </span>
-      </div>
-      <div class="pgterm-frame" data-term-frame>
-        <div class="pgterm-scroll" data-term-scroll tabindex="0" aria-label="Terminal output"></div>
-        <div class="pgterm-suggest" data-term-suggest></div>
-        <div class="pgterm-prompt-row">
-          <span class="pgterm-prompt" data-term-prompt>shop=#</span>
-          <textarea
-            class="pgterm-input"
-            data-term-input
-            rows="2"
-            spellcheck="false"
-            autocapitalize="off"
-            autocomplete="off"
-            aria-label="SQL prompt"
-          ></textarea>
-        </div>
-      </div>
-    </div>
+  <div class="ed-shell py-3">
+    <h1 class="font-mono text-sm font-medium">Playground</h1>
+    <p class="mt-1 max-w-3xl text-[13px] text-fg-muted">
+      Read-only in-browser model of PostgreSQL 17.11 with pg_slow 1.0.3. Results follow public SQL shapes.
+      Nothing executes against a real database.
+    </p>
+  </div>
+  <div class="ed-shell pb-6">
+    <Playground />
   </div>
 </BaseLayout>
-
-<script>
-  import { mountTerminal } from '../playground/terminal';
-  const root = document.getElementById('pgterm');
-  if (root) mountTerminal(root);
-</script>

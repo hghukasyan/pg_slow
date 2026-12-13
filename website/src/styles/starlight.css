@@ -1,12 +1,11 @@
-/* Starlight as a typeset manual on the same paper. */
 :root,
 [data-theme='light'] {
-  --sl-color-accent: var(--pg-forest);
-  --sl-color-accent-high: var(--pg-forest);
-  --sl-color-accent-low: var(--pg-elevated);
+  --sl-color-accent: var(--pg-accent);
+  --sl-color-accent-high: var(--pg-accent);
+  --sl-color-accent-low: var(--pg-code);
   --sl-color-text: var(--pg-ink);
-  --sl-color-text-accent: var(--pg-forest);
-  --sl-color-bg: var(--pg-paper);
+  --sl-color-text-accent: var(--pg-accent);
+  --sl-color-bg: var(--pg-bg);
   --sl-color-bg-nav: var(--pg-paper);
   --sl-color-bg-sidebar: var(--pg-paper);
   --sl-color-bg-inline-code: var(--pg-code);
@@ -14,20 +13,20 @@
   --sl-color-gray-1: var(--pg-ink);
   --sl-color-gray-2: var(--pg-muted);
   --sl-color-gray-3: var(--pg-subtle);
-  --sl-color-gray-4: var(--pg-sage);
+  --sl-color-gray-4: var(--pg-muted);
   --sl-color-gray-5: var(--pg-rule);
   --sl-color-gray-6: var(--pg-elevated);
-  --sl-color-gray-7: var(--pg-paper);
+  --sl-color-gray-7: var(--pg-bg);
   --sl-font: var(--font-sans);
   --sl-font-mono: var(--font-mono);
 }
 
 [data-theme='dark'] {
-  --sl-color-accent: var(--pg-forest);
-  --sl-color-accent-high: var(--pg-forest);
+  --sl-color-accent: var(--pg-accent);
+  --sl-color-accent-high: var(--pg-accent);
   --sl-color-accent-low: var(--pg-elevated);
   --sl-color-text: var(--pg-ink);
-  --sl-color-bg: var(--pg-paper);
+  --sl-color-bg: var(--pg-bg);
   --sl-color-bg-nav: var(--pg-paper);
   --sl-color-bg-sidebar: var(--pg-paper);
   --sl-color-hairline: var(--pg-rule);
@@ -35,8 +34,8 @@
 
 .site-title {
   font-family: var(--font-mono);
-  font-weight: 400;
-  font-size: 0.95rem;
+  font-weight: 500;
+  font-size: 0.85rem;
   letter-spacing: -0.02em;
 }
 
@@ -45,19 +44,20 @@
 .sl-markdown-content h3,
 .content-panel h1,
 h1#_top {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  color: var(--pg-forest);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--pg-ink);
 }
 
 .sl-markdown-content {
-  line-height: 1.7;
+  line-height: 1.55;
+  font-size: 0.95rem;
 }
 
 .right-sidebar-panel,
 .sidebar-content {
-  font-size: 0.88rem;
+  font-size: 0.82rem;
 }
 
 header.header {
@@ -72,21 +72,20 @@ header.header {
 
 .sidebar-content a[aria-current='page'],
 .sidebar-content [aria-current='page'] > a {
-  background: transparent;
+  background: var(--pg-code);
   box-shadow: none;
   font-weight: 500;
   border-radius: 0;
-  color: var(--pg-forest);
-  box-shadow: inset 2px 0 0 var(--pg-terra);
+  color: var(--pg-accent);
+  box-shadow: inset 2px 0 0 var(--pg-accent);
 }
 
 site-search button,
 .search-container > button,
 button[data-open-modal] {
   border-radius: 0 !important;
-  border: 0 !important;
-  border-bottom: 1px solid var(--pg-rule) !important;
-  background: transparent !important;
+  border: 1px solid var(--pg-rule) !important;
+  background: var(--pg-elevated) !important;
   box-shadow: none !important;
 }
 
@@ -99,11 +98,6 @@ a[rel='prev'] {
   box-shadow: none !important;
 }
 
-.pagination-links {
-  border-top: 1px solid var(--pg-rule);
-  padding-top: 1rem;
-}
-
 .hero {
-  padding-block: 1.5rem;
+  padding-block: 1rem;
 }

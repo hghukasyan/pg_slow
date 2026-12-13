@@ -50,7 +50,7 @@ const githubDiffers = githubTag && githubTag.replace(/^v/, '') !== site.version;
             <p class="ed-meta">
               {r.version} · {r.date} · {r.type}
             </p>
-            <h2 class="mt-2 font-serif text-2xl text-forest">{r.title}</h2>
+            <h2 class="mt-2 text-lg font-medium">{r.title}</h2>
             <ul class="mt-4 space-y-2 text-[0.98rem] text-fg-muted">
               {r.highlights.map((h) => (
                 <li>{h}</li>

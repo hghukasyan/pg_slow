@@ -1,23 +1,85 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Intro from '../components/home/Intro.astro';
-import InvestigationFigure from '../components/home/InvestigationFigure.astro';
-import SqlSpecimen from '../components/home/SqlSpecimen.astro';
-import ObservationIndex from '../components/home/ObservationIndex.astro';
-import SmallByDesign from '../components/home/SmallByDesign.astro';
-import MeasuredNote from '../components/home/MeasuredNote.astro';
-import InstallNote from '../components/home/InstallNote.astro';
-import AuthorNote from '../components/home/AuthorNote.astro';
+import Playground from '../components/Playground.astro';
+import CopyButton from '../components/ui/CopyButton.astro';
 import { site } from '../data/site';
+import { features } from '../data/features';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
+const installLine = 'CREATE EXTENSION pg_slow;';
 ---
 
 <BaseLayout description={site.description} active="overview">
-  <Intro />
-  <InvestigationFigure />
-  <SqlSpecimen />
-  <ObservationIndex />
-  <SmallByDesign />
-  <MeasuredNote />
-  <InstallNote />
-  <AuthorNote />
+  <section class="ed-shell py-4 md:py-5">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div class="min-w-0 max-w-3xl">
+        <h1 class="font-mono text-[1.15rem] font-medium tracking-tight">{site.name}</h1>
+        <p class="mt-1.5 text-[13.5px] leading-snug text-fg-muted">
+          PostgreSQL extension for investigating slow queries, lock contention, workload regressions,
+          and catalog signals from SQL. No agent, background worker, or monitoring service.
+        </p>
+        <p class="ed-meta mt-2">
+          {site.version} · {site.license} · PostgreSQL {site.postgresVersions} · requires pg_stat_statements
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <code class="border border-rule bg-bg px-2 py-1 font-mono text-[12.5px]">{installLine}</code>
+        <CopyButton text={installLine} label="Copy" />
+        <a class="pg-btn" href={site.repo.url} rel="noopener noreferrer" target="_blank">GitHub</a>
+        <a class="pg-btn" href={`${base}/docs/guides/installation/`}>Docs</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="playground" class="ed-shell pb-6">
+    <Playground compact />
+    <p class="ed-caption">
+      In-browser fixture cluster. Function results follow public pg_slow 1.0.3 shapes.
+      The command <code>report</code> is a playground aggregator, not a native command.
+      <a class="ed-link" href={`${base}/playground/`}>Open full-page playground</a>
+    </p>
+  </section>
+
+  <section id="features" class="border-t border-rule">
+    <div class="ed-shell py-6">
+      <h2 class="ed-kicker">SQL surface</h2>
+      <div class="mt-3 divide-y divide-rule">
+        {
+          features.map((f) => (
+            <article class="grid gap-2 py-3 md:grid-cols-[14rem_minmax(0,1fr)_minmax(0,18rem)] md:gap-6">
+              <h3 class="font-medium text-[13.5px]">{f.title}</h3>
+              <p class="text-[13px] leading-snug text-fg-muted">{f.description}</p>
+              <pre class="m-0 overflow-x-auto font-mono text-[12px] leading-snug text-fg-muted">{f.example ?? f.api[0]}</pre>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="start" class="border-t border-rule">
+    <div class="ed-shell grid gap-8 py-6 md:grid-cols-2">
+      <div>
+        <h2 class="ed-kicker">Install</h2>
+        <pre class="mt-2 overflow-x-auto border border-rule bg-bg p-3 font-mono text-[12.5px] leading-relaxed">{site.install.source.join('\n')}</pre>
+        <pre class="mt-2 overflow-x-auto border border-rule bg-bg p-3 font-mono text-[12.5px] leading-relaxed">{site.install.create.join('\n')}</pre>
+        <p class="mt-2">
+          <a class="ed-link font-mono text-xs" href={`${base}/docs/guides/installation/`}>Installation guide</a>
+        </p>
+      </div>
+      <div>
+        <h2 class="ed-kicker">Investigate</h2>
+        <pre class="mt-2 overflow-x-auto border border-rule bg-bg p-3 font-mono text-[12.5px] leading-relaxed">{site.install.investigate}</pre>
+        <p class="mt-3 text-[13px] text-fg-muted">
+          Default incident mode is the low-cost entry point. Workload, maintenance, configuration, and
+          full modes are explicit. pg_slow does not terminate sessions, rewrite SQL, or apply configuration.
+        </p>
+        <p class="mt-2 font-mono text-xs">
+          <a class="ed-link" href={`${base}/docs/guides/usage/`}>Usage</a>
+          {' · '}
+          <a class="ed-link" href={`${base}/docs/reference/api/`}>SQL API</a>
+        </p>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

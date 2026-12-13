@@ -83,7 +83,7 @@ export function colorSql(sql: string): string {
     .split(/(\s+|,|\(|\))/g)
     .map((tok) => {
       if (!tok) return '';
-      if (keywords.test(tok)) return span('kw', tok.toUpperCase());
+      if (keywords.test(tok)) return span('kw', tok);
       if (/^\d+(\.\d+)?$/.test(tok)) return span('num', tok);
       return span('id', tok);
     })

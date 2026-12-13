@@ -34,8 +34,8 @@ const ogImage = new URL(`${import.meta.env.BASE_URL}og.png`.replace(/\/{2,}/g, '
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content="#f4f3eb" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1c211e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} releases`} href={`${import.meta.env.BASE_URL}rss.xml`} />
 
@@ -81,9 +81,10 @@ const ogImage = new URL(`${import.meta.env.BASE_URL}og.png`.replace(/\/{2,}/g, '
     </script>
   </head>
   <body class="flex min-h-screen flex-col">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-terra focus:px-3 focus:py-2 focus:text-paper">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
       Skip to content
     </a>
+
     <Nav active={active} />
     <main id="main" class="flex-1">
       <slot />

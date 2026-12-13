@@ -4,12 +4,12 @@
 <button
   type="button"
   id="theme-toggle"
-  class="font-mono text-[0.78rem] tracking-wide text-subtle hover:text-forest"
+  class="font-mono text-[12px] text-fg-muted hover:text-ink"
   aria-label="Toggle color theme"
   title="Toggle theme"
   data-theme-toggle
 >
-  <span class="theme-label">Ink</span>
+  <span class="theme-label">Dark</span>
 </button>
 
 <script>
@@ -19,7 +19,7 @@
       localStorage.setItem('pg_slow-theme', theme);
     } catch {}
     document.querySelectorAll('.theme-label').forEach((el) => {
-      el.textContent = theme === 'dark' ? 'Paper' : 'Ink';
+      el.textContent = theme === 'dark' ? 'Light' : 'Dark';
     });
   }
 

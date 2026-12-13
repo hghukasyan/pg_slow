@@ -9,8 +9,16 @@ test.describe('pg_slow website', () => {
     });
 
     await page.goto('./');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/slow database/i);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('pg_slow');
     expect(errors.filter((e) => !e.includes('favicon'))).toEqual([]);
+  });
+
+  test('homepage playground shows simulated investigation', async ({ page }) => {
+    await page.goto('./');
+    const out = page.locator('[data-term-scroll]');
+    await expect(out).toContainText('pg_slow_investigate', { timeout: 10_000 });
+    await expect(out).toContainText('ROOT_BLOCKER_OBSERVED');
+    await expect(page.getByText('simulated', { exact: false }).first()).toBeVisible();
   });
 
   test('primary navigation links resolve', async ({ page }) => {
@@ -41,7 +49,7 @@ test.describe('pg_slow website', () => {
   });
 
   test('SQL specimen is present', async ({ page }) => {
-    await page.goto('./#sql');
+    await page.goto('./#playground');
     await expect(page.getByText('SELECT * FROM pg_slow_investigate()').first()).toBeVisible();
   });
 

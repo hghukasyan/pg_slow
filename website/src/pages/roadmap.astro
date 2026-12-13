@@ -26,7 +26,7 @@ const statusLabel = { done: 'Done', open: 'Open', wont: 'Out of scope' };
         roadmapItems.map((item) => (
           <article class="border-t border-rule py-7">
             <p class="ed-meta">{statusLabel[item.status]}</p>
-            <h2 class="mt-1 font-serif text-xl text-forest">{item.title}</h2>
+            <h2 class="mt-1 text-base font-medium">{item.title}</h2>
             <p class="mt-2 text-fg-muted">{item.detail}</p>
           </article>
         ))

@@ -19,7 +19,7 @@ const lines = code.replace(/\n$/, '').split('\n');
     </figcaption>
     <CopyButton text={code} label="Copy" />
   </div>
-  <pre class="m-0 overflow-x-auto border-y border-rule py-3 text-[0.82rem] leading-relaxed text-forest"><code class="font-mono">{
+  <pre class="m-0 overflow-x-auto border border-rule bg-bg p-3 text-[12.5px] leading-relaxed"><code class="font-mono">{
     lines.map((line) => <span class="block whitespace-pre">{line || ' '}</span>)
   }</code></pre>
 </figure>

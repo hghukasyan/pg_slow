@@ -11,24 +11,22 @@ const { active } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
 
 const links = [
-  { href: `${base}/docs/`, label: 'Manual', id: 'docs' },
-  { href: `${base}/playground/`, label: 'Playground', id: 'playground' },
-  { href: `${base}/features/`, label: 'Observations', id: 'features' },
-  { href: `${base}/releases/`, label: 'Releases', id: 'releases' },
+  { href: `${base}/docs/`, label: 'Documentation', id: 'docs' },
+  { href: `${base}/#playground`, label: 'Playground', id: 'playground' },
 ];
 ---
 
-<header class="border-b border-rule">
-  <div class="ed-shell flex items-end justify-between gap-4 py-4">
-    <Logo />
-    <nav class="hidden items-baseline gap-5 lg:flex" aria-label="Primary">
+<header class="border-b border-rule bg-paper">
+  <div class="ed-shell flex h-11 items-center justify-between gap-4">
+    <Logo size={18} />
+    <nav class="flex items-center gap-4" aria-label="Primary">
       {
         links.map((link) => (
           <a
             href={link.href}
             class:list={[
-              'ed-link-plain font-mono text-[0.78rem] tracking-wide',
-              active === link.id && 'border-b border-forest text-forest',
+              'font-mono text-[12px] text-fg-muted hover:text-ink',
+              active === link.id && 'text-ink',
             ]}
           >
             {link.label}
@@ -37,63 +35,13 @@ const links = [
       }
       <a
         href={site.repo.url}
-        class="ed-link-plain font-mono text-[0.78rem] tracking-wide"
+        class="font-mono text-[12px] text-fg-muted hover:text-ink"
         rel="noopener noreferrer"
         target="_blank"
       >
-        Source
+        GitHub
       </a>
       <ThemeToggle />
-    </nav>
-    <div class="flex items-center gap-3 lg:hidden">
-      <ThemeToggle />
-      <button
-        type="button"
-        id="nav-menu-btn"
-        class="font-mono text-[0.78rem] tracking-wide text-subtle"
-        aria-expanded="false"
-        aria-controls="mobile-nav"
-        aria-label="Open menu"
-      >
-        Menu
-      </button>
-    </div>
-  </div>
-  <div id="mobile-nav" class="hidden border-t border-rule lg:hidden" hidden>
-    <nav class="ed-shell flex flex-col gap-3 py-4" aria-label="Mobile">
-      {
-        links.map((link) => (
-          <a href={link.href} class="ed-link-plain font-mono text-sm">
-            {link.label}
-          </a>
-        ))
-      }
-      <a href={`${base}/architecture/`} class="ed-link-plain font-mono text-sm">Architecture</a>
-      <a href={`${base}/benchmarks/`} class="ed-link-plain font-mono text-sm">Benchmarks</a>
-      <a href={`${base}/about/`} class="ed-link-plain font-mono text-sm">About</a>
-      <a href={`${base}/roadmap/`} class="ed-link-plain font-mono text-sm">Roadmap</a>
-      <a href={site.repo.url} class="ed-link-plain font-mono text-sm" rel="noopener noreferrer" target="_blank">
-        Source
-      </a>
     </nav>
   </div>
 </header>
-
-<script>
-  const btn = document.getElementById('nav-menu-btn');
-  const panel = document.getElementById('mobile-nav');
-  btn?.addEventListener('click', () => {
-    const open = panel?.hasAttribute('hidden') === false && !panel?.classList.contains('hidden');
-    if (open) {
-      panel?.setAttribute('hidden', '');
-      panel?.classList.add('hidden');
-      btn?.setAttribute('aria-expanded', 'false');
-      btn && (btn.textContent = 'Menu');
-    } else {
-      panel?.removeAttribute('hidden');
-      panel?.classList.remove('hidden');
-      btn?.setAttribute('aria-expanded', 'true');
-      btn && (btn.textContent = 'Close');
-    }
-  });
-</script>

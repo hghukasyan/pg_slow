@@ -58,7 +58,7 @@ const maxMs = Math.max(...latencyMatrix080.map((r) => r.medianMs));
 
   <section class="border-t border-rule">
     <div class="ed-shell py-12">
-      <h2 class="font-serif text-2xl text-forest">0.8.0 median by call</h2>
+      <h2 class="text-lg font-medium">0.8.0 median by call</h2>
       <ul class="mt-8 space-y-3" role="list">
         {
           latencyMatrix080.map((row) => (
@@ -81,7 +81,7 @@ const maxMs = Math.max(...latencyMatrix080.map((r) => r.medianMs));
 
   <section class="ed-section border-t border-rule">
     <div class="ed-shell max-w-2xl">
-      <h2 class="font-serif text-2xl text-forest">Reproduce</h2>
+      <h2 class="text-lg font-medium">Reproduce</h2>
       <div class="mt-4">
         <CopyableCode code={benchmarkMeta.reproduce.join('\n')} language="sh" caption="From repository root" />
       </div>
