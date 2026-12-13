@@ -1,0 +1,35 @@
+---
+import { site } from '../../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
+---
+
+<section class="ed-section md:py-28" aria-labelledby="intro-title">
+  <div class="ed-shell">
+    <div class="grid items-end gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+      <div>
+        <p class="ed-kicker">01 — Introduction</p>
+        <h1 id="intro-title" class="ed-display mt-5">
+          Find the reason<br />behind a <em>slow</em> database.
+        </h1>
+      </div>
+      <div class="lg:pb-1">
+        <p class="ed-lede">
+          PostgreSQL already records statement time, locks, catalogs, and configuration.
+          pg_slow is a SQL investigation layer over those observations: prioritized findings,
+          supporting evidence, and follow-up steps. It does not auto-remediate.
+        </p>
+        <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm">
+          <a class="ed-link" href={`${base}/docs/`}>Read the manual</a>
+          <a class="ed-link" href={site.repo.url} rel="noopener noreferrer" target="_blank">View source</a>
+        </p>
+        <p class="mt-3 font-mono text-xs text-subtle">
+          Optional: <a class="ed-link" href={`${base}/playground/`}>simulated investigation terminal</a>
+        </p>
+        <p class="ed-meta mt-6">
+          Extension {site.version} · {site.license} · PostgreSQL {site.postgresVersions} · {site.releaseStatus}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

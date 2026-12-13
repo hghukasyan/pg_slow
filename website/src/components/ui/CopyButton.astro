@@ -10,20 +10,10 @@ const { text, class: className = '', label = 'Copy' } = Astro.props;
 
 <button
   type="button"
-  class:list={[
-    'copy-btn inline-flex items-center gap-1.5 rounded-md border border-border bg-bg-muted px-2.5 py-1.5 text-xs font-medium text-fg-muted transition-colors hover:border-border-strong hover:text-fg',
-    className,
-  ]}
+  class:list={['copy-btn', className]}
   data-copy={text}
   aria-label={label}
 >
-  <svg class="copy-icon h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
-    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-  </svg>
-  <svg class="check-icon hidden h-3.5 w-3.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-    <path d="M20 6 9 17l-5-5"></path>
-  </svg>
   <span class="copy-label">{label}</span>
 </button>
 
@@ -37,16 +27,10 @@ const { text, class: className = '', label = 'Copy' } = Astro.props;
         try {
           await navigator.clipboard.writeText(value);
           const label = btn.querySelector('.copy-label');
-          const copyIcon = btn.querySelector('.copy-icon');
-          const checkIcon = btn.querySelector('.check-icon');
           const prev = label?.textContent ?? 'Copy';
           if (label) label.textContent = 'Copied';
-          copyIcon?.classList.add('hidden');
-          checkIcon?.classList.remove('hidden');
           setTimeout(() => {
             if (label) label.textContent = prev;
-            copyIcon?.classList.remove('hidden');
-            checkIcon?.classList.add('hidden');
           }, 1600);
         } catch {
           // Clipboard may be denied; leave UI unchanged.

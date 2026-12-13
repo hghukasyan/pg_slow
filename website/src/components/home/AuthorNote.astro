@@ -1,0 +1,29 @@
+---
+import { site } from '../../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
+---
+
+<section class="ed-section border-t border-rule" aria-labelledby="note-title">
+  <div class="ed-shell grid gap-10 md:grid-cols-[8rem_minmax(0,38rem)]">
+    <p class="ed-kicker md:pt-2">08 — Note</p>
+    <div>
+      <h2 id="note-title" class="ed-title">A small toolkit, kept small</h2>
+      <p class="mt-5 text-fg-muted">
+        pg_slow is maintained by {site.maintainer.name} ({' '}
+        <a class="ed-link" href={site.maintainer.githubUrl} rel="noopener noreferrer" target="_blank">
+          @{site.maintainer.github}
+        </a>
+        ) under {site.licenseName}. Contributions are welcome when they preserve the
+        SQL-only boundary: no collectors, no auto-optimizers, no silent remediation.
+        Run <span class="font-mono text-sm">make installcheck</span> before opening a pull request.
+      </p>
+      <p class="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-sm">
+        <a class="ed-link" href={site.repo.url} rel="noopener noreferrer" target="_blank">Repository</a>
+        <a class="ed-link" href={site.repo.contributing} rel="noopener noreferrer" target="_blank">Contributing</a>
+        <a class="ed-link" href={`${base}/releases/`}>Releases</a>
+        <a class="ed-link" href={site.repo.license} rel="noopener noreferrer" target="_blank">License</a>
+      </p>
+    </div>
+  </div>
+</section>

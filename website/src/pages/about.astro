@@ -1,58 +1,38 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Maintainer from '../components/sections/Maintainer.astro';
 import { site } from '../data/site';
-import { getGitHubMeta } from '../lib/github';
-
-const github = await getGitHubMeta();
 ---
 
 <BaseLayout
   title="About"
   description={`About ${site.name}: SQL-native PostgreSQL performance investigation by ${site.maintainer.name} and contributors.`}
-  github={github}
 >
-  <section class="border-b border-border pg-radial">
-    <div class="pg-container py-16 md:py-20">
-      <p class="pg-eyebrow">About</p>
-      <h1 class="pg-heading mt-2">{site.name}</h1>
-      <p class="pg-lede mt-4">{site.description}</p>
-      <dl class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-lg border border-border bg-bg-elevated p-4">
-          <dt class="text-xs uppercase text-fg-subtle">Version</dt>
-          <dd class="mt-1 font-mono text-fg">{site.version}</dd>
-        </div>
-        <div class="rounded-lg border border-border bg-bg-elevated p-4">
-          <dt class="text-xs uppercase text-fg-subtle">License</dt>
-          <dd class="mt-1 text-fg">{site.licenseName}</dd>
-        </div>
-        <div class="rounded-lg border border-border bg-bg-elevated p-4">
-          <dt class="text-xs uppercase text-fg-subtle">PostgreSQL</dt>
-          <dd class="mt-1 text-fg">{site.postgresVersions}</dd>
-        </div>
-        <div class="rounded-lg border border-border bg-bg-elevated p-4">
-          <dt class="text-xs uppercase text-fg-subtle">Status</dt>
-          <dd class="mt-1 text-fg">{site.releaseStatus}</dd>
-        </div>
-      </dl>
+  <header class="ed-section">
+    <div class="ed-shell max-w-2xl">
+      <p class="ed-kicker">About</p>
+      <h1 class="ed-title mt-3">{site.name}</h1>
+      <p class="ed-lede mt-4">{site.description}</p>
+      <p class="ed-meta mt-6">
+        {site.version} · {site.licenseName} · PostgreSQL {site.postgresVersions} · {site.releaseStatus}
+      </p>
     </div>
-  </section>
-
-  <section class="pg-section border-b border-border">
-    <div class="pg-container max-w-3xl">
-      <h2 class="text-xl font-semibold text-fg">Project stance</h2>
-      <ul class="mt-4 space-y-3 text-sm leading-relaxed text-fg-muted">
-        <li>Prefer pure SQL / PL/pgSQL and PGXS.</li>
-        <li>Do not add monitoring platforms, HTTP APIs, daemons, collectors, or auto-optimizers.</li>
-        <li>Do not execute captured query text, change plans, or kill sessions from inside the extension.</li>
-        <li>Diagnostic suggestions stay conservative and evidence-based.</li>
-        <li>Not affiliated with the PostgreSQL Global Development Group.</li>
-      </ul>
-      <p class="mt-6 text-sm text-fg-muted">
-        Security reporting: see <a class="text-accent hover:underline" href={site.repo.security} rel="noopener noreferrer" target="_blank">SECURITY.md</a>.
+  </header>
+  <section class="ed-section border-t border-rule">
+    <div class="ed-shell max-w-2xl space-y-4 text-fg-muted">
+      <h2 class="font-serif text-2xl text-forest">Stance</h2>
+      <p>Prefer pure SQL / PL/pgSQL and PGXS.</p>
+      <p>Do not add monitoring platforms, HTTP APIs, daemons, collectors, or auto-optimizers.</p>
+      <p>Do not execute captured query text, change plans, or kill sessions from inside the extension.</p>
+      <p>Diagnostic suggestions stay conservative and evidence-based.</p>
+      <p>Not affiliated with the PostgreSQL Global Development Group.</p>
+      <p>
+        Maintained by {site.maintainer.name} (
+        <a class="ed-link" href={site.maintainer.githubUrl} rel="noopener noreferrer" target="_blank">
+          @{site.maintainer.github}
+        </a>
+        ). Security reporting:
+        <a class="ed-link" href={site.repo.security} rel="noopener noreferrer" target="_blank">SECURITY.md</a>.
       </p>
     </div>
   </section>
-
-  <Maintainer github={github} />
 </BaseLayout>

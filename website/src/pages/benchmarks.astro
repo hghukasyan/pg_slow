@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BenchmarksSection from '../components/sections/BenchmarksSection.astro';
 import CopyableCode from '../components/ui/CopyableCode.astro';
-import { benchmarkMeta, latencyMatrix080 } from '../data/benchmarks';
+import { benchmarkMeta, headlineBenchmarks, latencyMatrix080 } from '../data/benchmarks';
 import { site } from '../data/site';
+
+const maxMs = Math.max(...latencyMatrix080.map((r) => r.medianMs));
 ---
 
 <BaseLayout
@@ -11,78 +12,78 @@ import { site } from '../data/site';
   description={`Verified ${site.name} latency measurements on PostgreSQL 17.11 with reproduction commands and methodology.`}
   active="benchmarks"
 >
-  <section class="border-b border-border pg-radial">
-    <div class="pg-container py-16 md:py-20">
-      <p class="pg-eyebrow">Benchmarks</p>
-      <h1 class="pg-heading mt-2">Methodology and verified results</h1>
-      <p class="pg-lede mt-4">
-        Only numbers backed by committed artifacts under <code class="text-fg">bench/results/</code> are shown.
-        Shared CI runners are not treated as hardware benchmarks.
+  <header class="ed-section">
+    <div class="ed-shell max-w-2xl">
+      <p class="ed-kicker">Benchmarks</p>
+      <h1 class="ed-title mt-3">Methodology and verified results</h1>
+      <p class="ed-lede mt-4">
+        Only numbers backed by committed artifacts under <code>bench/results/</code> are shown.
+        Shared CI runners are not treated as hardware benchmarks. 1.0.x inherits the 0.8.0 path.
       </p>
+    </div>
+  </header>
+
+  <section class="border-t border-rule">
+    <div class="ed-shell py-12">
+      <p class="ed-meta mb-6">
+        PostgreSQL {benchmarkMeta.postgres} · {benchmarkMeta.environment.arch}, {benchmarkMeta.environment.cpuCores} cores ·
+        {benchmarkMeta.environment.iterations} iterations · EXPLAIN (ANALYZE, TIMING OFF, SUMMARY ON)
+      </p>
+      <table class="w-full min-w-[36rem] text-left text-sm">
+        <thead>
+          <tr class="border-b border-rule font-mono text-xs uppercase tracking-wider text-sage">
+            <th class="py-2 pr-4 font-normal">API</th>
+            <th class="py-2 pr-4 font-normal">Mode</th>
+            <th class="py-2 pr-4 font-normal">0.7.0 median</th>
+            <th class="py-2 pr-4 font-normal">0.8.0 median</th>
+            <th class="py-2 font-normal">Δ</th>
+          </tr>
+        </thead>
+        <tbody class="font-mono text-[0.8rem]">
+          {
+            headlineBenchmarks.map((row) => (
+              <tr class="border-b border-rule">
+                <td class="py-3 pr-4">{row.api}</td>
+                <td class="py-3 pr-4 text-fg-muted">{row.mode}</td>
+                <td class="py-3 pr-4 tabular-nums text-fg-muted">{row.v070MedianMs.toFixed(3)} ms</td>
+                <td class="py-3 pr-4 tabular-nums">{row.v080MedianMs.toFixed(3)} ms</td>
+                <td class="py-3 text-subtle">{row.deltaLabel}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <BenchmarksSection />
+  <section class="border-t border-rule">
+    <div class="ed-shell py-12">
+      <h2 class="font-serif text-2xl text-forest">0.8.0 median by call</h2>
+      <ul class="mt-8 space-y-3" role="list">
+        {
+          latencyMatrix080.map((row) => (
+            <li class="grid grid-cols-[minmax(0,12rem)_1fr_auto] items-center gap-4 text-xs sm:grid-cols-[minmax(0,16rem)_1fr_auto]">
+              <span class="text-fg-muted">{row.label}</span>
+              <div class="h-px bg-rule" aria-hidden="true">
+                <div
+                  class="h-px bg-forest"
+                  style={`width: ${Math.max(6, (row.medianMs / maxMs) * 100)}%`}
+                />
+              </div>
+              <span class="font-mono tabular-nums">{row.medianMs.toFixed(2)} ms</span>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="ed-caption mt-6">{benchmarkMeta.disclaimer}</p>
+    </div>
+  </section>
 
-  <section class="pg-section border-b border-border bg-bg-elevated/30">
-    <div class="pg-container">
-      <h2 class="text-xl font-semibold tracking-tight text-fg">Environment & method</h2>
-      <dl class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div class="rounded-lg border border-border bg-bg p-4">
-          <dt class="text-xs uppercase tracking-wide text-fg-subtle">PostgreSQL</dt>
-          <dd class="mt-1 font-mono text-sm text-fg">{benchmarkMeta.postgres}</dd>
-        </div>
-        <div class="rounded-lg border border-border bg-bg p-4">
-          <dt class="text-xs uppercase tracking-wide text-fg-subtle">Extension compared</dt>
-          <dd class="mt-1 font-mono text-sm text-fg">{benchmarkMeta.extensionCompared.baseline} → {benchmarkMeta.extensionCompared.measured}</dd>
-        </div>
-        <div class="rounded-lg border border-border bg-bg p-4">
-          <dt class="text-xs uppercase tracking-wide text-fg-subtle">Hardware notes</dt>
-          <dd class="mt-1 text-sm text-fg">{benchmarkMeta.environment.arch}, {benchmarkMeta.environment.cpuCores} cores · {benchmarkMeta.environment.os}</dd>
-        </div>
-        <div class="rounded-lg border border-border bg-bg p-4">
-          <dt class="text-xs uppercase tracking-wide text-fg-subtle">Iterations</dt>
-          <dd class="mt-1 font-mono text-sm text-fg">{benchmarkMeta.environment.iterations}</dd>
-        </div>
-        <div class="rounded-lg border border-border bg-bg p-4">
-          <dt class="text-xs uppercase tracking-wide text-fg-subtle">Tracked statements</dt>
-          <dd class="mt-1 font-mono text-sm text-fg">{benchmarkMeta.environment.trackedStatements}</dd>
-        </div>
-        <div class="rounded-lg border border-border bg-bg p-4">
-          <dt class="text-xs uppercase tracking-wide text-fg-subtle">Timing method</dt>
-          <dd class="mt-1 text-sm text-fg">EXPLAIN (ANALYZE, TIMING OFF, SUMMARY ON)</dd>
-        </div>
-      </dl>
-
-      <h3 class="mt-10 text-lg font-semibold text-fg">0.8.0 p95 snapshot</h3>
-      <div class="mt-4 overflow-x-auto rounded-xl border border-border">
-        <table class="w-full min-w-[520px] text-left text-sm">
-          <thead class="border-b border-border bg-bg-muted text-xs uppercase tracking-wide text-fg-subtle">
-            <tr>
-              <th class="px-4 py-3">Call</th>
-              <th class="px-4 py-3">Median</th>
-              <th class="px-4 py-3">p95</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              latencyMatrix080.map((r) => (
-                <tr class="border-b border-border/70">
-                  <td class="px-4 py-3 text-fg-muted">{r.label}</td>
-                  <td class="px-4 py-3 font-mono text-xs tabular-nums">{r.medianMs.toFixed(3)} ms</td>
-                  <td class="px-4 py-3 font-mono text-xs tabular-nums">{r.p95Ms.toFixed(3)} ms</td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <div class="mt-8">
-        <h3 class="text-lg font-semibold text-fg">Reproduce</h3>
-        <div class="mt-3">
-          <CopyableCode code={benchmarkMeta.reproduce.join('\n')} language="sh" />
-        </div>
+  <section class="ed-section border-t border-rule">
+    <div class="ed-shell max-w-2xl">
+      <h2 class="font-serif text-2xl text-forest">Reproduce</h2>
+      <div class="mt-4">
+        <CopyableCode code={benchmarkMeta.reproduce.join('\n')} language="sh" caption="From repository root" />
       </div>
     </div>
   </section>

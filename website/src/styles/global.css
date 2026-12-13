@@ -1,68 +1,59 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist/index.css";
-@import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/500.css";
-@import "@fontsource/jetbrains-mono/700.css";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/ibm-plex-sans/index.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 
 @theme {
-  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-bg: var(--pg-bg);
-  --color-bg-elevated: var(--pg-bg-elevated);
-  --color-bg-muted: var(--pg-bg-muted);
-  --color-border: var(--pg-border);
-  --color-border-strong: var(--pg-border-strong);
-  --color-fg: var(--pg-fg);
-  --color-fg-muted: var(--pg-fg-muted);
-  --color-fg-subtle: var(--pg-fg-subtle);
-  --color-accent: var(--pg-accent);
-  --color-accent-dim: var(--pg-accent-dim);
-  --color-accent-fg: var(--pg-accent-fg);
-  --color-cyan: var(--pg-cyan);
-  --color-amber: var(--pg-amber);
-  --color-danger: var(--pg-danger);
+  --color-paper: var(--pg-paper);
+  --color-forest: var(--pg-forest);
+  --color-sage: var(--pg-sage);
+  --color-terra: var(--pg-terra);
+  --color-ink: var(--pg-ink);
+  --color-rule: var(--pg-rule);
+  --color-fg: var(--pg-ink);
+  --color-fg-muted: var(--pg-muted);
+  --color-fg-subtle: var(--pg-subtle);
+  --color-subtle: var(--pg-subtle);
+  --color-bg: var(--pg-paper);
+  --color-bg-elevated: var(--pg-elevated);
+  --color-border: var(--pg-rule);
+  --color-accent: var(--pg-forest);
+  --color-accent-fg: var(--pg-paper);
 }
 
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --pg-bg: #0a0e14;
-  --pg-bg-elevated: #0f141c;
-  --pg-bg-muted: #151b26;
-  --pg-border: rgba(148, 163, 184, 0.12);
-  --pg-border-strong: rgba(148, 163, 184, 0.22);
-  --pg-fg: #e8eef7;
-  --pg-fg-muted: #94a3b8;
-  --pg-fg-subtle: #64748b;
-  --pg-accent: #34d399;
-  --pg-accent-dim: rgba(52, 211, 153, 0.12);
-  --pg-accent-fg: #052e1c;
-  --pg-cyan: #22d3ee;
-  --pg-amber: #fbbf24;
-  --pg-danger: #f87171;
-  --pg-grid: rgba(52, 211, 153, 0.04);
-  --pg-glow: rgba(52, 211, 153, 0.15);
-}
-
 [data-theme="light"] {
   color-scheme: light;
-  --pg-bg: #f4f6f9;
-  --pg-bg-elevated: #ffffff;
-  --pg-bg-muted: #e8edf4;
-  --pg-border: rgba(15, 23, 42, 0.08);
-  --pg-border-strong: rgba(15, 23, 42, 0.14);
-  --pg-fg: #0f172a;
-  --pg-fg-muted: #475569;
-  --pg-fg-subtle: #64748b;
-  --pg-accent: #059669;
-  --pg-accent-dim: rgba(5, 150, 105, 0.1);
-  --pg-accent-fg: #ecfdf5;
-  --pg-cyan: #0891b2;
-  --pg-amber: #d97706;
-  --pg-danger: #dc2626;
-  --pg-grid: rgba(5, 150, 105, 0.05);
-  --pg-glow: rgba(5, 150, 105, 0.12);
+  --pg-paper: #f4f3eb;
+  --pg-elevated: #ebe9de;
+  --pg-ink: #242724;
+  --pg-forest: #26392d;
+  --pg-sage: #83947b;
+  --pg-terra: #a65b3c;
+  --pg-rule: #cccec3;
+  --pg-muted: #4a524c;
+  --pg-subtle: #6b736c;
+  --pg-code: #eceade;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --pg-paper: #1c211e;
+  --pg-elevated: #242a26;
+  --pg-ink: #eceae0;
+  --pg-forest: #a8bfa8;
+  --pg-sage: #7d8c76;
+  --pg-terra: #c77a5c;
+  --pg-rule: #3a433c;
+  --pg-muted: #c3c7bc;
+  --pg-subtle: #8b948a;
+  --pg-code: #161b18;
 }
 
 @layer base {
@@ -86,103 +77,190 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background: var(--pg-bg);
-    color: var(--pg-fg);
+    background-color: var(--pg-paper);
+    color: var(--pg-ink);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01" on, "cv11" on;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   ::selection {
-    background: var(--pg-accent-dim);
-    color: var(--pg-fg);
+    background: color-mix(in srgb, var(--pg-sage) 40%, transparent);
+    color: var(--pg-ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--pg-accent);
-    outline-offset: 2px;
+    outline: 1.5px solid var(--pg-terra);
+    outline-offset: 3px;
+  }
+
+  a {
+    color: inherit;
+    text-underline-offset: 0.22em;
   }
 
   code,
   kbd,
-  pre,
-  .font-mono {
+  pre {
     font-family: var(--font-mono);
+    font-size: 0.875em;
   }
 }
 
-@layer utilities {
-  .pg-grid-bg {
-    background-image:
-      linear-gradient(to right, var(--pg-grid) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--pg-grid) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-
-  .pg-radial {
-    background:
-      radial-gradient(ellipse 80% 50% at 50% -20%, var(--pg-glow), transparent 55%),
-      radial-gradient(ellipse 40% 30% at 90% 10%, rgba(34, 211, 238, 0.06), transparent 50%);
-  }
-
-  .pg-border {
-    border: 1px solid var(--pg-border);
-  }
-
-  .pg-surface {
-    background: var(--pg-bg-elevated);
-    border: 1px solid var(--pg-border);
-  }
-
-  .pg-container {
-    width: 100%;
-    max-width: 72rem;
+@layer components {
+  .ed-shell {
+    width: min(72rem, calc(100% - 2.5rem));
     margin-inline: auto;
-    padding-inline: 1.25rem;
   }
 
   @media (min-width: 768px) {
-    .pg-container {
-      padding-inline: 2rem;
+    .ed-shell {
+      width: min(72rem, calc(100% - 4rem));
     }
   }
 
-  .pg-section {
-    padding-block: 4.5rem;
+  .ed-measure {
+    max-width: 38rem;
+  }
+
+  .ed-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--pg-sage);
+  }
+
+  .ed-display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2rem, 4.6vw, 3.35rem);
+    line-height: 1.12;
+    letter-spacing: -0.018em;
+    color: var(--pg-forest);
+  }
+
+  .ed-display em {
+    font-style: italic;
+    color: var(--pg-ink);
+  }
+
+  .ed-title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--pg-forest);
+  }
+
+  .ed-lede {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--pg-muted);
+    max-width: 38rem;
+  }
+
+  .ed-rule {
+    border: 0;
+    border-top: 1px solid var(--pg-rule);
+    margin: 0;
+  }
+
+  .ed-link {
+    color: var(--pg-forest);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, var(--pg-forest) 35%, transparent);
+    transition: text-decoration-color 160ms ease, color 160ms ease;
+  }
+
+  .ed-link:hover {
+    color: var(--pg-terra);
+    text-decoration-color: var(--pg-terra);
+  }
+
+  .ed-link-plain {
+    text-decoration: none;
+    color: var(--pg-ink);
+    border-bottom: 1px solid transparent;
+    transition: border-color 160ms ease, color 160ms ease;
+  }
+
+  .ed-link-plain:hover {
+    color: var(--pg-forest);
+    border-bottom-color: var(--pg-forest);
+  }
+
+  .ed-meta {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--pg-subtle);
+    letter-spacing: 0.01em;
+  }
+
+  .ed-caption {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--pg-subtle);
+    margin-top: 0.75rem;
+  }
+
+  .ed-section {
+    padding-block: 3.75rem;
   }
 
   @media (min-width: 768px) {
-    .pg-section {
-      padding-block: 6rem;
+    .ed-section {
+      padding-block: 5.25rem;
     }
   }
 
-  .pg-eyebrow {
-    font-size: 0.75rem;
-    font-weight: 600;
+  .ed-sql {
+    font-family: var(--font-mono);
+    font-size: clamp(1rem, 2.2vw, 1.35rem);
+    line-height: 1.55;
+    color: var(--pg-forest);
+  }
+
+  .ed-sql .kw {
+    color: var(--pg-ink);
+  }
+
+  .ed-result {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: var(--pg-muted);
+  }
+
+  .ed-result .signal {
+    color: var(--pg-terra);
+  }
+
+  .copy-btn {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--pg-accent);
+    color: var(--pg-subtle);
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--pg-rule);
+    padding: 0.15rem 0;
+    cursor: pointer;
   }
 
-  .pg-heading {
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-    color: var(--pg-fg);
-  }
-
-  .pg-lede {
-    font-size: 1.0625rem;
-    line-height: 1.65;
-    color: var(--pg-fg-muted);
-    max-width: 40rem;
+  .copy-btn:hover {
+    color: var(--pg-forest);
+    border-bottom-color: var(--pg-forest);
   }
 }
 
-/* Starlight bridge — keep docs visually aligned */
 :root {
   --sl-font: var(--font-sans);
   --sl-font-mono: var(--font-mono);

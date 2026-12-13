@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ArchitectureDiagram from '../components/sections/ArchitectureDiagram.astro';
+import { architecturePoints } from '../data/features';
 import { site } from '../data/site';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
 ---
 
 <BaseLayout
@@ -9,48 +11,61 @@ import { site } from '../data/site';
   description={`Architecture of ${site.name}: pure SQL/PL/pgSQL investigation over PostgreSQL statistics, catalogs, and optional snapshots.`}
   active="architecture"
 >
-  <section class="border-b border-border pg-radial">
-    <div class="pg-container py-16 md:py-20">
-      <p class="pg-eyebrow">Architecture</p>
-      <h1 class="pg-heading mt-2">Integration without a side system</h1>
-      <p class="pg-lede mt-4">
-        pg_slow installs as a PostgreSQL extension (PGXS). Diagnostics read observations already present in the database.
-        Snapshot APIs optionally persist extension-owned history when you capture explicitly.
+  <header class="ed-section">
+    <div class="ed-shell grid gap-10 lg:grid-cols-[1fr_1fr]">
+      <div>
+        <p class="ed-kicker">Architecture</p>
+        <h1 class="ed-title mt-3">Integration without a side system</h1>
+      </div>
+      <p class="ed-lede mt-8">
+        pg_slow installs as a PostgreSQL extension (PGXS). Diagnostics read observations already present
+        in the database. Snapshot APIs persist extension-owned history only when you capture explicitly.
       </p>
+    </div>
+  </header>
+
+  <section class="border-y border-rule">
+    <div class="ed-shell py-12">
+      <p class="ed-caption">Fig. 03 — Observation sources, correlation, findings</p>
+      <pre class="mt-4 overflow-x-auto font-mono text-[0.78rem] leading-6 text-fg-muted">{`PostgreSQL statistics & catalogs
+        │
+        ├─ live contention / sessions
+        ├─ statement ranking (pg_stat_statements)
+        ├─ structural & vacuum catalogs
+        ├─ allowlisted configuration
+        └─ optional historical snapshots
+                │
+                ▼
+        evidence correlation
+                │
+                ▼
+   prioritized SQL findings + JSON report`}</pre>
+      <p class="ed-caption mt-3">From the project README. Pure SQL / PL/pgSQL. No C extension, no background worker, no collector.</p>
     </div>
   </section>
 
-  <ArchitectureDiagram />
-
-  <section class="pg-section border-b border-border">
-    <div class="pg-container grid gap-6 md:grid-cols-2">
-      <article class="rounded-xl border border-border bg-bg-elevated p-6">
-        <h2 class="text-lg font-semibold text-fg">Performance considerations</h2>
-        <ul class="mt-3 space-y-2 text-sm text-fg-muted">
-          <li><code class="text-fg">incident</code> is the default low-cost path for ad-hoc / on-call use.</li>
-          <li><code class="text-fg">full</code> and configuration-heavy modes cost more; validate on your workload.</li>
-          <li>0.8.0 single-pass report hardening reduced median <code class="text-fg">pg_slow_report()</code> latency ≈49% vs 0.7.0 on a quiet PG 17.11 cluster.</li>
-          <li>Not zero overhead. Prefer incident/workload for frequent checks; do not poll full continuously.</li>
-        </ul>
-      </article>
-      <article class="rounded-xl border border-border bg-bg-elevated p-6">
-        <h2 class="text-lg font-semibold text-fg">Concurrency & resources</h2>
-        <ul class="mt-3 space-y-2 text-sm text-fg-muted">
-          <li>Each call is a point-in-time / stats-window read—not a continuous collector.</li>
-          <li>No background worker allocating shared memory or scheduling jobs.</li>
-          <li>Snapshot capture writes extension tables under a narrow SECURITY DEFINER lifecycle with fixed search_path.</li>
-          <li>Read-only diagnostics remain SECURITY INVOKER and follow native catalog visibility.</li>
-        </ul>
-      </article>
-      <article class="rounded-xl border border-border bg-bg-elevated p-6 md:col-span-2">
-        <h2 class="text-lg font-semibold text-fg">Internal processing lifecycle</h2>
-        <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm text-fg-muted">
-          <li>Caller invokes a public API (<code class="text-fg">pg_slow_investigate</code>, ranking, contention, structural, config, or report).</li>
-          <li>Mode and scope select which observation sources are consulted.</li>
-          <li>Evidence is correlated into findings with priority, observation status, supporting evidence, and investigation steps.</li>
-          <li>Optional JSON report wraps findings under schema_version 1.0 with completeness and limitations.</li>
+  <section class="ed-section">
+    <div class="ed-shell max-w-3xl space-y-10">
+      {
+        architecturePoints.map((p) => (
+          <div class="border-t border-rule pt-6">
+            <h2 class="font-serif text-xl text-forest">{p.title}</h2>
+            <p class="mt-2 text-fg-muted">{p.body}</p>
+          </div>
+        ))
+      }
+      <div class="border-t border-rule pt-6">
+        <h2 class="font-serif text-xl text-forest">Processing lifecycle</h2>
+        <ol class="mt-3 list-decimal space-y-2 pl-5 text-fg-muted">
+          <li>Caller invokes a public API with mode and scope.</li>
+          <li>Selected observation sources are read under native visibility.</li>
+          <li>Evidence is correlated into prioritized findings.</li>
+          <li>Optional JSON report wraps findings under schema_version 1.0.</li>
         </ol>
-      </article>
+        <p class="mt-6">
+          <a class="ed-link" href={`${base}/docs/reference/architecture/`}>Manual: architecture</a>
+        </p>
+      </div>
     </div>
   </section>
 </BaseLayout>

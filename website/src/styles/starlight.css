@@ -1,25 +1,109 @@
-/* Align Starlight docs chrome with marketing theme */
-:root {
-  --sl-color-accent-low: color-mix(in oklab, var(--pg-accent) 25%, transparent);
-  --sl-color-accent: var(--pg-accent);
-  --sl-color-accent-high: var(--pg-accent);
+/* Starlight as a typeset manual on the same paper. */
+:root,
+[data-theme='light'] {
+  --sl-color-accent: var(--pg-forest);
+  --sl-color-accent-high: var(--pg-forest);
+  --sl-color-accent-low: var(--pg-elevated);
+  --sl-color-text: var(--pg-ink);
+  --sl-color-text-accent: var(--pg-forest);
+  --sl-color-bg: var(--pg-paper);
+  --sl-color-bg-nav: var(--pg-paper);
+  --sl-color-bg-sidebar: var(--pg-paper);
+  --sl-color-bg-inline-code: var(--pg-code);
+  --sl-color-hairline: var(--pg-rule);
+  --sl-color-gray-1: var(--pg-ink);
+  --sl-color-gray-2: var(--pg-muted);
+  --sl-color-gray-3: var(--pg-subtle);
+  --sl-color-gray-4: var(--pg-sage);
+  --sl-color-gray-5: var(--pg-rule);
+  --sl-color-gray-6: var(--pg-elevated);
+  --sl-color-gray-7: var(--pg-paper);
   --sl-font: var(--font-sans);
   --sl-font-mono: var(--font-mono);
 }
 
-:root[data-theme='dark'],
-starlight-theme-select ~ * {
-  --sl-color-bg: var(--pg-bg);
-  --sl-color-bg-nav: var(--pg-bg-elevated);
-  --sl-color-bg-sidebar: var(--pg-bg-elevated);
-  --sl-color-hairline: var(--pg-border);
-  --sl-color-text: var(--pg-fg);
-  --sl-color-gray-1: var(--pg-fg);
-  --sl-color-gray-2: var(--pg-fg-muted);
-  --sl-color-gray-3: var(--pg-fg-subtle);
+[data-theme='dark'] {
+  --sl-color-accent: var(--pg-forest);
+  --sl-color-accent-high: var(--pg-forest);
+  --sl-color-accent-low: var(--pg-elevated);
+  --sl-color-text: var(--pg-ink);
+  --sl-color-bg: var(--pg-paper);
+  --sl-color-bg-nav: var(--pg-paper);
+  --sl-color-bg-sidebar: var(--pg-paper);
+  --sl-color-hairline: var(--pg-rule);
 }
 
 .site-title {
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.95rem;
   letter-spacing: -0.02em;
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3,
+.content-panel h1,
+h1#_top {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  color: var(--pg-forest);
+}
+
+.sl-markdown-content {
+  line-height: 1.7;
+}
+
+.right-sidebar-panel,
+.sidebar-content {
+  font-size: 0.88rem;
+}
+
+header.header {
+  background: var(--pg-paper);
+  border-bottom: 1px solid var(--pg-rule);
+  box-shadow: none;
+}
+
+.social-icons::after {
+  display: none;
+}
+
+.sidebar-content a[aria-current='page'],
+.sidebar-content [aria-current='page'] > a {
+  background: transparent;
+  box-shadow: none;
+  font-weight: 500;
+  border-radius: 0;
+  color: var(--pg-forest);
+  box-shadow: inset 2px 0 0 var(--pg-terra);
+}
+
+site-search button,
+.search-container > button,
+button[data-open-modal] {
+  border-radius: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--pg-rule) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.pagination-links a,
+.sl-link-button,
+.card,
+a[rel='next'],
+a[rel='prev'] {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.pagination-links {
+  border-top: 1px solid var(--pg-rule);
+  padding-top: 1rem;
+}
+
+.hero {
+  padding-block: 1.5rem;
 }

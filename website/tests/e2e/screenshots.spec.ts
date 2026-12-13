@@ -18,20 +18,37 @@ test.describe('screenshots', () => {
 
   for (const vp of viewports) {
     test(`home ${vp.name}`, async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('pg_slow-theme', 'light'));
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('./');
-      await page.waitForTimeout(800);
+      await page.waitForTimeout(400);
       await page.screenshot({
         path: join(outDir, `home-${vp.name}.png`),
         fullPage: true,
       });
+      await page.screenshot({
+        path: join(outDir, `home-viewport-${vp.name}.png`),
+      });
     });
   }
 
+  test('playground desktop-1440', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('pg_slow-theme', 'light'));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('./playground/');
+    await page.locator('[data-term-scroll]').waitFor();
+    await page.waitForTimeout(600);
+    await page.screenshot({
+      path: join(outDir, 'playground-desktop-1440.png'),
+      fullPage: true,
+    });
+  });
+
   test('docs desktop-1440', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('pg_slow-theme', 'light'));
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('./docs/');
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     await page.screenshot({
       path: join(outDir, 'docs-desktop-1440.png'),
       fullPage: true,

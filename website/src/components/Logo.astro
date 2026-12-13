@@ -8,7 +8,11 @@ interface Props {
 const { class: className = '', showWordmark = true, size = 28 } = Astro.props;
 ---
 
-<a href={`${import.meta.env.BASE_URL}`} class:list={['inline-flex items-center gap-2.5 no-underline', className]} aria-label="pg_slow home">
+<a
+  href={`${import.meta.env.BASE_URL}`}
+  class:list={['inline-flex items-baseline gap-2.5 no-underline text-ink', className]}
+  aria-label="pg_slow home"
+>
   <svg
     width={size}
     height={size}
@@ -16,35 +20,18 @@ const { class: className = '', showWordmark = true, size = 28 } = Astro.props;
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     aria-hidden="true"
+    class="translate-y-[0.18rem]"
   >
-    <rect x="1.25" y="1.25" width="29.5" height="29.5" rx="7" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.5" />
-    <!-- Elephant-ear / elephantoid curve inspired mark + latency pulse — original, not a trademark copy -->
-    <path
-      d="M9 21.5c0-5.2 3.2-8.5 7.4-8.5 2.6 0 4.6 1.1 5.6 2.8"
-      stroke="var(--pg-accent)"
-      stroke-width="2"
-      stroke-linecap="round"
-    />
-    <path
-      d="M11.5 14.2c1.1-2.2 3.2-3.5 5.6-3.5 4.4 0 7.4 3.5 7.4 8.2"
-      stroke="var(--pg-cyan)"
-      stroke-width="1.75"
-      stroke-linecap="round"
-      opacity="0.85"
-    />
-    <path
-      d="M9 21.5h6.2c.55 0 1 .2 1.35.55L19.2 24"
-      stroke="var(--pg-accent)"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-    <circle cx="22.8" cy="11.2" r="1.7" fill="var(--pg-accent)" />
+    <ellipse cx="16" cy="18" rx="12.5" ry="6.2" stroke="currentColor" stroke-width="1.15" />
+    <ellipse cx="16" cy="18" rx="8.2" ry="3.6" stroke="currentColor" stroke-width="1.1" opacity="0.7" />
+    <ellipse cx="16" cy="18" rx="4" ry="1.5" stroke="currentColor" stroke-width="1.05" opacity="0.5" />
+    <path d="M6.8 19.4c4.4-4.2 9.4-6.6 16.4-7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" />
+    <circle cx="23.4" cy="12.2" r="1.5" fill="var(--pg-terra)" />
   </svg>
   {
     showWordmark && (
-      <span class="font-semibold tracking-tight text-[1.05rem] text-fg">
-        pg<span class="text-accent">_</span>slow
+      <span class="font-mono text-[0.95rem] tracking-tight">
+        pg<span class="text-terra">_</span>slow
       </span>
     )
   }

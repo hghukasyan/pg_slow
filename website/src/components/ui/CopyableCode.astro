@@ -11,15 +11,15 @@ const { code, language = 'sql', caption } = Astro.props;
 const lines = code.replace(/\n$/, '').split('\n');
 ---
 
-<figure class="overflow-hidden rounded-lg border border-border bg-bg-muted">
-  <div class="flex items-center justify-between gap-3 border-b border-border px-3 py-2">
-    <div class="flex items-center gap-2 text-xs text-fg-subtle">
-      <span class="rounded bg-bg-elevated px-1.5 py-0.5 font-mono uppercase tracking-wide">{language}</span>
-      {caption && <span>{caption}</span>}
-    </div>
+<figure class="my-3">
+  <div class="mb-2 flex items-baseline justify-between gap-3">
+    <figcaption class="ed-caption m-0">
+      {language}
+      {caption && <span class="text-subtle"> · {caption}</span>}
+    </figcaption>
     <CopyButton text={code} label="Copy" />
   </div>
-  <pre class="m-0 overflow-x-auto p-4 text-[0.8125rem] leading-relaxed text-fg"><code class="font-mono">{
+  <pre class="m-0 overflow-x-auto border-y border-rule py-3 text-[0.82rem] leading-relaxed text-forest"><code class="font-mono">{
     lines.map((line) => <span class="block whitespace-pre">{line || ' '}</span>)
   }</code></pre>
 </figure>

@@ -9,13 +9,13 @@ test.describe('pg_slow website', () => {
     });
 
     await page.goto('./');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/Stop guessing/i);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/slow database/i);
     expect(errors.filter((e) => !e.includes('favicon'))).toEqual([]);
   });
 
   test('primary navigation links resolve', async ({ page }) => {
     await page.goto('./');
-    const paths = ['features/', 'architecture/', 'benchmarks/', 'docs/', 'releases/', 'roadmap/', 'about/'];
+    const paths = ['features/', 'architecture/', 'benchmarks/', 'docs/', 'releases/', 'roadmap/', 'about/', 'playground/'];
     for (const path of paths) {
       const res = await page.request.get(path);
       expect(res.ok(), path).toBeTruthy();
@@ -40,18 +40,14 @@ test.describe('pg_slow website', () => {
     await expect(copyBtn.locator('.copy-label')).toHaveText(/Copied/i, { timeout: 3000 });
   });
 
-  test('product demo tabs switch panels', async ({ page }) => {
-    await page.goto('./#demo');
-    const workload = page.getByRole('tab', { name: 'Workload regression' });
-    await workload.click();
-    await expect(workload).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('[data-demo-panel="workload"]')).toBeVisible();
+  test('SQL specimen is present', async ({ page }) => {
+    await page.goto('./#sql');
+    await expect(page.getByText('SELECT * FROM pg_slow_investigate()').first()).toBeVisible();
   });
 
   test('docs search UI is present', async ({ page }) => {
     await page.goto('./docs/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    // Starlight ships Pagefind search button
     const count = await page.locator('button').filter({ hasText: /Search/i }).count();
     const hasShortcut = await page.locator('button[aria-label*="Search" i], button[data-open-modal]').count();
     expect(count + hasShortcut).toBeGreaterThan(0);

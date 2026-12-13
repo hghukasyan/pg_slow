@@ -3,7 +3,6 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
-import { getGitHubMeta, type GitHubRepoMeta } from '../lib/github';
 
 interface Props {
   title?: string;
@@ -11,7 +10,6 @@ interface Props {
   active?: string;
   ogType?: string;
   noindex?: boolean;
-  github?: GitHubRepoMeta;
 }
 
 const {
@@ -20,17 +18,15 @@ const {
   active,
   ogType = 'website',
   noindex = false,
-  github: githubProp,
 } = Astro.props;
 
-const github = githubProp ?? (await getGitHubMeta());
 const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).toString();
 const ogImage = new URL(`${import.meta.env.BASE_URL}og.png`.replace(/\/{2,}/g, '/'), Astro.site ?? site.url).toString();
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -38,8 +34,8 @@ const ogImage = new URL(`${import.meta.env.BASE_URL}og.png`.replace(/\/{2,}/g, '
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content="#0a0e14" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f4f6f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f4f3eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c211e" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} releases`} href={`${import.meta.env.BASE_URL}rss.xml`} />
 
@@ -78,17 +74,17 @@ const ogImage = new URL(`${import.meta.env.BASE_URL}og.png`.replace(/\/{2,}/g, '
         try {
           var t = localStorage.getItem('pg_slow-theme');
           if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-          else if (window.matchMedia('(prefers-color-scheme: light)').matches)
-            document.documentElement.setAttribute('data-theme', 'light');
+          else if (window.matchMedia('(prefers-color-scheme: dark)').matches)
+            document.documentElement.setAttribute('data-theme', 'dark');
         } catch (e) {}
       })();
     </script>
   </head>
-  <body class="flex min-h-screen flex-col antialiased">
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-fg">
+  <body class="flex min-h-screen flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:bg-terra focus:px-3 focus:py-2 focus:text-paper">
       Skip to content
     </a>
-    <Nav github={github} active={active} />
+    <Nav active={active} />
     <main id="main" class="flex-1">
       <slot />
     </main>

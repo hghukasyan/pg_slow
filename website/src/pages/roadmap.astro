@@ -3,11 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { roadmapItems } from '../data/releases';
 import { site } from '../data/site';
 
-const statusStyles = {
-  done: 'border-accent/40 bg-accent/10 text-accent',
-  open: 'border-cyan/40 bg-cyan/10 text-cyan',
-  wont: 'border-border bg-bg-muted text-fg-subtle',
-};
 const statusLabel = { done: 'Done', open: 'Open', wont: 'Out of scope' };
 ---
 
@@ -16,28 +11,23 @@ const statusLabel = { done: 'Done', open: 'Open', wont: 'Out of scope' };
   description={`Direction for ${site.name}: stable API, security hardening, community feedback—and explicit non-goals.`}
   active="releases"
 >
-  <section class="border-b border-border pg-radial">
-    <div class="pg-container py-16 md:py-20">
-      <p class="pg-eyebrow">Roadmap</p>
-      <h1 class="pg-heading mt-2">Direction without vaporware</h1>
-      <p class="pg-lede mt-4">
-        Derived from CONTRIBUTING.md ground rules and the 1.0.x freeze. Items marked out of scope are intentional product boundaries.
+  <header class="ed-section">
+    <div class="ed-shell max-w-2xl">
+      <p class="ed-kicker">Roadmap</p>
+      <h1 class="ed-title mt-3">Direction without vaporware</h1>
+      <p class="ed-lede mt-4">
+        Derived from CONTRIBUTING.md and the 1.0.x freeze. Out of scope items are product boundaries.
       </p>
     </div>
-  </section>
-
-  <section class="pg-section">
-    <div class="pg-container space-y-4">
+  </header>
+  <section class="pb-20">
+    <div class="ed-shell max-w-2xl">
       {
         roadmapItems.map((item) => (
-          <article class="rounded-xl border border-border bg-bg-elevated p-5 md:p-6">
-            <div class="flex flex-wrap items-center gap-3">
-              <span class:list={['rounded-md border px-2 py-0.5 text-xs font-medium', statusStyles[item.status]]}>
-                {statusLabel[item.status]}
-              </span>
-              <h2 class="text-base font-semibold text-fg">{item.title}</h2>
-            </div>
-            <p class="mt-2 text-sm leading-relaxed text-fg-muted">{item.detail}</p>
+          <article class="border-t border-rule py-7">
+            <p class="ed-meta">{statusLabel[item.status]}</p>
+            <h2 class="mt-1 font-serif text-xl text-forest">{item.title}</h2>
+            <p class="mt-2 text-fg-muted">{item.detail}</p>
           </article>
         ))
       }

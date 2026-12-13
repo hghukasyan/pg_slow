@@ -35,12 +35,12 @@ export default defineConfig({
       },
       lastUpdated: true,
       expressiveCode: {
-        themes: ['github-dark', 'github-light'],
+        themes: ['min-light', 'min-dark'],
       },
       head: [
         {
           tag: 'script',
-          content: `(function(){try{var t=localStorage.getItem('pg_slow-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+          content: `(function(){try{var t=localStorage.getItem('pg_slow-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);else if(window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();`,
         },
       ],
       sidebar: [

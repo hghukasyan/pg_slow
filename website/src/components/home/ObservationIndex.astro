@@ -1,0 +1,67 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '') || '';
+
+const rows = [
+  {
+    n: '01',
+    title: 'Query performance',
+    body: 'Total-time ranking and per-query signals over pg_stat_statements via pg_slow(), pg_slow_diagnose(), and pg_slow_summary().',
+    href: `${base}/features/#ranking`,
+  },
+  {
+    n: '02',
+    title: 'Lock contention',
+    body: 'Live blockers, wait graphs, and root-holder analysis. Points to investigation APIs; does not cancel or terminate sessions.',
+    href: `${base}/features/#contention`,
+  },
+  {
+    n: '03',
+    title: 'Historical regressions',
+    body: 'Manual snapshot intervals separate latency from volume. Incomparable windows are UNCERTAIN or INCOMPARABLE—not invented.',
+    href: `${base}/features/#snapshots`,
+  },
+  {
+    n: '04',
+    title: 'Structural health',
+    body: 'Index, table, and vacuum catalog observations. No DROP INDEX, VACUUM, ANALYZE, or REINDEX wrappers.',
+    href: `${base}/features/#structural`,
+  },
+  {
+    n: '05',
+    title: 'Configuration signals',
+    body: 'Allowlisted settings correlated with evidence. Sensitive parameters excluded. No ALTER SYSTEM helpers.',
+    href: `${base}/features/#config`,
+  },
+];
+---
+
+<section class="ed-section border-t border-rule" aria-labelledby="obs-title">
+  <div class="ed-shell">
+    <div class="max-w-xl">
+      <p class="ed-kicker">04 — Index</p>
+      <h2 id="obs-title" class="ed-title mt-4">What it observes</h2>
+      <p class="ed-lede mt-3">
+        Capabilities in extension 1.0.3. Unified investigation
+        (<span class="font-mono text-sm">pg_slow_investigate</span>) correlates these sources into prioritized findings.
+      </p>
+    </div>
+    <ol class="mt-12 list-none p-0">
+      {
+        rows.map((row) => (
+          <li class="border-t border-rule py-8 md:grid md:grid-cols-[3rem_16rem_minmax(0,1fr)] md:gap-10 md:items-start">
+            <span class="font-mono text-xs text-sage">{row.n}</span>
+            <h3 class="mt-3 font-serif text-[1.45rem] leading-snug text-forest md:mt-0">
+              <a class="ed-link-plain" href={row.href}>
+                {row.title}
+              </a>
+            </h3>
+            <p class="mt-3 max-w-xl text-[0.98rem] text-fg-muted md:mt-1">{row.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="mt-2 border-t border-rule pt-6">
+      <a class="ed-link font-mono text-xs" href={`${base}/docs/reference/api/`}>SQL API reference</a>
+    </p>
+  </div>
+</section>
